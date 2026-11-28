@@ -37,6 +37,7 @@ class InputSystem:
 		self.inputting = True
 		self.input_name = input_name
 		self.cursor_position = 0
+		self.preferred_col = None  # Запоминаем желаемый столбец при движении вверх/вниз
 		self.cursor_timer = time.time()
 		self.show_cursor = False
 		self.text_x = text_x
@@ -65,6 +66,7 @@ class InputSystem:
 		self.inputting = False
 		self.input_name = None
 		self.cursor_position = 0
+		self.preferred_col = None
 		self.cursor_timer = 0
 		self.show_cursor = False
 		self.text_x = 0
@@ -87,6 +89,8 @@ class InputSystem:
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
 		if not new_text:
 			return
+
+		self.preferred_col = None
 
 		if self.only_numbers:
 			new_text = re.sub(r"\D", "", new_text)
@@ -166,6 +170,48 @@ class InputSystem:
 			return self.cursor_position + spaces_skipped + match.start()
 		return len(self.input_text)
 
+	def _get_current_line_bounds(self):
+		"""Возвращает индексы начала и конца текущей строки"""
+		line_start = self.input_text.rfind("\n", 0, self.cursor_position) + 1
+		line_end = self.input_text.find("\n", self.cursor_position)
+		if line_end == -1:
+			line_end = len(self.input_text)
+		return line_start, line_end
+
+	def _move_vertical(self, direction):
+		"""Перемещает курсор вверх (-1) или вниз (1) по строкам"""
+		line_start, line_end = self._get_current_line_bounds()
+		current_col = self.cursor_position - line_start
+
+		if self.preferred_col is None:
+			self.preferred_col = current_col
+
+		if direction == -1:  # Вверх
+			if line_start == 0:
+				# Если первая (или единственная) строка — идём в начало
+				self.cursor_position = 0
+				self.preferred_col = None
+			else:
+				prev_line_end = line_start - 1
+				prev_line_start = self.input_text.rfind("\n", 0, prev_line_end) + 1
+				prev_line_len = prev_line_end - prev_line_start
+				self.cursor_position = prev_line_start + min(self.preferred_col, prev_line_len)
+
+		elif direction == 1:  # Вниз
+			if line_end == len(self.input_text):
+				# Если последняя (или единственная) строка — идём в конец
+				self.cursor_position = len(self.input_text)
+				self.preferred_col = None
+			else:
+				next_line_start = line_end + 1
+				next_line_end = self.input_text.find("\n", next_line_start)
+				if next_line_end == -1:
+					next_line_end = len(self.input_text)
+				next_line_len = next_line_end - next_line_start
+				self.cursor_position = next_line_start + min(self.preferred_col, next_line_len)
+
+		self.show_cursor = True
+
 	def handle_input(self, events):
 		if not self.inputting:
 			return
@@ -211,6 +257,10 @@ class InputSystem:
 		"""Вспомогательный метод для выполнения действия клавиши"""
 		ctrl_pressed = pygame.key.get_mods() & pygame.KMOD_CTRL
 
+		# Сбрасываем запомненный столбец при любом действии, кроме стрелок вверх/вниз
+		if key not in (pygame.K_UP, pygame.K_DOWN):
+			self.preferred_col = None
+
 		if key == pygame.K_RETURN:
 			if self.allow_new_lines:
 				self._insert_text("\n")
@@ -249,12 +299,28 @@ class InputSystem:
 				self.cursor_position = min(len(self.input_text), self.cursor_position + 1)
 			self.show_cursor = True
 
+		elif key == pygame.K_UP:
+			self._move_vertical(-1)
+
+		elif key == pygame.K_DOWN:
+			self._move_vertical(1)
+
 		elif key == pygame.K_HOME:
-			self.cursor_position = 0
+			if ctrl_pressed:
+				self.cursor_position = 0
+			else:
+				line_start, _ = self._get_current_line_bounds()
+				self.cursor_position = line_start
+				self.show_cursor = True
 
 		elif key == pygame.K_END:
-			self.cursor_position = len(self.input_text)
-			
+			if ctrl_pressed:
+				self.cursor_position = len(self.input_text)
+			else:
+				_, line_end = self._get_current_line_bounds()
+				self.cursor_position = line_end
+				self.show_cursor = True
+
 		elif key == pygame.K_v and ctrl_pressed:
 			clipboard_text = pyperclip.paste()
 			if clipboard_text:
