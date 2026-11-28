@@ -34,6 +34,10 @@
 	"Cursor blink rate": "Cursor blink rate",
 	"Info": "Info",
 	"It's you": "It's you",
+	"[LMB] ": "[LMB] ",
+	"[RMB] ": "[RMB] ",
+	"Pick up": "Pick up",
+	"Glue to ground": "Glue to ground",
 	"Click to pick the ": "Click to pick the ",
 	"<<< Error deleting: object not found >>>": "<<< Error deleting: object not found >>>",
 	"Game: Your screenshot is in ": "Game: Your screenshot is in ",
@@ -76,6 +80,7 @@
 	"New world": "New world",
 	"You can get other information from this QR code": "You can get other information from this QR code",
 	"<<< Error increasing: item not found >>>": "<<< Error increasing: item not found >>>",
+	"Interact with NPC": "Interact with NPC",
 	"The command has been executed.": "The command has been executed.",
 
 	"Item name Blue slime": "Blue slime",

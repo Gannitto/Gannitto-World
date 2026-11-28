@@ -37,7 +37,7 @@ class InputSystem:
 		self.inputting = True
 		self.input_name = input_name
 		self.cursor_position = 0
-		self.preferred_col = None  # Запоминаем желаемый столбец при движении вверх/вниз
+		self.preferred_col = None
 		self.cursor_timer = time.time()
 		self.show_cursor = False
 		self.text_x = text_x

@@ -23,6 +23,7 @@ from InputHandler import InputHandler
 from MobileControl import MobileControl
 from VisualEffects import VisualEffects
 from BarRenderer import BarRenderer
+from TooltipSystem import TooltipSystem
 from ModLoader import ModLoader
 from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images
@@ -145,6 +146,8 @@ game.input_system = input_system
 game.world_loader = WorldLoader(game, save)
 game.input_handler = InputHandler(game, save, music_channel)
 game.bar_renderer = BarRenderer(game)
+game.tooltip = TooltipSystem(game)
+tooltip = game.tooltip
 game.mod_loader = ModLoader(game)
 game.weather = WeatherSystem(world)
 game.mobile_control = MobileControl(game)
@@ -170,7 +173,7 @@ def start_game():
 	while True:
 
 		mouse_x, mouse_y = pygame.mouse.get_pos()
-		mouse_object = None
+		tooltip.reset()
 		click = pygame.mouse.get_pressed()
 		Width, Height = pygame.display.get_surface().get_size()
 		game.release = False
@@ -209,8 +212,13 @@ def start_game():
 
 		win.fill((0, 0, 0))
 
-		if Width // 2 - 100 <= mouse_x <= Width // 2 + 100 and Height // 2 - 100 <= mouse_y <= Height // 2 + 100 and not any((game.item_settings_open, ron.window[0], game.in_motherboard, game.craft_list_open)):
-			mouse_object = t("It's you")
+		if Width // 2 - 100 <= mouse_x <= Width // 2 + 100 and Height // 2 - 100 <= mouse_y <= Height // 2 + 100 and not game.check_windows():
+			tooltip.set(
+				title=t("It's you"),
+				subtitle=f"HP: {int(player.HP)}",
+				priority=TooltipSystem.PRIORITY_PLAYER
+			)
+
 
 		if Backrooms.InBackrooms:
 			
@@ -311,8 +319,6 @@ def start_game():
 								world.chunk_manager.get_chunk_at(rand_x, rand_y).items.append(Object("Clay", rand_x, rand_y, "Images/Items/Clay.png", pickable=True))
 								object.special_flags[1] -= 1
 
-						mouse_object = object.name
-
 						if object.name == "Pot":
 
 							if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].type == "Flower":
@@ -358,7 +364,16 @@ def start_game():
 						try_pick = False
 
 					if try_pick and item.x - player.x + Width // 2 - item.image.get_width() // 2 <= mouse_x <= item.x - player.x + Width // 2 + item.image.get_width() // 2 and player.y - item.y + Height // 2 - item.image.get_height() // 2 <= mouse_y <= player.y - item.y + Height // 2 + item.image.get_height() // 2:
-						mouse_object = t("Click to pick the ") + t("Item name " + item.name)
+						held_item = inventory.whole_inventory[inventory.changed_slot]
+						hint = t("[LMB] ") + t("Pick up")
+						if item.pickable and held_item and held_item.name in ("Blue slime", "Pink slime"):
+							hint += " | " + t("[RMB] ") + t("Glue to ground")
+							
+						tooltip.set(
+							title=t("Item name " + item.name),
+							hint=hint,
+							priority=TooltipSystem.PRIORITY_ITEM
+						)
 						
 						if click[0]:
 							pick_up_item(game, Particle, item)
@@ -451,9 +466,10 @@ def start_game():
 		# 2 слой - тени
 		# 3 слой - искусственное освещение
 		world.chunk_manager.show_light_and_dark(light_level, player, game.shadow_surface) #TODO оптимизировать
+
 		if player.hovered_object is not None:
 			draw_select_image_arbitrarily(player.hovered_object.x, player.hovered_object.y, player.hovered_object.w, player.hovered_object.h, world_to_screen, world_rect_to_screen)
-			mouse_object = player.hovered_object.name
+			tooltip.set(player.hovered_object.name, priority=TooltipSystem.PRIORITY_OBJECT)
 
 		game.mobile_control.show_buttons(mouse_x, mouse_y, click)
 		game.visual_effects.show_effects(dt)
@@ -480,8 +496,10 @@ def start_game():
 		if inventory.whole_inventory[inventory.changed_slot] is not None:
 			text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
 
-		if ron.x - player.x + Width // 2 - 128 <= mouse_x <= ron.x - player.x + Width // 2 + 128 and player.y - ron.y + Height // 2 - 128 <= mouse_y <= player.y - ron.y + Height // 2 + 128 and game.release and (not game.multiplayer or game.multiplayer_role == "Host"):
-			ron.window[0] = True
+		if ron.x - player.x + Width // 2 - 128 <= mouse_x <= ron.x - player.x + Width // 2 + 128 and player.y - ron.y + Height // 2 - 128 <= mouse_y <= player.y - ron.y + Height // 2 + 128:
+			tooltip.set("Ron", hint=t("[LMB] ") + t("Interact with NPC"), priority=TooltipSystem.PRIORITY_NPC)
+			if game.release and (not game.multiplayer or game.multiplayer_role == "Host"):
+				ron.window[0] = True
 		ron.show_window(mouse_x, mouse_y)
 		if game.menu_open:
 
@@ -526,9 +544,7 @@ Level {Backrooms.Level}""" if Backrooms.InBackrooms else ""), 10, 400 if game.in
 				game.sign_input.update_text_surface()
 				game.sign_input = None
 
-		if mouse_object is not None and Settings["Display"]["Description of the object on hover"]:
-			# text(mouse_object, Width - textInfo.size(mouse_object)[0] - 10, 10)
-			win.blit(textInfo.render(mouse_object, True, text_color), (Width - textInfo.size(mouse_object)[0] - 10, 10))
+		tooltip.draw()
 		
 		if game.chat_open:
 			win_fill()

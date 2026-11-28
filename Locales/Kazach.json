@@ -34,6 +34,10 @@
 	"Name": "Аты",
 	"Info": "Сипаттама",
 	"It's you": "Бұл сіз",
+	"[LMB] ": "[ТCЖБ] ",
+	"[RMB] ": "[ТОЖБ] ",
+	"Pick up": "Ала кету",
+	"Glue to ground": "Жерге желім жабыстыру",
 	"Click to pick the ": "алу үшін басыңыз ",
 	"<<< Error deleting: object not found >>>": "<<< Нысанды жою қатесі: нысан табылмады >>>",
 	"Game: Your screenshot is in ": "Ойын: Скриншотыңыз бар ",
@@ -76,6 +80,7 @@
 	"New world": "Жаңа әлем",
 	"You can get other information from this QR code": "Басқа ақпаратты осы QR кодтан ала аласыз",
 	"<<< Error increasing: item not found >>>": "<<< Арттыру қатесі: элемент табылмады >>>",
+	"Interact with NPC": "NPC-лермен өзара әрекеттесу",
 	"The command has been executed.": "Пәрмен орындалды.",
 	
 	"Item name Blue slime": "Көк слайм",
