@@ -1,5 +1,8 @@
 __pycache__/
-Saves/*
-!Saves/.gitkeep
-Mods/*
-!Mobs/.gitkeep
+Saves/Mods/*
+!Saves/Mods/.gitkeep
+Saves/Settings/*
+!Saves/Settings/.gitkeep
+Saves/Worlds/*
+!Saves/Worlds/.gitkeep
+Saves/Cache
