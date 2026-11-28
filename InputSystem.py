@@ -27,14 +27,16 @@ class InputSystem:
 				 text_space_between_strings=10,
 				 only_numbers=False,
 				 max_len=-1,
+				 max_line_len=-1,
+				 max_lines=-1,
 				 input_text="",
 				 allow_new_lines=False
 				 ):
 
-		self.input_text = input_text
+		self.input_text = ""
 		self.inputting = True
 		self.input_name = input_name
-		self.cursor_position = len(input_text)
+		self.cursor_position = 0
 		self.cursor_timer = time.time()
 		self.show_cursor = False
 		self.text_x = text_x
@@ -49,10 +51,15 @@ class InputSystem:
 		self.text_space_between_strings = text_space_between_strings
 		self.only_numbers = only_numbers
 		self.max_len = max_len
+		self.max_line_len = max_line_len
+		self.max_lines = max_lines
 		self.allow_new_lines = allow_new_lines
 
-	def stop_input(self):
+		# Прогоняем начальный текст через общую логику ограничений
+		if input_text:
+			self._insert_text(input_text)
 
+	def stop_input(self):
 		self.last_text = self.input_text
 		self.input_text = ""
 		self.inputting = False
@@ -72,17 +79,69 @@ class InputSystem:
 		self.text_space_between_strings = 10
 		self.only_numbers = False
 		self.max_len = -1
+		self.max_line_len = -1
+		self.max_lines = -1
 		self.allow_new_lines = False
+
+	def _insert_text(self, new_text):
+		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
+		if not new_text:
+			return
+
+		if self.only_numbers:
+			new_text = re.sub(r"\D", "", new_text)
+
+		# Если переносы запрещены, убираем их из вставляемого текста
+		if not self.allow_new_lines:
+			new_text = new_text.replace("\r", "").replace("\n", "")
+		else:
+			new_text = new_text.replace("\r\n", "\n").replace("\r", "\n")
+
+		for char in new_text:
+			# Проверка на общую максимальную длину
+			if self.max_len != -1 and len(self.input_text) >= self.max_len:
+				break
+
+			# Определяем длину текущей строки до курсора
+			last_nl = self.input_text.rfind("\n", 0, self.cursor_position)
+			current_line_start = 0 if last_nl == -1 else last_nl + 1
+			current_line_len = self.cursor_position - current_line_start
+
+			if char == "\n":
+				if not self.allow_new_lines:
+					continue
+				# Проверяем лимит количества строк
+				if self.max_lines != -1 and self.input_text.count("\n") + 1 >= self.max_lines:
+					continue
+				
+				self.input_text = self.input_text[:self.cursor_position] + "\n" + self.input_text[self.cursor_position:]
+				self.cursor_position += 1
+			else:
+				# Если текущая строка достигла max_line_len, пробуем сделать автоперенос
+				if self.max_line_len != -1 and current_line_len >= self.max_line_len:
+					if self.allow_new_lines:
+						# Если достигнут лимит строк, дальше печатать нельзя
+						if self.max_lines != -1 and self.input_text.count("\n") + 1 >= self.max_lines:
+							break
+						# Проверяем, хватит ли общей длины и на перенос, и на сам символ
+						if self.max_len != -1 and len(self.input_text) + 2 > self.max_len:
+							break
+
+						self.input_text = self.input_text[:self.cursor_position] + "\n" + self.input_text[self.cursor_position:]
+						self.cursor_position += 1
+					else:
+						# Если переносы запрещены, просто не даем писать длиннее max_line_len
+						break
+
+				self.input_text = self.input_text[:self.cursor_position] + char + self.input_text[self.cursor_position:]
+				self.cursor_position += 1
 
 	def _find_word_start(self):
 		"""Ищет индекс начала слова слева от курсора (для Ctrl+Left и Ctrl+Backspace)"""
 		if self.cursor_position == 0:
 			return 0
 		
-		# Текст слева от курсора
 		left_text = self.input_text[:self.cursor_position]
-		
-		# Пропускаем пробелы непосредственно перед курсором
 		stripped = left_text.rstrip()
 		if not stripped:
 			return 0
@@ -108,7 +167,6 @@ class InputSystem:
 		return len(self.input_text)
 
 	def handle_input(self, events):
-
 		if not self.inputting:
 			return
 
@@ -125,10 +183,8 @@ class InputSystem:
 					self.holding_key = None
 
 			elif event.type == pygame.TEXTINPUT:
-				# Игнорируем ввод текста, если зажат Ctrl (чтобы при Ctrl+V или Ctrl+Backspace не вводились символы "v" и т.д.)
-				if not (pygame.key.get_mods() & pygame.KMOD_CTRL) and (self.max_len == -1 or len(self.input_text) < self.max_len) and (not self.only_numbers or event.text in "0123456789"):
-					self.input_text = self.input_text[:self.cursor_position] + event.text + self.input_text[self.cursor_position:]
-					self.cursor_position += len(event.text)
+				if not (pygame.key.get_mods() & pygame.KMOD_CTRL):
+					self._insert_text(event.text)
 
 		if hasattr(self, "holding_key") and self.holding_key is not None:
 			keys_pressed = pygame.key.get_pressed()
@@ -146,11 +202,10 @@ class InputSystem:
 		self.draw_input_text()
 	
 	def draw_input_text(self):
-
-			result_text = self.input_text
-			if self.show_cursor:
-				result_text = result_text[:self.cursor_position] + "|" + result_text[self.cursor_position:]
-			text(result_text, self.text_x, self.text_y, self.text_color, self.text_size, self.text_alignment, self.text_letter_spacing, self.text_surface, self.text_max_width, self.text_max_height, False, self.text_space_between_strings)
+		result_text = self.input_text
+		if self.show_cursor:
+			result_text = result_text[:self.cursor_position] + "|" + result_text[self.cursor_position:]
+		text(result_text, self.text_x, self.text_y, self.text_color, self.text_size, self.text_alignment, self.text_letter_spacing, self.text_surface, self.text_max_width, self.text_max_height, False, self.text_space_between_strings)
 
 	def trigger_key_action(self, key):
 		"""Вспомогательный метод для выполнения действия клавиши"""
@@ -158,31 +213,26 @@ class InputSystem:
 
 		if key == pygame.K_RETURN:
 			if self.allow_new_lines:
-				self.input_text = self.input_text[:self.cursor_position] + "\n" + self.input_text[self.cursor_position:]
-				self.cursor_position += 1
+				self._insert_text("\n")
 			else:
 				self.stop_input()
 			
 		elif key == pygame.K_BACKSPACE:
 			if self.cursor_position > 0:
 				if ctrl_pressed:
-					# Удаление слова целиком (влево)
 					start_pos = self._find_word_start()
 					self.input_text = self.input_text[:start_pos] + self.input_text[self.cursor_position:]
 					self.cursor_position = start_pos
 				else:
-					# Обычное удаление символа
 					self.input_text = self.input_text[:self.cursor_position - 1] + self.input_text[self.cursor_position:]
 					self.cursor_position -= 1
 				
 		elif key == pygame.K_DELETE:
 			if self.cursor_position < len(self.input_text):
 				if ctrl_pressed:
-					# Удаление слова целиком (вправо)
 					end_pos = self._find_word_end()
 					self.input_text = self.input_text[:self.cursor_position] + self.input_text[end_pos:]
 				else:
-					# Обычное удаление символа справа
 					self.input_text = self.input_text[:self.cursor_position] + self.input_text[self.cursor_position + 1:]
 				
 		elif key == pygame.K_LEFT:
@@ -208,12 +258,7 @@ class InputSystem:
 		elif key == pygame.K_v and ctrl_pressed:
 			clipboard_text = pyperclip.paste()
 			if clipboard_text:
-				if self.only_numbers:
-					clipboard_text = re.sub(r"\D", "", clipboard_text)
-				if self.max_len != -1 and len(self.input_text) + len(clipboard_text) >= self.max_len:
-					clipboard_text = clipboard_text[:self.max_len - len(self.input_text)]
-				self.input_text = self.input_text[:self.cursor_position] + clipboard_text + self.input_text[self.cursor_position:]
-				self.cursor_position += len(clipboard_text)
+				self._insert_text(clipboard_text)
 
 input_system = InputSystem()
 

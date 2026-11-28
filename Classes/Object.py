@@ -171,7 +171,7 @@ class Sign(Object):
 
 	def open_input_window(self, game):
 		game.sign_input = self
-		game.input_system.start_input(f"Sign {self.x} {self.y}", Width // 2, Height // 2 - 416, (0, 0, 0), 80, True, input_text=self.text, allow_new_lines=True)
+		game.input_system.start_input(f"Sign {self.x} {self.y}", Width // 2 + 37, Height // 2 - 416, (0, 0, 0), 80, True, 64, input_text=self.text, max_line_len=14, max_lines=5, allow_new_lines=True)
 
 	def main(self, game, dt):
 
@@ -203,7 +203,7 @@ class Sign(Object):
 		if not self.text:
 			self.text_image = None
 			return
-		self.text_image = text(self.text, 64, 12, (0, 0, 0), 10, True, max_width=128, max_height=128, space_between_strings=2, return_surface=True)
+		self.text_image = text(self.text, 69, 12, (0, 0, 0), 10, True, max_width=128, max_height=128, space_between_strings=2, return_surface=True)
 
 	def copy(self):
 		return Sign(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_break, self.breakable_by_hammer, self.drop_items)
