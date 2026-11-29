@@ -1,4 +1,5 @@
 import re
+import math
 from typing import List, Tuple
 from Classes import Slime, Spider
 from Translator import t
@@ -40,7 +41,7 @@ class CommandSystem:
 		while i < n:
 			ch = text[i]
 
-			if ch == '\\' and i + 1 < n:
+			if ch == "\\" and i + 1 < n:
 				# Экранирование: следующий символ — обычный символ
 				current.append(text[i + 1])
 				has_content = True
@@ -66,7 +67,7 @@ class CommandSystem:
 
 			if ch.isspace():
 				if has_content:
-					args.append(''.join(current))
+					args.append("".join(current))
 					current = []
 					has_content = False
 				i += 1
@@ -77,7 +78,7 @@ class CommandSystem:
 			i += 1
 
 		if has_content:
-			args.append(''.join(current))
+			args.append("".join(current))
 
 		if not args:
 			return "", []
@@ -161,6 +162,39 @@ class CommandSystem:
 			self.game.world.mobs.append(self.spawn_mobs[mob](x, y))
 		else:
 			self.chat_message("Нет такого моба: " + mob)
+	
+	def find(self, object_name: str, search_items: str = "false"):
+		"""Ищет ближайший объект по названию в загруженных чанках"""
+		target = object_name.lower()
+		include_items = search_items.lower() in ("true", "1", "yes", "да")
+		
+		nearest_obj = None
+		min_dist = float("inf")
+		player_pos = (self.player.x, self.player.y)
+
+		# Проходим по всем загруженным чанкам
+		for chunk in self.game.world.chunk_manager.chunks.values():
+			if not chunk.is_loaded:
+				continue
+			
+			# Объединяем списки объектов и (опционально) предметов
+			entities = chunk.objects + (chunk.items if include_items else [])
+			
+			for obj in entities:
+				if obj.name.lower() == target:
+					dist = math.dist(player_pos, (obj.x, obj.y))
+					if dist < min_dist:
+						min_dist = dist
+						nearest_obj = obj
+
+		if nearest_obj is None:
+			return f"Объект '{object_name}' не найден поблизости."
+
+		# Делим на 50, так как в твоём debug-меню координаты игрока отображаются именно так
+		dist_blocks = int(min_dist // 50)
+
+		return f"Ближайший '{nearest_obj.name}': X={nearest_obj.x}, Y={nearest_obj.y} (дистанция: ~{dist_blocks})"
+
 
 	def effect(self, effect, timer=5):
 		self.game.effects.add_effect(effect, int(timer))
@@ -174,6 +208,7 @@ class CommandSystem:
 				"kukusiki_hack": (self.kukusiki_hack, "Раскрывает код вселенной\n/kukusiki_hack"),
 				"clear": (self.clear, "Очищает какой-либо игровой список. Доступны: инвентарь, мобы"),
 				"spawn": (self.spawn, "Создаёт моба на заданных координатах"),
+				"find": (self.find, "Ищет ближайший объект по названию\n/find \"НАЗВАНИЕ\" [искать_предметы=false]"),
 				"tp": (self.tp, "Телепортация игрока на указанные координаты\n tp X Y"),
 				"effect": (self.effect, "Выдаёт игроку эффект на заданное время"),
 				"give": (self.game.inventory.increate, "Выдача предмета в инвентарь\n give ПРЕДМЕТ КОЛИЧЕСТВО=1"),
