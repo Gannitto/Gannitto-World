@@ -467,6 +467,55 @@ class ChunkManager:
 
 		return chunks_to_get
 
+	def recalculate_lights_around(self, world_x, world_y, max_radius=10):
+		"""Очищает свет в радиусе и заново отрисовывает все nearby источники света"""
+		from Light import create_light_circle # Импорт внутри, чтобы избежать циклических импортов
+		
+		tile_pixel_size = 64
+		tiles_per_chunk = chunk_size // tile_pixel_size
+		
+		# Определяем область в тайлах, которую нужно очистить (с запасом под соседние факелы)
+		clear_radius = max_radius + 2
+		center_tx = int(world_x // tile_pixel_size)
+		center_ty = int(world_y // tile_pixel_size)
+		
+		affected_chunks = set()
+
+		# 1. Очищаем старые значения света в этой области
+		for dx in range(-clear_radius, clear_radius + 1):
+			for dy in range(-clear_radius, clear_radius + 1):
+				tx = center_tx + dx
+				ty = center_ty + dy
+				
+				c_x = tx // tiles_per_chunk
+				c_y = ty // tiles_per_chunk
+				l_x = tx % tiles_per_chunk
+				l_y = ty % tiles_per_chunk
+				
+				chunk = self.chunks.get((c_x, c_y))
+				if chunk:
+					affected_chunks.add(chunk)
+					if (l_x, l_y) in chunk.light_map:
+						del chunk.light_map[(l_x, l_y)]
+						chunk.modified = True
+
+		# 2. Ищем все LightObject в затронутых (и соседних) чанках и заново применяем их свет
+		# Увеличиваем радиус поиска источников, чтобы захватить факелы, стоящие чуть дальше, но светящие в нашу зону
+		search_dist = (clear_radius + max_radius) * tile_pixel_size
+		
+		for chunk in affected_chunks:
+			for obj in chunk.objects:
+				if hasattr(obj, "light_radius") and hasattr(obj, "light_brightness"):
+					if abs(obj.x - world_x) <= search_dist and abs(obj.y - world_y) <= search_dist:
+						create_light_circle(
+							self,
+							obj.x,
+							obj.y,
+							obj.light_radius,
+							obj.light_brightness,
+							getattr(obj, "falloff_type", "linear")
+						)
+
 	def show_light_and_dark(self, light_level, player, shadow_surface):
 
 		"""Отображает тени и освещение"""
@@ -481,7 +530,7 @@ class ChunkManager:
 					light = 0
 				win_fill(alpha=256 - shadow * 16 - light_level - light * 16, rect=self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64))
 			for pos, light in light_map.items():
-				light_pos = self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64)
+				light_pos = self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64 + 32, chunk.y * chunk_size + pos[1] * 64 + 32, 64, 64)
 				if 255 - light * 16 > 0 and -64 < light_pos[0] < Width and -64 < light_pos[1] < Height:
 					shadow_surface.blit(self.light_surfaces[light], light_pos, special_flags=pygame.BLEND_RGBA_MULT)
 

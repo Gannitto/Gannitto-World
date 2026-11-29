@@ -226,4 +226,42 @@ class Sign(Object):
 			self.image = load(self.image_path, *self.scale)
 		self.rect = pygame.Rect(state["rect"][0], state["rect"][1], state["rect"][2], state["rect"][3])
 		self.update_text_surface()
+
+class LightObject(Object):
+	def __init__(self, name: str, object_x: int, object_y: int, image_path: str,
+				 light_radius: int = 16, light_brightness: int = 15, falloff_type: str = "linear",
+				 scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None,
+				 add_path=True, start_time=None, is_solid=False, rect=(), pickable=False,
+				 breakable=True, max_break=100, breakable_by_hammer=True, drop_items=()):
 		
+		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags,
+						 add_path, start_time, is_solid, rect, pickable, breakable,
+						 max_break, breakable_by_hammer, drop_items)
+		
+		self.light_radius = light_radius
+		self.light_brightness = light_brightness
+		self.falloff_type = falloff_type
+		self._light_initialized = False # Флаг, чтобы не спамить пересчетом каждый кадр
+
+	def main(self, game, dt):
+		# Включаем свет при первом обновлении (сработает и при установке, и при загрузке чанка)
+		if not self._light_initialized:
+			game.world.chunk_manager.recalculate_lights_around(self.x, self.y, self.light_radius)
+			self._light_initialized = True
+			
+		super().main(game, dt)
+
+	def damage(self, game, damage_count):
+		destroyed = super().damage(game, damage_count)
+		if destroyed:
+			# Объект уже удален из chunk.objects в super().damage(), поэтому надо пересчитать свет без него
+			game.world.chunk_manager.recalculate_lights_around(self.x, self.y, self.light_radius)
+		return destroyed
+
+	def copy(self):
+		return LightObject(self.name, self.x, self.y, self.image_path, self.light_radius,
+						   self.light_brightness, self.falloff_type, self.scale, self.image,
+						   self.special_flags, self.add_path, self.start_time, self.is_solid,
+						   self.rect, self.pickable, self.breakable, self.max_break,
+						   self.breakable_by_hammer, self.drop_items)
+

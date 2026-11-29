@@ -3,7 +3,7 @@ from Assets import select_images, wall_types, door_types
 from Functions import check_collision, win_fill
 from Sound import play_sound
 from Globals import path, Width, Height, win
-from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox
+from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject
 
 objects_templates = {
 	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
@@ -19,6 +19,7 @@ objects_templates = {
 	"Spruce wood sign": Sign("Spruce wood sign", 0, 0, "Images/Objects/Spruce wood sign.png", (128, 128), is_solid=True, breakable=True, max_break=100, drop_items=(("Spruce wood sign", 1, 1),)),
 	"Reed": Object("Reed", 0, 0, "Images/Objects/Reed.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Reed", 1, 1),)),
 	"Cactus": Object("Cactus", 0, 0, "Images/Objects/Cactus.png", (256, 256), is_solid=True, breakable=True, max_break=300, drop_items=(("Cactus", 1, 1),)),
+	"Torch": LightObject("Torch", 0, 0, "Images/Items/Torch.png", scale=(64, 64), breakable=True, max_break=10, drop_items=(("Torch", 1, 1),)),
 }
 
 for image in select_images.values():
@@ -84,7 +85,7 @@ def build(
 		build_rect = pygame.Rect(grid_x - w // 2, grid_y - h // 2, w, h)
 
 	# Проверка коллизий
-	if check_collision(build_rect, game, check_player=check_player):
+	if check_collision(build_rect, game, only_solid=False, check_player=check_player):
 		return None
 
 	# Попытка списать ресурс (инструмент Stone hoe не тратится)
@@ -105,7 +106,7 @@ def check_build_objects(game, mouse_x, mouse_y):
 	if not item:
 		return None
 		
-	click = pygame.mouse.get_pressed()[0]
+	click = pygame.mouse.get_pressed()[2]
 	name = item.name
 
 	# --- 1. ОБЪЕКТЫ ---
