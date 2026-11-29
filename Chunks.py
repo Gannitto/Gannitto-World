@@ -296,8 +296,8 @@ class ChunkManager:
 						X = x + object["Position"][0]
 						Y = y + object["Position"][1]
 					case "Random":
-						X = x + rng.randint(-object["Region"][0] // 2, object["Region"][0] // 2)
-						Y = y + rng.randint(-object["Region"][1] // 2, object["Region"][1] // 2)
+						X = x + rng.randint(-object["Region"][0] // 2, object["Region"][0] // 2) // 8 * 8
+						Y = y + rng.randint(-object["Region"][1] // 2, object["Region"][1] // 2) // 8 * 8
 				objects.append(self.Object(object_x=X, object_y=Y, **object["Template"]))
 
 		for item in structures[structure][1]["Items"]:
@@ -307,8 +307,8 @@ class ChunkManager:
 						X = x + item["Position"][0]
 						Y = y + item["Position"][1]
 					case "Random":
-						X = x + rng.randint(-item["Region"][0] // 2, item["Region"][0] // 2)
-						Y = y + rng.randint(-item["Region"][1] // 2, item["Region"][1] // 2)
+						X = x + rng.randint(-item["Region"][0] // 2, item["Region"][0] // 2) // 8 * 8
+						Y = y + rng.randint(-item["Region"][1] // 2, item["Region"][1] // 2) // 8 * 8
 				items.append(self.Object(object_x=X, object_y=Y, **item["Template"]))
 		
 	def generate_chunk(self, chunk: Chunk):
@@ -332,8 +332,8 @@ class ChunkManager:
 				for _ in range(rng.randint(1, int(object[0] * 3) + 1)):
 					for attempt in range(50): # 50 это максимум попыток поставить объект. Впрочем, почти всегда получается с 1 попытки
 
-						X = chunk.x * chunk_size + rng.randint(0, chunk_size - 1)
-						Y = chunk.y * chunk_size + rng.randint(0, chunk_size - 1)
+						X = chunk.x * chunk_size + rng.randint(0, chunk_size - 1) // 8 * 8
+						Y = chunk.y * chunk_size + rng.randint(0, chunk_size - 1) // 8 * 8
 						temp_object = self.Object(object_x=X, object_y=Y, **object[1])
 
 						collision = False
@@ -352,8 +352,8 @@ class ChunkManager:
 				for _ in range(rng.randint(1, int(item[0] * 3) + 1)):
 					for attempt in range(50): # 50 это максимум попыток поставить объект. Впрочем, почти всегда получается с 1 попытки
 
-						X = chunk.x * chunk_size + rng.randint(0, chunk_size - 1)
-						Y = chunk.y * chunk_size + rng.randint(0, chunk_size - 1)
+						X = chunk.x * chunk_size + rng.randint(0, chunk_size - 1) // 8 * 8
+						Y = chunk.y * chunk_size + rng.randint(0, chunk_size - 1) // 8 * 8
 						temp_item = self.Object(object_x=X, object_y=Y, **item[1])
 
 						collision = False

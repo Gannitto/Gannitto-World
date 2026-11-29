@@ -17,7 +17,7 @@ class Player:
 
 		self.x = X
 		self.y = Y
-		self.speed = 50
+		self.speed = 48
 		self.dx = 0
 		self.dy = 0
 		
