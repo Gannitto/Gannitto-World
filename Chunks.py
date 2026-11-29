@@ -149,7 +149,7 @@ biomes_objects = {
 					"name": "Red mushroom",
 					"image_path": "Images/Items/Red mushroom.png",
 				})),
-		"Structures": (structures["Pond"],)},
+		"Structures": ("Pond",)},
 
 		"Swamp": {
 			"Objects": (
@@ -261,13 +261,13 @@ class Chunk:
 
 class ChunkManager:
 
-	def __init__(self, Object, world_rect_to_screen):
+	def __init__(self, game, Object):
 		self.chunks = {}
 		self.loaded_chunks = set()
 		self.generator = NoiseGenerator(random.randint(0, 2**31 - 1))
 		self.save_directory = ""
+		self.game = game
 		self.Object = Object # Класс объекта передаётся как аргумент чтобы избежать циклического импорта
-		self.world_rect_to_screen = world_rect_to_screen
 		self.light_surfaces = {}
 		self.chunks_to_get = []
 		self.Chunk = Chunk
@@ -282,6 +282,34 @@ class ChunkManager:
 		if index >= len(biomes):
 			index = len(biomes) - 1
 		return biomes[index]
+
+	def spawn_structure(self, structure, x=None, y=None, rng=None, objects=None, items=None):
+		x = x or self.game.player.x
+		y = y or self.game.player.y
+		rng = rng or random.Random((self.get_chunk_at(x, y).x * 100000 + self.get_chunk_at(x, y).y * 77777) ^ 0x9e3779b9)
+		objects = objects or self.get_chunk_at(x, y).objects
+		items = items or self.get_chunk_at(x, y).items
+		for object in structures[structure][1]["Objects"]:
+			for _ in range(rng.randint(object["Count"][0], object["Count"][1])):
+				match object["Placement"]:
+					case "Exact":
+						X = x + object["Position"][0]
+						Y = y + object["Position"][1]
+					case "Random":
+						X = x + rng.randint(-object["Region"][0] // 2, object["Region"][0] // 2)
+						Y = y + rng.randint(-object["Region"][1] // 2, object["Region"][1] // 2)
+				objects.append(self.Object(object_x=X, object_y=Y, **object["Template"]))
+
+		for item in structures[structure][1]["Items"]:
+			for _ in range(rng.randint(item["Count"][0], item["Count"][1])):
+				match item["Placement"]:
+					case "Exact":
+						X = x + item["Position"][0]
+						Y = y + item["Position"][1]
+					case "Random":
+						X = x + rng.randint(-item["Region"][0] // 2, item["Region"][0] // 2)
+						Y = y + rng.randint(-item["Region"][1] // 2, item["Region"][1] // 2)
+				items.append(self.Object(object_x=X, object_y=Y, **item["Template"]))
 		
 	def generate_chunk(self, chunk: Chunk):
 
@@ -339,31 +367,11 @@ class ChunkManager:
 							break
 
 		for structure in biomes_objects[chunk.biome]["Structures"]:
-			if rng.random() <= structure[0]:
-				for _ in range(rng.randint(1, int(structure[0] * 3) + 1)):
+			if rng.random() <= structures[structure][0]:
+				for _ in range(rng.randint(1, int(structures[structure][0] * 3) + 1)):
 					structure_x = chunk.x * chunk_size + rng.randint(0, chunk_size - 1)
 					structure_y = chunk.y * chunk_size + rng.randint(0, chunk_size - 1)
-					for object in structure[1]["Objects"]:
-						for _ in range(rng.randint(object["Count"][0], object["Count"][1])):
-							match object["Placement"]:
-								case "Exact":
-									X = structure_x + object["Position"][0]
-									Y = structure_y + object["Position"][1]
-								case "Random":
-									X = structure_x + rng.randint(-object["Region"][0] // 2, object["Region"][0] // 2)
-									Y = structure_y + rng.randint(-object["Region"][1] // 2, object["Region"][1] // 2)
-							objects.append(self.Object(object_x=X, object_y=Y, **object["Template"]))
-
-					for item in structure[1]["Items"]:
-						for _ in range(rng.randint(item["Count"][0], item["Count"][1])):
-							match item["Placement"]:
-								case "Exact":
-									X = structure_x + item["Position"][0]
-									Y = structure_y + item["Position"][1]
-								case "Random":
-									X = structure_x + rng.randint(-item["Region"][0] // 2, item["Region"][0] // 2)
-									Y = structure_y + rng.randint(-item["Region"][1] // 2, item["Region"][1] // 2)
-							items.append(self.Object(object_x=X, object_y=Y, **item["Template"]))
+					self.spawn_structure(structure, structure_x, structure_y, rng, objects, items)
 
 		chunk.objects = objects
 		chunk.items = items
@@ -471,9 +479,9 @@ class ChunkManager:
 					light = light_map[pos]
 				else:
 					light = 0
-				win_fill(alpha=256 - shadow * 16 - light_level - light * 16, rect=self.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64))
+				win_fill(alpha=256 - shadow * 16 - light_level - light * 16, rect=self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64))
 			for pos, light in light_map.items():
-				light_pos = self.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64)
+				light_pos = self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64)
 				if 255 - light * 16 > 0 and -64 < light_pos[0] < Width and -64 < light_pos[1] < Height:
 					shadow_surface.blit(self.light_surfaces[light], light_pos, special_flags=pygame.BLEND_RGBA_MULT)
 

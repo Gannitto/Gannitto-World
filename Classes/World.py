@@ -9,7 +9,7 @@ class World:
 		
 		from Classes.Object import Object
 		self.game = game
-		self.chunk_manager = ChunkManager(Object, game.world_rect_to_screen)
+		self.chunk_manager = ChunkManager(game, Object)
 		self.current_cave = None
 
 		self.visible_objects = []

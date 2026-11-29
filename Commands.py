@@ -182,6 +182,7 @@ class CommandSystem:
 				"set_time_speed": (self.game.time_system.set_time_speed, "Изменить скорость времени\n/time_scale МНОЖИТЕЛЬ"),
 				"reset_to_day": (self.game.time_system.reset_to_day, "Обнулить время до дня\n/reset_to_day"),
 				"skip_time": (self.game.time_system.skip_time, "Перемотать время вперёд\n/skip_time СЕКУНДЫ"),
+				"structure": (self.game.world.chunk_manager.spawn_structure, "Заспавнить структуру"),
 				"chat_message": (self.chat_message, "Вывести сообщение в чат\n/chat_message ТЕКСТ")
 
 				}
