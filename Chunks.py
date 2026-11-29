@@ -35,7 +35,8 @@ structures = {
 						"image_path": "Images/Objects/Reed.png",
 						"scale": (256, 256),
 						"breakable": True,
-						"max_break": 100
+						"max_break": 100,
+						"drop_items": (("Reed", 1, 1),)
 						}
 				}
 			   ),
@@ -53,16 +54,17 @@ biomes_objects = {
 					"image_path": "Images/Objects/Cactus.png",
 					"scale": (256, 256),
 					"is_solid": True,
-					"rect": (-80, 0, 160, 232),
 					"breakable": True,
-					"max_break": 300
+					"max_break": 300,
+					"drop_items": (("Cactus", 1, 1),)
 					}),
 				(0.5, {
 					"name": "Pile of sand",
 					"image_path": "Images/Objects/Pile of sand.png",
 					"scale": (256, 256),
 					"breakable": True,
-					"max_break": 500
+					"max_break": 500,
+					"drop_items": (("Sand", 2, 6),)
 					})),
 			"Items": (),
 			"Structures": ()},

@@ -77,6 +77,7 @@ bg_scale_factor = max(Width // 128, Height // 64)
 Screensaver2 = load(path + "Images/Screensavers/Screensaver 2.png", Height * 128 // 64, Height, False)
 
 farmland_images = (load(path + "Images/Objects/Farmland.png", 128),)
+wet_texture = load(path + "Images/Objects/Wet.png", 128)
 plant_types = ("Wheat", "Cucumber", "Tomato", "Corn", "Onion")
 seed_types = {
 		"Wheat seeds": "Wheat",

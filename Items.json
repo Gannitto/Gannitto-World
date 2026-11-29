@@ -25,7 +25,8 @@
 		"Water bucket": {},
 		"Gold bucket": {},
 		"Rope": {},
-		"Grenade": {}
+		"Grenade": {},
+		"Sand": {}
 	},
 
 	"Food": {
@@ -68,7 +69,9 @@
 		"Dark wood fence": {},
 		"Birch wood fence": {},
 		"Spruce wood fence": {},
-		"Wooden door": {}
+		"Wooden door": {},
+		"Reed": {},
+		"Cactus": {}
 	},
 
 	"Tool": {

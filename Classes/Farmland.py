@@ -1,6 +1,6 @@
 import pygame
 import random
-from Assets import farmland_images, plant_images, seed_types
+from Assets import farmland_images, wet_texture, plant_images, seed_types
 from Sound import play_sound
 from Functions import destroy_object
 from Globals import win
@@ -30,6 +30,8 @@ class Farmland:
 		if release and pygame.Rect(world_rect).collidepoint((mouse_x, mouse_y)):
 			self.handle_click(game)
 		win.blit(self.image, game.world_to_screen(self.x, self.y, 256, 256))
+		if self.watered:
+			win.blit(wet_texture, game.world_to_screen(self.x, self.y, 256, 256))
 		if self.plant is not None:
 			win.blit(plant_images[self.plant][self.plant_growth_stage], game.world_to_screen(self.x, self.y, 256, 256))
 			if self.plant_growth_stage != 3:
