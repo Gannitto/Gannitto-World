@@ -1,6 +1,8 @@
+import pygame
 from itertools import product
 from Chunks import ChunkManager
 from Assets import biome_textures
+from Config import Settings, menu_color_medium
 from Globals import Width, Height, win
 
 class World:
@@ -76,7 +78,8 @@ class World:
 								tile_screen_y > -256 and 
 								tile_screen_y < Height):
 								win.blit(biome_texture, (tile_screen_x, tile_screen_y))
-
+					if Settings["Display"]["Display chunk boundaries"]:
+						pygame.draw.rect(win, menu_color_medium, (bounds["x1"] - self.game.player.x + Width // 2, self.game.player.y - bounds["y2"] + Height // 2 + 256, 2048, 2048), 5)
 					if chunk.transition_image is not None:
 						win.blit(chunk.transition_image, (bounds["x1"] - self.game.player.x + Width // 2, self.game.player.y - bounds["y2"] + Height // 2 + 256))
 

@@ -40,6 +40,11 @@ class UISystem:
 					lambda v: Settings["Display"].__setitem__("Display hitboxes", v)
 				),
 				ToggleButton(
+					400, 0, "Display chunk boundaries",
+					lambda: Settings["Display"]["Display chunk boundaries"],
+					lambda v: Settings["Display"].__setitem__("Display chunk boundaries", v)
+				),
+				ToggleButton(
 					400, 0, "Shadows",
 					lambda: Settings["Display"]["Shadows"],
 					lambda v: Settings["Display"].__setitem__("Shadows", v)

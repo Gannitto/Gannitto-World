@@ -18,6 +18,7 @@ default_settings = {
 			"Inventory transparency": 90,
 			"Distance": 0,
 			"Display hitboxes": False,
+			"Display chunk boundaries": False,
 			"Shadows": True,
 			"Inventory slots animation": True,
 			"FPS": 60,
