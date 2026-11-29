@@ -250,7 +250,10 @@ class InputSystem:
 	def draw_input_text(self):
 		result_text = self.input_text
 		if self.show_cursor:
-			result_text = result_text[:self.cursor_position] + "|" + result_text[self.cursor_position:]
+			cursor_symbol = "|"
+		else:
+			cursor_symbol = " "
+		result_text = result_text[:self.cursor_position] + cursor_symbol + result_text[self.cursor_position:]
 		text(result_text, self.text_x, self.text_y, self.text_color, self.text_size, self.text_alignment, self.text_letter_spacing, self.text_surface, self.text_max_width, self.text_max_height, False, self.text_space_between_strings)
 
 	def trigger_key_action(self, key):
