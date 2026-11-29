@@ -7,6 +7,7 @@ from Assets import load, Inventory_slot, Changed_inventory_slot, Object_inventor
 from Functions import win_fill, draw_key, text, get_text_height
 from Globals import path, win, Width, Height, textInfo, bigTextInfo
 from Config import Settings, text_color
+from TooltipSystem import TooltipSystem
 from Translator import t
 
 pygame.init()
@@ -423,7 +424,7 @@ class Inventory:
 		if self.game.inventory_open:
 
 			if 10 < mouse_x < 794 and 10 < mouse_y < 314:
-				mouse_object = t("Inventory (I)")
+				self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
 
 			# Механика анимации слотов
 			if Settings["Display"]["Inventory slots animation"]:
@@ -514,7 +515,7 @@ class Inventory:
 					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Split_items2, (64 - self.special_slot_animations["Split items slot"][2], 64 - self.special_slot_animations["Split items slot"][2])), (810, 10))
 					else: win.blit(pygame.transform.scale(Split_items2, (64, 64)), (810, 10))
 				except: win.blit(pygame.transform.scale(Split_items2, (64, 64)), (810, 10))
-				mouse_object = t("Split items")
+				self.game.tooltip.set(t("Split items"), priority=TooltipSystem.PRIORITY_UI)
 			
 			else:
 				win.blit(pygame.transform.scale(Split_items1, (64, 64)), (810, 10))
@@ -544,7 +545,7 @@ class Inventory:
 					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Compact_inventory2, (64 - self.special_slot_animations["Compact inventory slot"][2], 64 - self.special_slot_animations["Compact inventory slot"][2])), (810, 170))
 					else: win.blit(pygame.transform.scale(Compact_inventory2, (64, 64)), (810, 170))
 				except: win.blit(pygame.transform.scale(Compact_inventory2, (64, 64)), (810, 170))
-				mouse_object = t("Compact inventory")
+				self.game.tooltip.set(t("Compact inventory"), priority=TooltipSystem.PRIORITY_UI)
 			
 			else:
 				win.blit(pygame.transform.scale(Compact_inventory1, (64, 64)), (810, 170))
@@ -606,7 +607,7 @@ class Inventory:
 				if self.special_slot_animations["Craft list slot"][0] and Settings["Display"]["Inventory slots animation"]:
 					try:win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (64 - self.special_slot_animations["Craft list slot"][2], 64 - self.special_slot_animations["Craft list slot"][2])), (810, 90))
 					except: win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (64, 64)), (810, 90))
-					mouse_object = t("Craft list")
+					self.game.tooltip.set(t("Craft list"), priority=TooltipSystem.PRIORITY_UI)
 			
 				else:
 					win.blit(pygame.transform.scale(Craft_list_inventory_slot, (64, 64)), (810, 90))
@@ -624,7 +625,7 @@ class Inventory:
 		else:
 			
 			if 10 < mouse_x < 794 and 10 < mouse_y < 74:
-				mouse_object = t("Inventory (I)")
+				self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
 
 			for slot_x in range(10):
 				if slot_x == self.changed_slot: win.blit(Changed_inventory_slot, (slot_x * 80 + 10, 10))
