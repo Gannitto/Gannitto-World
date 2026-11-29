@@ -24,10 +24,10 @@ class Farmland:
 		self.grow_timer = 0
 		self.watered = False
 		
-	def main(self, release, dt, game, mouse_x, mouse_y):
+	def main(self, dt, game, mouse_x, mouse_y):
 
 		world_rect = game.world_rect_to_screen(self.x - 64, self.y + 64, 128, 128)
-		if release and pygame.Rect(world_rect).collidepoint((mouse_x, mouse_y)):
+		if game.release_r and pygame.Rect(world_rect).collidepoint((mouse_x, mouse_y)):
 			self.handle_click(game)
 		win.blit(self.image, game.world_to_screen(self.x, self.y, 256, 256))
 		if self.watered:

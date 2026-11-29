@@ -26,6 +26,8 @@ class InputHandler:
 			elif event.type == pygame.MOUSEBUTTONUP:
 				if event.button == 1:
 					self.game.release = True
+				elif event.button == 3:
+					self.game.release_r = True
 			
 			elif event.type == pygame.MOUSEWHEEL and not any((self.game.item_settings_open, self.game.ron.window[0], self.game.in_motherboard)):
 				if self.game.craft_list_open:

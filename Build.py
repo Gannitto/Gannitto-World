@@ -19,7 +19,7 @@ objects_templates = {
 	"Spruce wood sign": Sign("Spruce wood sign", 0, 0, "Images/Objects/Spruce wood sign.png", (128, 128), is_solid=True, breakable=True, max_break=100, drop_items=(("Spruce wood sign", 1, 1),)),
 	"Reed": Object("Reed", 0, 0, "Images/Objects/Reed.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Reed", 1, 1),)),
 	"Cactus": Object("Cactus", 0, 0, "Images/Objects/Cactus.png", (256, 256), is_solid=True, breakable=True, max_break=300, drop_items=(("Cactus", 1, 1),)),
-	"Torch": LightObject("Torch", 0, 0, "Images/Items/Torch.png", scale=(64, 64), breakable=True, max_break=10, drop_items=(("Torch", 1, 1),)),
+	"Torch": LightObject("Torch", 0, 0, "Images/Objects/Torch.png", scale=(64, 64), breakable=True, max_break=10, drop_items=(("Torch", 1, 1),)),
 }
 
 for image in select_images.values():

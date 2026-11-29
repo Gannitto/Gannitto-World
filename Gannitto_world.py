@@ -177,6 +177,7 @@ def start_game():
 		click = pygame.mouse.get_pressed()
 		Width, Height = pygame.display.get_surface().get_size()
 		game.release = False
+		game.release_r = False
 		player.hovered_object = None
 		player.breaking_object = None
 		game.use_item_pressed = False
@@ -240,7 +241,7 @@ def start_game():
 			mechanism.main(world, player)
 		
 		for farmland in world.visible_farmlands.values():
-			farmland.main(game.release, dt, game, mouse_x, mouse_y)
+			farmland.main(dt, game, mouse_x, mouse_y)
 
 		if not Backrooms.InBackrooms and world.current_cave is None:
 			
@@ -510,9 +511,9 @@ def start_game():
 
 
 		if ron.x - player.x + Width // 2 - 128 <= mouse_x <= ron.x - player.x + Width // 2 + 128 and player.y - ron.y + Height // 2 - 128 <= mouse_y <= player.y - ron.y + Height // 2 + 128:
-			tooltip.set("Ron", hint=t("[LMB] ") + t("Interact with NPC"), priority=TooltipSystem.PRIORITY_NPC)
+			tooltip.set("Ron", hint=t("[RMB] ") + t("Interact with NPC"), priority=TooltipSystem.PRIORITY_NPC)
 			draw_select_image_arbitrarily(ron.x, ron.y, 256, 256, world_to_screen, world_rect_to_screen)
-			if game.release and (not game.multiplayer or game.multiplayer_role == "Host"):
+			if game.release_r and (not game.multiplayer or game.multiplayer_role == "Host"):
 				ron.window[0] = True
 		ron.show_window(mouse_x, mouse_y)
 
