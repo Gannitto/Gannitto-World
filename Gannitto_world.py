@@ -29,7 +29,7 @@ from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images
 from Globals import path, win, Width, Height, textInfo, bigTextInfo, clock, colors
 from Config import Settings, hot_keys, text_color
-from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu
+from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron
 from GameState import GameState
 
@@ -469,7 +469,11 @@ def start_game():
 
 		if player.hovered_object is not None:
 			draw_select_image_arbitrarily(player.hovered_object.x, player.hovered_object.y, player.hovered_object.w, player.hovered_object.h, world_to_screen, world_rect_to_screen)
-			tooltip.set(player.hovered_object.name, priority=TooltipSystem.PRIORITY_OBJECT)
+			tooltip.set(
+				title=player.hovered_object.name,
+				hint=f"{t('Strength')} [{int(player.hovered_object.breaked)}/{player.hovered_object.max_break}]",
+				priority=TooltipSystem.PRIORITY_OBJECT
+			)
 
 		game.mobile_control.show_buttons(mouse_x, mouse_y, click)
 		game.visual_effects.show_effects(dt)
@@ -493,23 +497,44 @@ def start_game():
 	
 		inventory.draw_item_settings(mouse_x, mouse_y)
 
+		# if inventory.whole_inventory[inventory.changed_slot] is not None:
+		# 	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
 		if inventory.whole_inventory[inventory.changed_slot] is not None:
-			text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
+			item_title = t("Item name " + inventory.whole_inventory[inventory.changed_slot].name)
+			draw_panel(
+				x=10,
+				y=320 if game.inventory_open else 80,
+				lines=[(item_title, text_color)],
+				padding=6
+			)
+
 
 		if ron.x - player.x + Width // 2 - 128 <= mouse_x <= ron.x - player.x + Width // 2 + 128 and player.y - ron.y + Height // 2 - 128 <= mouse_y <= player.y - ron.y + Height // 2 + 128:
 			tooltip.set("Ron", hint=t("[LMB] ") + t("Interact with NPC"), priority=TooltipSystem.PRIORITY_NPC)
+			draw_select_image_arbitrarily(ron.x, ron.y, 256, 256, world_to_screen, world_rect_to_screen)
 			if game.release and (not game.multiplayer or game.multiplayer_role == "Host"):
 				ron.window[0] = True
 		ron.show_window(mouse_x, mouse_y)
+
 		if game.menu_open:
 
-			text(f"""X {player.x // 50}
-Y {player.y // 50}
-Ron X {ron.x // 50}
-Ron Y {ron.y // 50}
-FPS {int(clock.get_fps())}""" + (f"""
-You are in backrooms lol
-Level {Backrooms.Level}""" if Backrooms.InBackrooms else ""), 10, 400 if game.inventory_open else 300)
+			debug_lines = [
+				(f"X: {int(player.x // 50)}  Y: {int(player.y // 50)}", text_color),
+				(f"Ron: {int(ron.x // 50)}, {int(ron.y // 50)}", (200, 200, 200)),
+				(f"FPS: {int(clock.get_fps())}", (150, 220, 150)),
+				(f"Time: {int(time_system.current_time)}", (150, 220, 150)),
+				(f"Weather: {game.weather.weather}", (150, 220, 150)),
+			]
+			if Backrooms.InBackrooms:
+				debug_lines.append((f"Backrooms | Level {Backrooms.Level}", (220, 180, 80)))
+
+			draw_panel(
+				x=10,
+				y=400 if game.inventory_open else 300,
+				lines=debug_lines,
+				anchor="topleft",
+				align="left"
+			)
 
 		check_build_objects(game, mouse_x, mouse_y)
 
@@ -576,13 +601,20 @@ Level {Backrooms.Level}""" if Backrooms.InBackrooms else ""), 10, 400 if game.in
 				if len(game.chat) != 0:
 					game.chat_tick = 10
 			
-		reversed_chat = game.main_chat.copy() if game.chat_open else game.chat.copy()
-		reversed_chat.reverse()
-		message_y = 80
-		for message in reversed_chat:
-			message_y += get_text_height(message)
-			text(message, 10, Height - message_y)
-		
+		# Отрисовка истории сообщений
+		active_chat = game.main_chat if game.chat_open else game.chat
+		if active_chat:
+			chat_lines = [(msg, text_color) for msg in active_chat]
+			draw_panel(
+				x=10,
+				y=Height - 65,
+				lines=chat_lines,
+				anchor="bottomleft",
+				align="left",
+				bg_color=(20, 24, 34, 160 if not game.chat_open else 210),
+				border_width=1 if not game.chat_open else 2
+			)
+
 		input_system.handle_input(events)
 		game.chat_tick = max(0, game.chat_tick - dt)
 

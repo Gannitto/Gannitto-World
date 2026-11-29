@@ -1,7 +1,7 @@
 import pygame
+from UI.Panel import draw_panel
 from Globals import win, textInfo, bigTextInfo
 from Config import Settings, text_color
-
 
 class TooltipSystem:
 	# Константы приоритетов: чем выше число, тем важнее подсказка
@@ -42,46 +42,22 @@ class TooltipSystem:
 			}
 
 	def draw(self):
-		"""Отрисовывает самую приоритетную подсказку в правом верхнем углу"""
-		if self.current_tooltip is None or not Settings["Display"]["Description of the object on hover"]:
-			return
+			if self.current_tooltip is None or not Settings["Display"]["Description of the object on hover"]:
+				return
 
-		Width, _ = pygame.display.get_surface().get_size()
-		lines = []
+			Width, _ = pygame.display.get_surface().get_size()
+			lines = [(self.current_tooltip["title"], self.current_tooltip["color"])]
 
-		# Формируем список строк для рендера: (текст, шрифт, цвет)
-		lines.append((self.current_tooltip["title"], textInfo, self.current_tooltip["color"]))
+			if self.current_tooltip["subtitle"]:
+				lines.append((self.current_tooltip["subtitle"], (200, 200, 200)))
 
-		if self.current_tooltip["subtitle"]:
-			lines.append((self.current_tooltip["subtitle"], textInfo, (200, 200, 200)))
+			if self.current_tooltip["hint"]:
+				lines.append((self.current_tooltip["hint"], (150, 220, 150)))
 
-		if self.current_tooltip["hint"]:
-			lines.append((self.current_tooltip["hint"], textInfo, (150, 220, 150)))
-
-		# Вычисляем размеры подложки (фона) под самый длинный текст
-		padding = 10
-		line_spacing = 4
-		rendered_lines = [font.render(txt, True, col) for txt, font, col in lines]
-
-		max_width = max(surf.get_width() for surf in rendered_lines)
-		total_height = sum(surf.get_height() for surf in rendered_lines) + line_spacing * (len(rendered_lines) - 1)
-
-		box_w = max_width + padding * 2
-		box_h = total_height + padding * 2
-		box_x = Width - box_w - 10
-		box_y = 10
-
-		# Полупрозрачная темная подложка, чтобы текст читался на любом биоме и фоне
-		bg_surface = pygame.Surface((box_w, box_h), pygame.SRCALPHA)
-		pygame.draw.rect(bg_surface, (20, 24, 34, 190), (0, 0, box_w, box_h), border_radius=6)
-		pygame.draw.rect(bg_surface, Settings["Color"]["Menu color medium"], (0, 0, box_w, box_h), 2, border_radius=6)
-		win.blit(bg_surface, (box_x, box_y))
-
-		# Отрисовка текста внутри плашки
-		current_y = box_y + padding
-		for surf in rendered_lines:
-			# Выравнивание по правому краю внутри плашки (или замените на box_x + padding для левого)
-			text_x = box_x + box_w - padding - surf.get_width()
-			win.blit(surf, (text_x, current_y))
-			current_y += surf.get_height() + line_spacing
-
+			draw_panel(
+				x=Width - 10,
+				y=10,
+				lines=lines,
+				anchor="topright",
+				align="right"
+			)
