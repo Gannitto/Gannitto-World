@@ -235,6 +235,7 @@ class Chunk:
 		self.particles = []
 		self.walls = {}
 		self.farmlands = {}
+		self.floors = {}
 		self.caves = []
 		self.shadow_map = {}
 		self.light_map = {}
@@ -400,10 +401,13 @@ class ChunkManager:
 				save_chunk(chunk, self.save_directory)
 			
 			# Очистка данных для экономии памяти
-			chunk.walls.clear()
 			chunk.objects.clear()
 			chunk.mobs.clear()
 			chunk.items.clear()
+			chunk.walls.clear()
+			chunk.farmlands.clear()
+			chunk.floors.clear()
+			chunk.caves.clear()
 			chunk.particles.clear()
 			chunk.caves.clear()
 			

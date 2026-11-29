@@ -1,9 +1,9 @@
 import pygame
-from Assets import select_images, wall_types, door_types
+from Assets import select_images, wall_types, door_types, floor_types
 from Functions import check_collision, win_fill
 from Sound import play_sound
 from Globals import path, Width, Height, win
-from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject
+from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject, Floor
 
 objects_templates = {
 	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
@@ -191,6 +191,34 @@ def check_build_objects(game, mouse_x, mouse_y):
 						game.in_motherboard.objects[idx] = new_mech
 				return new_mech
 			return build(game, (64, 64), name, spawn_mechanism, check_player=False)
+
+	# --- 5. ПОЛ ---
+	elif name in floor_types: # Словарь/список предметов-полов
+		floor_pos = get_grid_position(game.player, mouse_x, mouse_y, 64, 64)
+		draw_select_image(64, 64, game, mouse_x, mouse_y)
+		
+		if click and floor_pos not in game.world.visible_floors:
+			def spawn_floor(gx, gy, rect):
+				# Берём текстуру и цвет контура из конфига полов
+				new_floor = Floor(game.world, name, floor_pos[0], floor_pos[1])
+				game.world.chunk_manager.get_chunk_at(*floor_pos).floors[floor_pos] = new_floor
+				
+				# Обновляем 4 соседей (если они того же типа — уберут свой край)
+				FLOOR_NEIGHBOR_BITS = (
+					(0, 64, 1),    # Верх
+					(64, 0, 2),    # Право
+					(0, -64, 4),   # Низ
+					(-64, 0, 8)    # Лево
+				)
+				for dx, dy, _ in FLOOR_NEIGHBOR_BITS:
+					n_pos = (floor_pos[0] + dx, floor_pos[1] + dy)
+					if n_pos in game.world.visible_floors:
+						game.world.visible_floors[n_pos].update_neighbors(game.world)
+				return new_floor
+				
+			# check_player=False, чтобы можно было класть пол под ногами
+			# При этом check_collision внутри build() проверит, нет ли там дерева/камня/стены
+			return build(game, (64, 64), name, spawn_floor, check_player=False)
 
 	return None
 

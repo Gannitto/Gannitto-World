@@ -18,6 +18,7 @@ class World:
 		self.visible_items = []
 		self.visible_walls = {}
 		self.visible_farmlands = {}
+		self.visible_floors = {}
 		self.visible_caves = []
 
 		self.mobs = []
@@ -38,6 +39,7 @@ class World:
 		self.visible_items.clear()
 		self.visible_walls.clear()
 		self.visible_farmlands.clear()
+		self.visible_floors.clear()
 		self.visible_caves.clear()
 		for chunk_key in self.chunk_manager.loaded_chunks:
 			chunk = self.chunk_manager.chunks[chunk_key]
@@ -45,6 +47,7 @@ class World:
 			self.visible_items.extend(chunk.items)
 			self.visible_walls.update(chunk.walls)
 			self.visible_farmlands.update(chunk.farmlands)
+			self.visible_floors.update(chunk.floors)
 			self.visible_caves.extend(chunk.caves)
 
 	def render_loaded_chunks(self):

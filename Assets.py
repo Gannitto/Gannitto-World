@@ -21,6 +21,13 @@ for door_type in door_types:
 		load(path + "Images/Walls/" + door_type + "/2 Open.png", 256)
 	)
 
+floor_types = ("Wooden floor",)
+floor_images = {}
+for floor_type in floor_types:
+	floor_images[floor_type] = load(f"{path}Images/Items/{floor_type}.png", 64)
+
+floor_colors = {"Wooden floor": (194, 154, 95)}
+
 slime_types = ("Blue Slime", "Pink Slime")
 slime_images = {}
 red_slime_images = {}

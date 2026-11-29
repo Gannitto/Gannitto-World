@@ -237,6 +237,9 @@ def start_game():
 			world.render_loaded_chunks()
 			update_sounds(game, player, world)
 		
+		for floor in world.visible_floors.values():
+			floor.main(game)
+
 		for mechanism in world.mechanisms:
 			mechanism.main(world, player)
 		

@@ -75,6 +75,9 @@
 		"Torch": {}
 	},
 
+	"Floors": {
+		"Wooden floor": {}
+	},
 	"Tool": {
 		"Bow": {"max_stack": 1},
 		"Gun": {"max_stack": 1},
