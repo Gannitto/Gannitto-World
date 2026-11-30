@@ -1,9 +1,9 @@
 import pygame
-from Assets import select_images, wall_types, door_types, floor_types
+from Assets import select_images, wall_types, door_types, floor_types, ceiling_types
 from Functions import check_collision, win_fill
 from Sound import play_sound
 from Globals import path, Width, Height, win
-from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject, Floor
+from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject, Floor, Ceiling
 
 objects_templates = {
 	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
@@ -20,6 +20,8 @@ objects_templates = {
 	"Reed": Object("Reed", 0, 0, "Images/Objects/Reed.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Reed", 1, 1),)),
 	"Cactus": Object("Cactus", 0, 0, "Images/Objects/Cactus.png", (256, 256), is_solid=True, breakable=True, max_break=300, drop_items=(("Cactus", 1, 1),)),
 	"Torch": LightObject("Torch", 0, 0, "Images/Objects/Torch.png", scale=(64, 64), breakable=True, max_break=10, drop_items=(("Torch", 1, 1),)),
+	# "Metal pillar": Object("Metal pillar", 0, 0, "Images/Objects/Metal pillar.png", (64, 64), is_solid=True, breakable_by_hammer=True),
+
 }
 
 for image in select_images.values():
@@ -60,7 +62,8 @@ def build(
 	size: tuple[int, int],
 	item_name: str,
 	spawn_callback,
-	check_player: bool = True
+	check_player: bool = True,
+	do_check_collision: bool = True
 ):
 	"""
 	Универсальная логика строительства.
@@ -85,7 +88,7 @@ def build(
 		build_rect = pygame.Rect(grid_x - w // 2, grid_y - h // 2, w, h)
 
 	# Проверка коллизий
-	if check_collision(build_rect, game, only_solid=False, check_player=check_player):
+	if do_check_collision and check_collision(build_rect, game, only_solid=False, check_player=check_player):
 		return None
 
 	# Попытка списать ресурс (инструмент Stone hoe не тратится)
@@ -96,6 +99,47 @@ def build(
 	# Вызов кастомной логики создания конкретного класса
 	created_instance = spawn_callback(grid_x, grid_y, build_rect)
 	return created_instance
+from collections import deque
+
+def recalculate_ceilings_around(world, start_x: int, start_y: int, radius: int = 1024):
+	"""Пересчитывает опору всех потолков в радиусе при сносе стены/столба."""
+	affected = {}
+	
+	# 1. Собираем все плитки потолка в зоне поражения и сбрасываем им distance
+	for dx in range(-radius, radius + 1, 128):
+		for dy in range(-radius, radius + 1, 128):
+			cx, cy = start_x + dx, start_y + dy
+			chunk = world.chunk_manager.get_chunk_at(cx, cy)
+			if chunk and (cx, cy) in chunk.ceilings:
+				ceil = chunk.ceilings[(cx, cy)]
+				ceil.distance = 999
+				affected[(cx, cy)] = ceil
+
+	# 2. Волновой алгоритм (BFS) от оставшихся опор
+	queue = deque()
+	for pos, ceil in affected.items():
+		if ceil.has_direct_support(world):
+			ceil.distance = 0
+			queue.append(pos)
+
+	while queue:
+		cx, cy = queue.popleft()
+		curr_dist = affected[(cx, cy)].distance
+		for dx, dy, _ in ((0, 128, 1), (128, 0, 2), (0, -128, 4), (-128, 0, 8)):
+			npos = (cx + dx, cy + dy)
+			if npos in affected and affected[npos].distance > curr_dist + 1:
+				affected[npos].distance = curr_dist + 1
+				queue.append(npos)
+
+	# 3. Удаляем плитки, оставшиеся без опоры (distance > 4)
+	for pos, ceil in affected.items():
+		if ceil.distance > 4: # MAX_SUPPORT_DISTANCE
+			chunk = world.chunk_manager.get_chunk_at(*pos)
+			chunk.ceilings.pop(pos, None)
+			# Дропаем предмет обратно в мир
+			chunk.items.append(Object(ceil.ceiling_type, pos[0], pos[1], f"Images/Items/{ceil.ceiling_type}.png", pickable=True))
+		else:
+			ceil.update_support_and_neighbors(world)
 
 def check_build_objects(game, mouse_x, mouse_y):
 	"""Проверяет все типы построек при клике."""
@@ -203,7 +247,7 @@ def check_build_objects(game, mouse_x, mouse_y):
 			return build(game, (64, 64), name, spawn_mechanism, check_player=False)
 
 	# --- 5. ПОЛ ---
-	elif name in floor_types: # Словарь/список предметов-полов
+	elif name in floor_types and game.player.build_floor: # Словарь/список предметов-полов
 		floor_pos = get_grid_position(game.player, mouse_x, mouse_y, 64, 64)
 		draw_select_image(64, 64, game, mouse_x, mouse_y)
 		
@@ -229,6 +273,27 @@ def check_build_objects(game, mouse_x, mouse_y):
 			# check_player=False, чтобы можно было класть пол под ногами
 			# При этом check_collision внутри build() проверит, нет ли там дерева/камня/стены
 			return build(game, (64, 64), name, spawn_floor, check_player=False)
+
+	# --- 6. ПОТОЛКИ ---
+	elif name in ceiling_types:
+		ceil_pos = get_grid_position(game.player, mouse_x, mouse_y, 64, 64)
+		draw_select_image(64, 64, game, mouse_x, mouse_y)
+
+		if click and ceil_pos not in game.world.visible_ceilings:
+			# Создаём тестовый экземпляр, чтобы проверить дистанцию до опоры
+			temp_ceil = Ceiling(game.world, name, ceil_pos[0], ceil_pos[1])
+			if temp_ceil.distance > 4:
+				return None  # Слишком далеко от стены или столба!
+
+			def spawn_ceiling(gx, gy, rect):
+				game.world.chunk_manager.get_chunk_at(*ceil_pos).ceilings[ceil_pos] = temp_ceil
+				for dx, dy in ((0, 64), (64, 0), (0, -64), (-64, 0)):
+					n_pos = (ceil_pos[0] + dx, ceil_pos[1] + dy)
+					if n_pos in game.world.visible_ceilings:
+						game.world.visible_ceilings[n_pos].update_support_and_neighbors(game.world)
+				return temp_ceil
+
+			return build(game, (64, 64), name, spawn_ceiling, do_check_collision=False)
 
 	return None
 

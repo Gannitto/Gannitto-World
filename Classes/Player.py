@@ -45,6 +45,7 @@ class Player:
 		self.changed_item = None
 		self.damage_cooldown = 0.3
 		self.damage_timer = 0
+		self.build_floor = True
 		
 		# Спрайт
 		self.load_frames()

@@ -13,4 +13,5 @@ from Classes.Mechanisms import Wire, Lever, RandomBox, LogicGate, Motherboard
 from Classes.Ron import Ron
 from Classes.Button import Button
 from Classes.Floor import Floor
+from Classes.Ceiling import Ceiling
 

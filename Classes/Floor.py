@@ -1,5 +1,5 @@
 import pygame
-from Assets import floor_images, floor_colors
+from Assets import tile_images, tile_colors
 from Globals import win
 
 # (dx, dy, bit_weight) — шаг сетки 64 пикселя
@@ -18,8 +18,8 @@ class Floor:
 		self.x = X
 		self.y = Y
 		self.floor_type = floor_type
-		self.base_image = floor_images[floor_type]
-		self.border_color = floor_colors[floor_type]
+		self.base_image = tile_images[floor_type]
+		self.border_color = tile_colors[floor_type]
 		self.mask = 0
 		self.image = self.base_image
 		self.update_neighbors(world)
@@ -66,6 +66,6 @@ class Floor:
 	def __setstate__(self, state):
 		
 		self.__dict__.update(state)
-		self.base_image = floor_images[self.floor_type]
+		self.base_image = tile_images[self.floor_type]
 		self.image = self._get_masked_sprite()
 

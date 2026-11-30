@@ -456,6 +456,9 @@ def start_game():
 		for particle in particles_to_delete:
 			world.particles.remove(particle)
 
+		for ceiling in world.visible_ceilings.values():
+			ceiling.main(game)
+
 		# Механика освещения
 
 		# 1 слой - естественный свет

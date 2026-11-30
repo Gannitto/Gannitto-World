@@ -236,6 +236,7 @@ class Chunk:
 		self.walls = {}
 		self.farmlands = {}
 		self.floors = {}
+		self.ceilings = {}
 		self.caves = []
 		self.shadow_map = {}
 		self.light_map = {}
@@ -407,6 +408,7 @@ class ChunkManager:
 			chunk.walls.clear()
 			chunk.farmlands.clear()
 			chunk.floors.clear()
+			chunk.ceilings.clear()
 			chunk.caves.clear()
 			chunk.particles.clear()
 			chunk.caves.clear()
@@ -576,8 +578,6 @@ class ChunkManager:
 						if dithering_overlays[num].get_at((x, y)) == (0, 0, 0, 255):
 							image.set_at((x, y), biome_textures[biome].get_at((x % 32, y % 32)))
 			image = pygame.transform.scale(image, (2048, 2048)).convert_alpha()
-			# print(chunk.neighbours, chunk.diagonal_neighbours)
-			# pygame.image.save(dithering_overlays[2], path + f"Cache/{chunk.neighbours, chunk.diagonal_neighbours}image.png")
 			transition_images_cache[(chunk.neighbours, chunk.diagonal_neighbours)] = image
 			chunk.transition_image = image
 	def generate_transition_image_new(self, chunk):
