@@ -24,13 +24,13 @@ class TimeSystem:
 
 		progress = self.current_time / self.day_duration
 		if progress < self.day_start or progress > self.day_end:
-			self.day_phase = "night"
+			self.day_phase = "Night"
 		elif progress < self.day_start + self.twilight_duration:
-			self.day_phase = "sunrise"
+			self.day_phase = "Sunrise"
 		elif progress > self.day_end - self.twilight_duration:
-			self.day_phase = "sunset"
+			self.day_phase = "Sunset"
 		else:
-			self.day_phase = "day"
+			self.day_phase = "Day"
 	
 	def get_brightness(self):
 		"""Возвращает значение от 0 до 1 для плавного перехода день/ночь"""
@@ -61,6 +61,7 @@ class TimeSystem:
 	
 	def set_time_speed(self, scale):
 		"""Установка скорости времени"""
+		scale = float(scale)
 		self.time_scale = max(0, scale)
 	
 	def reset_to_day(self):

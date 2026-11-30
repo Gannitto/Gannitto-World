@@ -17,11 +17,9 @@ class Resource:
 
 	"""Предмет с определёнными характеристиками"""
 
-	def __init__(self, name: str="", item_type: str="Just an item", info=["", ""], purpose=["", ""], special_info=None, max_stack=99, image_path=""):
+	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=""):
 
 		self.name = name
-		self.info = info
-		self.purpose = purpose
 		self.type = item_type
 		self.amount = 0
 		self.settings = []
@@ -199,8 +197,6 @@ class Inventory:
 				new_item = Resource(
 					resource_template.name,
 					resource_template.type,
-					resource_template.info,
-					resource_template.purpose,
 					resource_template.special_info,
 					resource_template.max_stack,
 					resource_template.image_path
@@ -243,8 +239,6 @@ class Inventory:
 				
 				new_item = Resource(
 					template.name,
-					template.info,
-					template.purpose,
 					template.type,
 					template.special_info,
 					template.max_stack,
@@ -356,8 +350,6 @@ class Inventory:
 							self.whole_inventory[self.start_cell].amount //= 2
 							new_item = Resource(
 								self.whole_inventory[self.start_cell].name,
-								self.whole_inventory[self.start_cell].info,
-								self.whole_inventory[self.start_cell].purpose,
 								self.whole_inventory[self.start_cell].type,
 								self.whole_inventory[self.start_cell].special_info,
 								self.whole_inventory[self.start_cell].max_stack,
@@ -381,10 +373,10 @@ class Inventory:
 				
 				if temp is not None:
 					# Возвращаем предмет из крафта
-					self.increate(temp, 1)
+					self.increate(temp, self.craft_amounts_list[self.end_cell])
 		
-		self.start_cell = 0
-		self.end_cell = 0
+		self.start_cell = None
+		self.end_cell = None
 		return self.craft_items_list, self.craft_amounts_list, self.craft_images_list
 
 	def check_recipies(self, need_object):
@@ -648,7 +640,7 @@ class Inventory:
 					self.craft_items_list, self.craft_amounts_list, self.craft_images_list = result
 				self.game.hold_left = False
 
-		if self.start_cell:
+		if self.start_cell is not None:
 			if self.whole_inventory[self.start_cell] is not None and self.start_cell > -1 and self.game.hold_left:
 
 				item_text = t("Item info " + self.whole_inventory[self.start_cell].name) + "\n" + t("Item purpose " + self.whole_inventory[self.start_cell].name)
@@ -678,7 +670,7 @@ class Inventory:
 
 		if self.game.item_settings_open:
 
-			if self.whole_inventory[self.changed_slot].name == "Wrench":
+			if self.whole_inventory[self.changed_slot] is not None and self.whole_inventory[self.changed_slot].name == "Wrench":
 
 				win_fill()
 

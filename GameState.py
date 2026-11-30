@@ -30,6 +30,7 @@ class GameState:
 		self.current_biome = None
 		self.night_playing = False
 		self.release = False
+		self.release_r = False
 		self.use_item_pressed = False
 		self.max_fps = Settings["Display"]["FPS"]
 		self.statistics = statistics

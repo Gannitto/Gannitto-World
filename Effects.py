@@ -17,6 +17,8 @@ class EffectsSystem:
 
 	def handle_effects(self, dt):
 		
+		effects_to_delete = []
+
 		for effect_y, effect in enumerate(self.effects):
 
 			win.blit(textInfo.render(effect[0], True, text_color, (0, 0, 0, 0.5)), (Width - 30 - textInfo.size(effect[0])[0], effect_y * 60 + 100))
@@ -39,5 +41,7 @@ class EffectsSystem:
 				match effect[0]:
 					case "Slowdown":
 						self.game.player.speed *= 2
-				self.effects.remove(effect)
+				effects_to_delete.append(effect)
+		for effect in effects_to_delete:
+			self.effects.remove(effect)
 		

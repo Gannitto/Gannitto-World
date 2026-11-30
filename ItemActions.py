@@ -40,7 +40,7 @@ class ItemActions:
 
 				self.game.inventory.reduce(self.game.inventory.changed_slot)
 					
-		if self.game.inventory.whole_inventory[self.game.inventory.changed_slot] is not None and self.game.inventory.whole_inventory[self.game.inventory.changed_slot].type == "Food" and self.game.HP < 100:
+		if self.game.inventory.whole_inventory[self.game.inventory.changed_slot] is not None and self.game.inventory.whole_inventory[self.game.inventory.changed_slot].type == "Food" and self.game.player.HP < 100:
 			
 			self.game.player.HP += self.game.inventory.whole_inventory[self.game.inventory.changed_slot].special_info
 			self.game.inventory.reduce(self.game.inventory.changed_slot)

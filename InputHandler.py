@@ -84,8 +84,8 @@ class InputHandler:
 
 					if event.key == hot_keys["Help"]:
 						self.music_channel.stop()
-						self.game.clear_world_data()
 						self.save()
+						self.game.clear_world_data()
 						self.game.does_lighten = False
 						return self.game.settings_menu.Help
 

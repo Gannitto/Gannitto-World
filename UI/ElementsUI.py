@@ -252,15 +252,15 @@ class ColorInputField(UIElement):
 		if not self.is_active:
 			return False
 		input_system.handle_input(events)
-		self.input_text[0] = input_system.last_text
+		self.input_text[self.active_input_num] = input_system.last_text
 		if not input_system.inputting:
 			self.is_active = False
-			if self.input_text[0]:
+			if self.input_text[self.active_input_num]:
 				try:
-					self.set_value(int(self.input_text[0]), self.active_input_num)
+					self.set_value(int(self.input_text[self.active_input_num]), self.active_input_num)
 				except ValueError:
 					pass
-			self.input_text[0] = ""
+			self.input_text[self.active_input_num] = ""
 
 	def update_text_pos(self):
 		if not self.is_active:

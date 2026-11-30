@@ -122,10 +122,6 @@ biomes_objects = {
 					"image_path": "Images/Items/Orange tulip.png",
 					}),
 				(0.3, {
-					"name": "Purple tulip",
-					"image_path": "Images/Items/Purple tulip.png",
-					}),
-				(0.3, {
 					"name": "Black tulip",
 					"image_path": "Images/Items/Black tulip.png",
 					}),

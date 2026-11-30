@@ -50,11 +50,13 @@ class Projectile:
 			if mob.rect.collidepoint((self.x, self.y)):
 				game.world.projectiles.remove(self)
 				mob.damage(game, self.damage_count)
+				return
 
 		for object in game.world.visible_objects:
 			if object.rect.collidepoint((self.x, self.y)) and object.breakable:
 				game.world.projectiles.remove(self)
 				object.damage(game, self.damage_count)
+				return
 
 class ExplodingProjectile:
 
@@ -109,11 +111,11 @@ class ExplodingProjectile:
 			for mob in game.world.mobs:
 				dist = math.dist((self.x, self.y), (mob.x, mob.y))
 				if dist <= self.explosion_radius:
-					mob.damage(game, int((self.explosion_radius - dist) / self.damage_count * 8))
+					mob.damage(game, int((self.explosion_radius - dist) * self.damage_count / 32))
 
 			for object in game.world.visible_objects:
 				if object.breakable:
 					dist = math.dist((self.x, self.y), (object.x, object.y))
 					if dist <= self.explosion_radius:
-						object.damage(game, int((self.explosion_radius - dist) / self.damage_count * 8))
+						object.damage(game, int((self.explosion_radius - dist) * self.damage_count / 32))
 
