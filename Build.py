@@ -151,8 +151,18 @@ def check_build_objects(game, mouse_x, mouse_y):
 		draw_select_image(128, 128, game, mouse_x, mouse_y)
 		if click and farmland_pos not in game.world.visible_farmlands:
 			def spawn_farmland(gx, gy, rect):
-				new_farm = Farmland(farmland_pos[0], farmland_pos[1])
+				new_farm = Farmland(farmland_pos[0], farmland_pos[1], game.world)
 				game.world.chunk_manager.get_chunk_at(*farmland_pos).farmlands[farmland_pos] = new_farm
+				FARMLAND_NEIGHBOR_BITS = (
+					(0, 128, 1),    # Верх
+					(128, 0, 2),    # Право
+					(0, -128, 4),   # Низ
+					(-128, 0, 8)    # Лево
+				)
+				for dx, dy, _ in FARMLAND_NEIGHBOR_BITS:
+					n_pos = (farmland_pos[0] + dx, farmland_pos[1] + dy)
+					if n_pos in game.world.visible_farmlands:
+						game.world.visible_farmlands[n_pos].update_neighbors(game.world)
 				if game.multiplayer:
 					game.events.append({"event_type": "farmland_added", "farmland_pos": farmland_pos})
 				play_sound("Dirt")

@@ -47,7 +47,7 @@ class Floor:
 			if not (self.mask & 2):  # Право
 				pygame.draw.line(surf, self.border_color, (60, 0), (60, 64), 8)
 			if not (self.mask & 4):  # Низ
-				pygame.draw.line(surf, self.border_color, (0, 60), (64, 60), 8)
+				pygame.draw.line(surf, self.border_color, (0, 59), (64, 59), 8)
 			if not (self.mask & 8):  # Лево
 				pygame.draw.line(surf, self.border_color, (3, 0), (3, 64), 8)
 			floor_sprite_cache[key] = surf

@@ -1,6 +1,6 @@
 import pygame
 import random
-from Assets import farmland_images, wet_texture, plant_images, seed_types
+from Assets import farmland_image, wet_texture, plant_images, seed_types
 from Sound import play_sound
 from Functions import destroy_object
 from Globals import win
@@ -8,22 +8,62 @@ from Config import Settings
 from Classes.Object import Object
 from Classes.Particle import Particle
 
+farmland_sprite_cache = {}
+
+FARMLAND_NEIGHBOR_BITS = (
+	(0, 128, 1),    # Верх
+	(128, 0, 2),    # Право
+	(0, -128, 4),   # Низ
+	(-128, 0, 8)    # Лево
+)
+
 class Farmland:
 
-	def __init__(self, X, Y):
+	def __init__(self, X, Y, world):
 
 		self.x = X
 		self.y = Y
 
 		self.neigbords = []
 		self.rect = pygame.Rect(self.x - 64, self.y - 64, 128, 128)
-		self.images = farmland_images
-		self.image = self.images[0]
+		self.border_color = (82, 39, 49)
+		self.base_image = farmland_image
+		self.image = self.base_image
+		self.mask = 0
+		self.image = self._get_masked_sprite()
 		self.plant = None
 		self.plant_growth_stage = 0
 		self.grow_timer = 0
 		self.watered = False
-		
+		self.update_neighbors(world)
+
+	def update_neighbors(self, world):
+		mask = 0
+		for dx, dy, bit in FARMLAND_NEIGHBOR_BITS:
+			nx, ny = self.x + dx, self.y + dy
+			chunk = world.chunk_manager.get_chunk_at(nx, ny)
+			# Проверяем, есть ли сосед и совпадает ли его тип
+			if chunk is not None and (nx, ny) in chunk.farmlands:
+				mask |= bit
+
+		self.mask = mask
+		self.image = self._get_masked_sprite()
+
+	def _get_masked_sprite(self):
+		if self.mask not in farmland_sprite_cache:
+			surf = self.base_image.copy()
+			# Если бита НЕТ (соседа нет или он другого типа) — рисуем линию 1px
+			if not (self.mask & 1):  # Верх
+				pygame.draw.line(surf, self.border_color, (0, 3), (128, 3), 8)
+			if not (self.mask & 2):  # Право
+				pygame.draw.line(surf, self.border_color, (124, 0), (124, 128), 8)
+			if not (self.mask & 4):  # Низ
+				pygame.draw.line(surf, self.border_color, (0, 123), (128, 123), 8)
+			if not (self.mask & 8):  # Лево
+				pygame.draw.line(surf, self.border_color, (3, 0), (3, 128), 8)
+			farmland_sprite_cache[self.mask] = surf
+		return farmland_sprite_cache[self.mask]
+
 	def main(self, dt, game, mouse_x, mouse_y):
 
 		world_rect = game.world_rect_to_screen(self.x - 64, self.y + 64, 128, 128)
@@ -74,12 +114,16 @@ class Farmland:
 		if slot is not None and slot.name == "Stone shovel":
 			play_sound("Dirt")
 			del game.world.chunk_manager.get_chunk_at(self.x, self.y).farmlands[(self.x, self.y)]
+			for dx, dy, _ in FARMLAND_NEIGHBOR_BITS:
+				n_pos = (self.x + dx, self.y + dy)
+				if n_pos in game.world.visible_farmlands:
+					game.world.visible_farmlands[n_pos].update_neighbors(game.world)
 	
 	def __getstate__(self):
 		
 		state = self.__dict__.copy()
-		state["image"] = self.images.index(self.image)
-		del state["images"]
+		del state["base_image"]
+		del state["image"]
 		rect = state["rect"]
 		state["rect"] = (rect[0], rect[1], rect[2], rect[3])
 		return state
@@ -87,6 +131,7 @@ class Farmland:
 	def __setstate__(self, state):
 		
 		self.__dict__.update(state)
-		self.images = farmland_images
-		self.image = self.images[self.image]
+		self.base_image = farmland_image
+		self.image = self._get_masked_sprite()
 		self.rect = pygame.Rect(state["rect"][0], state["rect"][1], state["rect"][2], state["rect"][3])
+

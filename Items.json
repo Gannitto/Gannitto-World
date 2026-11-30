@@ -76,7 +76,10 @@
 	},
 
 	"Floors": {
-		"Wooden floor": {}
+		"Wooden tile": {},
+		"Dark wood tile": {},
+		"Birch wood tile": {},
+		"Spruce wood tile": {}
 	},
 	"Tool": {
 		"Bow": {"max_stack": 1},

@@ -21,12 +21,17 @@ for door_type in door_types:
 		load(path + "Images/Walls/" + door_type + "/2 Open.png", 256)
 	)
 
-floor_types = ("Wooden floor",)
+floor_types = ("Wooden tile", "Dark wood tile", "Birch wood tile", "Spruce wood tile")
 floor_images = {}
 for floor_type in floor_types:
 	floor_images[floor_type] = load(f"{path}Images/Items/{floor_type}.png", 64)
 
-floor_colors = {"Wooden floor": (194, 154, 95)}
+floor_colors = {
+		"Wooden tile": (194, 154, 95),
+		"Dark wood tile": (125, 92, 44),
+		"Birch wood tile": (215, 175, 114),
+		"Spruce wood tile": (169, 114, 43),
+		}
 
 slime_types = ("Blue Slime", "Pink Slime")
 slime_images = {}
@@ -83,7 +88,7 @@ no_file_texture = load(path + "Images/No-file texture.png", 64, convert_alpha=Fa
 bg_scale_factor = max(Width // 128, Height // 64)
 Screensaver2 = load(path + "Images/Screensavers/Screensaver 2.png", Height * 128 // 64, Height, False)
 
-farmland_images = (load(path + "Images/Objects/Farmland.png", 128),)
+farmland_image = load(path + "Images/Objects/Farmland.png", 128)
 wet_texture = load(path + "Images/Objects/Wet.png", 128)
 plant_types = ("Wheat", "Cucumber", "Tomato", "Corn", "Onion")
 seed_types = {
