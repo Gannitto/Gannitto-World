@@ -456,9 +456,6 @@ def start_game():
 		for particle in particles_to_delete:
 			world.particles.remove(particle)
 
-		for ceiling in world.visible_ceilings.values():
-			ceiling.main(game)
-
 		# Механика освещения
 
 		# 1 слой - естественный свет
@@ -473,6 +470,11 @@ def start_game():
 		# 2 слой - тени
 		# 3 слой - искусственное освещение
 		world.chunk_manager.show_light_and_dark(light_level, player, game.shadow_surface) #TODO оптимизировать
+
+		for ceiling in world.visible_ceilings.values():
+			ceiling.main(game)
+		
+		# Дальше идёт отображение интерфейса
 
 		if player.hovered_object is not None:
 			draw_select_image_arbitrarily(player.hovered_object.x, player.hovered_object.y, player.hovered_object.w, player.hovered_object.h, world_to_screen, world_rect_to_screen)

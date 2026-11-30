@@ -286,7 +286,22 @@ def check_build_objects(game, mouse_x, mouse_y):
 				return None  # Слишком далеко от стены или столба!
 
 			def spawn_ceiling(gx, gy, rect):
-				game.world.chunk_manager.get_chunk_at(*ceil_pos).ceilings[ceil_pos] = temp_ceil
+				chunk = game.world.chunk_manager.get_chunk_at(*ceil_pos)
+				chunk.ceilings[ceil_pos] = temp_ceil
+				# Переводим мировые координаты в тайловые
+				tile_x = int(gx // 64)
+				tile_y = int(gy // 64) - 3
+				# Определяем, какой чанк содержит центр
+				chunk_x = int(gx // 2048)
+				chunk_y = int(gy // 2048)
+				# Вычисляем локальные координаты в тайлах внутри чанка
+				local_x = tile_x - (chunk_x * 2048 // 64) 
+				local_y = tile_y - (chunk_y * 2048 // 64)
+				if (local_x, local_y) in chunk.shadow_map:
+					chunk.shadow_map[(local_x, local_y)] += 10
+				else:
+					chunk.shadow_map[(local_x, local_y)] = 10
+
 				for dx, dy in ((0, 64), (64, 0), (0, -64), (-64, 0)):
 					n_pos = (ceil_pos[0] + dx, ceil_pos[1] + dy)
 					if n_pos in game.world.visible_ceilings:

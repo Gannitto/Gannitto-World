@@ -534,7 +534,7 @@ class ChunkManager:
 					light = light_map[pos]
 				else:
 					light = 0
-				win_fill(alpha=256 - shadow * 16 - light_level - light * 16, rect=self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64, chunk.y * chunk_size + pos[1] * 64, 64, 64))
+				win_fill(alpha=256 - shadow * 16 - light_level - light * 16, rect=self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64 + 32, chunk.y * chunk_size + pos[1] * 64 + 32, 64, 64))
 			for pos, light in light_map.items():
 				light_pos = self.game.world_rect_to_screen(chunk.x * chunk_size + pos[0] * 64 + 32, chunk.y * chunk_size + pos[1] * 64 + 32, 64, 64)
 				if 255 - light * 16 > 0 and -64 < light_pos[0] < Width and -64 < light_pos[1] < Height:
