@@ -4,6 +4,7 @@ import json
 import math
 from itertools import product
 from Assets import load, Inventory_slot, Changed_inventory_slot, Object_inventory_slot, Tool_inventory_slot, Split_items1, Split_items2, Compact_inventory1, Compact_inventory2, Craft_list_inventory_slot, Changed_craft_list_inventory_slot, Heart
+from UI.Panel import draw_panel
 from Functions import win_fill, draw_key, text, get_text_height
 from Globals import path, win, Width, Height, textInfo, bigTextInfo
 from Config import Settings, text_color
@@ -17,16 +18,13 @@ class Resource:
 
 	"""Предмет с определёнными характеристиками"""
 
-	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=""):
+	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=None):
 
 		self.name = name
 		self.type = item_type
 		self.amount = 0
 		self.settings = []
-		if image_path == "":
-			self.image_path = path + "Images/Items/" + name + ".png"
-		else:
-			self.image_path = image_path
+		self.image_path = image_path or path + "Images/Items/" + name + ".png"
 		self.image = load(self.image_path, 64)
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 		self.special_info = special_info

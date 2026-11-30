@@ -89,12 +89,7 @@ class Ceiling:
 
 	def main(self, game):
 		# Если игрок рядом или под потолком — делаем крышу полупрозрачной
-		is_player_under = abs(game.player.x - self.x) < TILE_SIZE * 5 and abs(game.player.y - self.y) < TILE_SIZE * 5
-		if is_player_under:
-			temp_img = self.image.copy()
-			temp_img.set_alpha(80)
-			win.blit(temp_img, game.world_to_screen(self.x, self.y, TILE_SIZE, TILE_SIZE))
-		else:
+		if not game.player.under_ceiling:
 			win.blit(self.image, game.world_to_screen(self.x, self.y, TILE_SIZE, TILE_SIZE))
 
 	def __getstate__(self):

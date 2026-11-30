@@ -46,6 +46,7 @@ class Player:
 		self.damage_cooldown = 0.3
 		self.damage_timer = 0
 		self.build_floor = False
+		self.under_ceiling = False
 		
 		# Спрайт
 		self.load_frames()

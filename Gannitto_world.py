@@ -6,7 +6,7 @@ from itertools import product
 import Backrooms
 import Saver
 from Functions import win_fill, win_darken, draw_key, text,get_text_height, show_error_window, animate_click, crack_surface, destroy_object, take_screenshot, pick_up_item
-from Build import check_build_objects, draw_select_image, draw_select_image_arbitrarily
+from Build import check_build_objects, get_grid_position, draw_select_image, draw_select_image_arbitrarily
 from Chunks import ChunkManager
 from Inventory import Inventory
 from Translator import translator, t
@@ -210,6 +210,7 @@ def start_game():
 		player.update_animation(dt)
 		# Обновление системы здоровья
 		player.update_health_and_death(game, mouse_x, mouse_y)
+		player.under_ceiling = get_grid_position(player, Width // 2, Height // 2, 64, 64) in world.visible_ceilings
 
 		win.fill((0, 0, 0))
 
@@ -431,8 +432,8 @@ def start_game():
 			win.blit(Inventory_slot, (Width - 370, Height - 74))
 			win.blit(inventory.whole_inventory[inventory.changed_slot].image, (Width - 370, Height - 74))
 		
-		if (inventory.whole_inventory[inventory.changed_slot] is not None and (game.use_item_pressed or (click[0] and Settings["Game"]["Telephone control"]))) and not game.chat_open:
-			item_actions.handle_item_actions(mouse_x, mouse_y)
+		if inventory.whole_inventory[inventory.changed_slot] is not None and not game.chat_open:
+			item_actions.handle_item_actions(mouse_x, mouse_y, click)
 
 		if keys[hot_keys["Screenshot"]] and keys[hot_keys["Show keys"]]:
 			take_screenshot(game)
@@ -474,6 +475,31 @@ def start_game():
 		for ceiling in world.visible_ceilings.values():
 			ceiling.main(game)
 		
+
+		if not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
+
+			draw_select_image(64, 64, game, mouse_x, mouse_y)
+			pos = get_grid_position(player, mouse_x, mouse_y, 64, 64)
+			if pos in world.visible_ceilings:
+				chunk = world.chunk_manager.get_chunk_at(*pos)
+				chunk.ceilings[pos].selected = True
+				if click[0]:
+					tile_x = int(pos[0] // 64)
+					tile_y = int(pos[1] // 64) - 3
+					# Вычисляем локальные координаты в тайлах внутри чанка
+					local_x = tile_x - (chunk.x * 2048 // 64) 
+					local_y = tile_y - (chunk.y * 2048 // 64)
+					if (local_x, local_y) in chunk.shadow_map:
+						chunk.shadow_map[(local_x, local_y)] += 6
+						if chunk.shadow_map[(local_x, local_y)] >= 16:
+							del chunk.shadow_map[(local_x, local_y)]
+					inventory.increate(chunk.ceilings[pos].ceiling_type)
+					del chunk.ceilings[pos]
+			elif pos in world.visible_floors and click[0]:
+				chunk = world.chunk_manager.get_chunk_at(*pos)
+				inventory.increate(chunk.floors[pos].floor_type)
+				del chunk.floors[pos]
+
 		# Дальше идёт отображение интерфейса
 
 		if player.hovered_object is not None:
@@ -547,7 +573,7 @@ def start_game():
 
 		check_build_objects(game, mouse_x, mouse_y)
 
-		if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
+		if not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
 
 			break_pos = (player.x + mouse_x - Width // 2) // 256 * 256 + 128, (player.y - mouse_y + Height // 2) // 256 * 256 + 128
 			draw_select_image(256, 256, game, mouse_x, mouse_y)
