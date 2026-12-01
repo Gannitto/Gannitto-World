@@ -18,7 +18,7 @@ class Resource:
 
 	"""Предмет с определёнными характеристиками"""
 
-	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=None):
+	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=None, tool_type=None, mining_speed=1.0):
 
 		self.name = name
 		self.type = item_type
@@ -29,6 +29,8 @@ class Resource:
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 		self.special_info = special_info
 		self.max_stack = max_stack
+		self.tool_type = tool_type
+		self.mining_speed = mining_speed
 		
 	def __getstate__(self):
 		
@@ -197,7 +199,9 @@ class Inventory:
 					resource_template.type,
 					resource_template.special_info,
 					resource_template.max_stack,
-					resource_template.image_path
+					resource_template.image_path,
+					resource_template.tool_type,
+					resource_template.mining_speed
 				)
 				
 				add = min(remaining, new_item.max_stack)
@@ -240,7 +244,9 @@ class Inventory:
 					template.type,
 					template.special_info,
 					template.max_stack,
-					template.image_path
+					template.image_path,
+					template.tool_type,
+					template.mining_speed
 				)
 				new_item.amount = stack_size
 				
@@ -351,7 +357,9 @@ class Inventory:
 								self.whole_inventory[self.start_cell].type,
 								self.whole_inventory[self.start_cell].special_info,
 								self.whole_inventory[self.start_cell].max_stack,
-								self.whole_inventory[self.start_cell].image_path
+								self.whole_inventory[self.start_cell].image_path,
+								self.whole_inventory[self.start_cell].tool_type,
+								self.whole_inventory[self.start_cell].mining_speed
 							)
 							self.whole_inventory[self.end_cell] = new_item
 							self.whole_inventory[self.end_cell].amount = self.whole_inventory[self.start_cell].amount

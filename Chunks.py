@@ -35,7 +35,7 @@ structures = {
 						"image_path": "Images/Objects/Reed.png",
 						"scale": (256, 256),
 						"breakable": True,
-						"max_break": 100,
+						"strength": 100,
 						"drop_items": (("Reed", 1, 1),)
 						}
 				}
@@ -55,7 +55,7 @@ biomes_objects = {
 					"scale": (256, 256),
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 300,
+					"strength": 300,
 					"drop_items": (("Cactus", 1, 1),)
 					}),
 				(0.5, {
@@ -63,8 +63,9 @@ biomes_objects = {
 					"image_path": "Images/Objects/Pile of sand.png",
 					"scale": (256, 256),
 					"breakable": True,
-					"max_break": 500,
-					"drop_items": (("Sand", 2, 6),)
+					"strength": 500,
+					"drop_items": (("Sand", 2, 6),),
+					"preferred_tool": "Shovel"
 					})),
 			"Items": (),
 			"Structures": ()},
@@ -79,11 +80,13 @@ biomes_objects = {
 					"scale": (256, 256),
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 500,
+					"strength": 500,
 					"drop_items": (
 						("Wood", 2, 5),
 						("Stick", 1, 3)
-						)}),
+						),
+					"preferred_tool": "Axe"
+					}),
 				(2, {
 					"name": "Birch",
 					"image_path": "Images/Objects/Birch.png",
@@ -91,18 +94,21 @@ biomes_objects = {
 					"special_flags": 100,
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 500,
+					"strength": 500,
 					"drop_items": (
 						("Birch wood", 2, 5),
 						("Stick", 1, 3)
-						)}),
+						),
+					"preferred_tool": "Axe"
+					}),
 				(0.5, {
 					"name": "Bush",
 					"image_path": "Images/Objects/Bush.png",
 					"scale": (128, 128),
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 100
+					"strength": 100,
+					"preferred_tool": "Axe"
 				})),
 			"Items": (
 				(0.3, {
@@ -156,11 +162,13 @@ biomes_objects = {
 					"special_flags": 100,
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 500,
+					"strength": 500,
 					"drop_items": (
 						("Dark wood", 2, 5),
 						("Stick", 1, 3)
-						)}),),
+						),
+					"preferred_tool": "Axe"
+					}),),
 			"Items": (
 				(0.5, {
 					"name": "Cotton grass",
@@ -185,18 +193,21 @@ biomes_objects = {
 					"special_flags": 100,
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 600,
+					"strength": 600,
 					"drop_items": (
 						("Spruce wood", 4, 7),
 						("Stick", 1, 3)
-						)}),
+						),
+					"preferred_tool": "Axe"
+					}),
 				(0.5, {
 					"name": "Dark bush",
 					"image_path": "Images/Objects/Dark bush.png",
 					"scale": (128, 128),
 					"is_solid": True,
 					"breakable": True,
-					"max_break": 100
+					"strength": 100,
+					"preferred_tool": "Axe"
 				})),
 			"Items": (),
 			"Structures": ()}

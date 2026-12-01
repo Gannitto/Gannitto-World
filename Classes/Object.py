@@ -23,9 +23,10 @@ class Object:
 			  rect=(),
 			  pickable=False,
 			  breakable=False,
-			  max_break=1,
+			  strength=1,
 			  breakable_by_hammer=False,
-			  drop_items=()):
+			  drop_items=(),
+			  preferred_tool: str = None):
 
 		"""
 		Класс основного объекта игры. Такого, как например дерево.
@@ -42,9 +43,10 @@ class Object:
 		rect - Хитбокс объекта
 		pickable - Можно ли подобрать объект
 		breakable - Можно ли сломать объект
-		max_break - Сколько нужно ударов чтобы сломать
+		strength - Сколько нужно ударов чтобы сломать
 		breakable_by_hammer - Можно ли моментально сломать объект молотом
 		drop_items - Предметы, которые дропаются из объекта (название, мин количество, макс количество)
+		preferred_tool - Инструмент для ломания
 		"""
 
 		if start_time is None:
@@ -73,10 +75,11 @@ class Object:
 		self.is_solid = is_solid
 		self.pickable = pickable
 		self.breakable = breakable
-		self.max_break = max_break
-		self.breaked = max_break
+		self.max_strength = strength
+		self.strength = strength
 		self.breakable_by_hammer = breakable_by_hammer
 		self.drop_items = drop_items
+		self.preferred_tool = preferred_tool
 
 		if rect == ():
 			self.rect = pygame.Rect(self.x - self.w / 2, self.y - self.h / 2, self.w, self.h)
@@ -96,7 +99,7 @@ class Object:
 					game.events.append({"event_type": "object_started_breaking", "x": self.x, "y": self.y, "name": self.name})
 				player.started_break = True
 				player.breaking_object_info = (self.x, self.y, self.name)
-				if self.damage(game, dt * 100):
+				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
 					pass
 
 		if player.x - Width // 2 - self.w // 2 <= self.x <= player.x + Width // 2 + self.w // 2 and player.y - Height // 2 - self.h // 2 <= self.y <= player.y + Height // 2 + self.h // 2:
@@ -104,11 +107,27 @@ class Object:
 		if Settings["Display"]["Display hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (*game.world_to_screen(self.rect[0] + self.w // 2, self.rect[1] + self.h // 2, self.rect[2], self.rect[3], player), self.rect[2], self.rect[3]), 3)
 
-	def damage(self, game, damage_count):
-		self.breaked -= damage_count
-		self.image = crack_surface(game.world, Particle, self, (self.max_break - self.breaked) // self.max_break, 8)
+	def get_mining_speed(self, game) -> float:
+		"""Вычисляет множитель скорости ломания объекта в зависимости от предмета в руке"""
+		# Если у объекта не задан нужный инструмент, ломаем с базовой скоростью
+		if not self.preferred_tool:
+			return 1.0
 
-		if self.breaked < 1:
+		held_item = game.inventory.whole_inventory[game.inventory.changed_slot]
+
+		# Есть ли предмет в руке и совпадает ли его тип с нужным
+		if held_item is not None and getattr(held_item, "tool_type", None) == self.preferred_tool:
+			return getattr(held_item, "mining_speed", 1.0) # Возвращаем множитель инструмента
+
+		# Если в руке пусто или другой инструмент (например, кирка вместо топора)
+		return 1.0
+
+	def damage(self, game, damage_count):
+
+		self.strength -= damage_count
+		self.image = crack_surface(game.world, Particle, self, (self.max_strength - self.strength) // self.max_strength, 8)
+
+		if self.strength < 1:
 
 			destroy_object(self.image, self.x, self.y, game.world, Particle)
 			if game.multiplayer:
@@ -143,7 +162,7 @@ class Object:
 		return pygame.Rect((*game.world_to_screen(self.rect[0] + self.w // 2, self.rect[1] + self.h // 2, self.rect[2], self.rect[3], game.player), self.rect[2], self.rect[3])).collidepoint(pygame.mouse.get_pos())
 
 	def copy(self):
-		return Object(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_break, self.breakable_by_hammer, self.drop_items)
+		return Object(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 	
 	def __getstate__(self):
 		
@@ -164,8 +183,8 @@ class Object:
 		self.rect = pygame.Rect(state["rect"][0], state["rect"][1], state["rect"][2], state["rect"][3])
 		
 class Sign(Object):
-	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None, add_path=True, start_time=None, is_solid=False, rect=(), pickable=False, breakable=False, max_break=1, breakable_by_hammer=False, drop_items=()):
-		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, start_time, is_solid, rect, pickable, breakable, max_break, breakable_by_hammer, drop_items)
+	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None, add_path=True, start_time=None, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None):
+		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, start_time, is_solid, rect, pickable, breakable, strength, breakable_by_hammer, drop_items, preferred_tool)
 		self.text = ""
 		self.update_text_surface()
 
@@ -186,7 +205,7 @@ class Sign(Object):
 					game.events.append({"event_type": "object_started_breaking", "x": self.x, "y": self.y, "name": self.name})
 				player.started_break = True
 				player.breaking_object_info = (self.x, self.y, self.name)
-				if self.damage(game, dt * 100):
+				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
 					pass
 
 		if self.get_hovered(game) and pygame.mouse.get_pressed()[2]:
@@ -206,7 +225,7 @@ class Sign(Object):
 		self.text_image = text(self.text, 69, 12, (0, 0, 0), 10, True, max_width=128, max_height=128, space_between_strings=2, return_surface=True)
 
 	def copy(self):
-		return Sign(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_break, self.breakable_by_hammer, self.drop_items)
+		return Sign(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 
 	def __getstate__(self):
 		
@@ -228,15 +247,16 @@ class Sign(Object):
 		self.update_text_surface()
 
 class LightObject(Object):
+
 	def __init__(self, name: str, object_x: int, object_y: int, image_path: str,
 				 light_radius: int = 16, light_brightness: int = 15, falloff_type: str = "linear",
 				 scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None,
 				 add_path=True, start_time=None, is_solid=False, rect=(), pickable=False,
-				 breakable=True, max_break=100, breakable_by_hammer=True, drop_items=()):
+				 breakable=True, strength=100, breakable_by_hammer=True, drop_items=(), preferred_tool: str = None):
 		
 		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags,
 						 add_path, start_time, is_solid, rect, pickable, breakable,
-						 max_break, breakable_by_hammer, drop_items)
+						 strength, breakable_by_hammer, drop_items, preferred_tool)
 		
 		self.light_radius = light_radius
 		self.light_brightness = light_brightness
@@ -262,6 +282,6 @@ class LightObject(Object):
 		return LightObject(self.name, self.x, self.y, self.image_path, self.light_radius,
 						   self.light_brightness, self.falloff_type, self.scale, self.image,
 						   self.special_flags, self.add_path, self.start_time, self.is_solid,
-						   self.rect, self.pickable, self.breakable, self.max_break,
-						   self.breakable_by_hammer, self.drop_items)
+						   self.rect, self.pickable, self.breakable, self.max_strength,
+						   self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 

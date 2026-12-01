@@ -531,7 +531,7 @@ def start_game():
 			draw_select_image_arbitrarily(player.hovered_object.x, player.hovered_object.y, player.hovered_object.w, player.hovered_object.h, world_to_screen, world_rect_to_screen)
 			tooltip.set(
 				title=player.hovered_object.name,
-				hint=f"{t('Strength')} [{int(player.hovered_object.breaked)}/{player.hovered_object.max_break}]",
+				hint=f"{t('Strength')} [{int(player.hovered_object.strength)}/{player.hovered_object.max_strength}]",
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 
