@@ -609,11 +609,12 @@ def start_game():
 				game.sign_input.update_text_surface()
 				game.sign_input = None
 
-		tooltip.draw()
-		
+		suggestions = []
 		if game.chat_open:
 			win_fill()
 			win_fill(rect=(10, Height - 50, Width - 20, 40))
+			if input_system.inputting and input_system.input_name == "Chat":
+				suggestions = command_system.get_autocomplete(input_system.input_text)
 			if not input_system.inputting:
 
 				game.chat_open = False
@@ -633,7 +634,26 @@ def start_game():
 					else:
 						message_text = f"{Settings['User']['Nickname']}: {input_system.last_text}"
 					command_system.chat_message(message_text, True)
-		
+		chat_history_bottom_y = Height - 65
+		if game.chat_open and suggestions:
+			# Ограничиваем вывод максимум 6 подсказками, чтобы не закрыть весь экран
+			visible_suggestions = suggestions[:6]
+			panel_lines = [
+				(f"/{cmd} — {desc}", (180, 220, 255) if i == 0 else text_color)
+				for i, (cmd, desc) in enumerate(visible_suggestions)
+			]
+			
+			panel_rect = draw_panel(
+				x=10,
+				y=Height - 60,
+				lines=panel_lines,
+				anchor="bottomleft",
+				align="left",
+				bg_color=(15, 18, 26, 235),
+				border_width=2
+			)
+			# Сдвигаем историю чата выше панели подсказок
+			chat_history_bottom_y = panel_rect.top - 10
 		if len(game.chat) != 0:
 
 			if game.chat_tick == 0:
@@ -659,6 +679,8 @@ def start_game():
 		game.chat_tick = max(0, game.chat_tick - dt)
 
 		inventory.show_description(mouse_x, mouse_y, click)
+
+		tooltip.draw()
 
 		# Механика мультиплеера
 		if game.multiplayer:

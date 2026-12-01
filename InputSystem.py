@@ -30,7 +30,8 @@ class InputSystem:
 				 max_line_len=-1,
 				 max_lines=-1,
 				 input_text="",
-				 allow_new_lines=False
+				 allow_new_lines=False,
+				 tab_callback=None
 				 ):
 
 		self.input_text = ""
@@ -55,6 +56,7 @@ class InputSystem:
 		self.max_line_len = max_line_len
 		self.max_lines = max_lines
 		self.allow_new_lines = allow_new_lines
+		self.tab_callback = tab_callback
 
 		# Прогоняем начальный текст через общую логику ограничений
 		if input_text:
@@ -84,6 +86,7 @@ class InputSystem:
 		self.max_line_len = -1
 		self.max_lines = -1
 		self.allow_new_lines = False
+		self.tab_callback = None
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
@@ -323,6 +326,13 @@ class InputSystem:
 				_, line_end = self._get_current_line_bounds()
 				self.cursor_position = line_end
 				self.show_cursor = True
+		elif key == pygame.K_TAB:
+			if self.tab_callback:
+				new_text = self.tab_callback(self.input_text)
+				if new_text is not None:
+					self.input_text = new_text
+					self.cursor_position = len(self.input_text)
+					self.show_cursor = True
 
 		elif key == pygame.K_v and ctrl_pressed:
 			clipboard_text = pyperclip.paste()

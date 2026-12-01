@@ -62,10 +62,10 @@ class InputHandler:
 						self.game.menu_open = not self.game.menu_open
 					if event.key == hot_keys["Open chat"]:
 						self.game.chat_open = True
-						self.game.input_system.start_input("Chat", 20, Height - 40, (255, 255, 255))
+						self.game.input_system.start_input("Chat", 20, Height - 40, (255, 255, 255), tab_callback=self.game.handle_chat_tab)
 					if event.key == hot_keys["Execute command"]:
 						self.game.chat_open = True
-						self.game.input_system.start_input("Chat", 20, Height - 40, (255, 255, 255), input_text="/")
+						self.game.input_system.start_input("Chat", 20, Height - 40, (255, 255, 255), input_text="/", tab_callback=self.game.handle_chat_tab)
 
 					if event.key == hot_keys["Close"]:
 						if self.game.close_sub_menus():

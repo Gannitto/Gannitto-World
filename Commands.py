@@ -106,7 +106,31 @@ class CommandSystem:
 		except Exception as e:
 			return f"Ошибка выполнения команды {cmd_name}: {e}"
 
-	# Далее идтт игровые команды, которые можно ввести в чате
+	def get_autocomplete(self, input_text: str) -> list[tuple[str, str]]:
+		"""
+		Возвращает список кортежей (имя_команды, краткое_описание) для автодополнения.
+		"""
+		if not input_text.startswith("/"):
+			return []
+
+		# Убираем '/' и разбиваем, чтобы понять, вводится команда или уже её аргументы
+		raw = input_text[1:]
+		parts = raw.split(" ")
+
+		# Если пробелов ещё нет — игрок вводит название самой команды
+		if len(parts) == 1:
+			prefix = parts[0].lower()
+			matches = []
+			for cmd_name, (_, desc) in self.commands.items():
+				if cmd_name.startswith(prefix):
+					# Берём только первую строку описания для компактности
+					short_desc = desc.split("\n")[0]
+					matches.append((cmd_name, short_desc))
+			return sorted(matches, key=lambda x: x[0])
+
+		return []
+
+	# Далее идут игровые команды, которые можно ввести в чате
 
 	def tp(self, x, y, player=None):
 		"""Телепортация игрока на указанные координаты"""

@@ -76,3 +76,11 @@ class GameState:
 		self.world_name = None
 		self.inventory.changed_slot = 0
 
+	def handle_chat_tab(self, current_text: str) -> str | None:
+		suggestions = self.command_system.get_autocomplete(current_text)
+		if not suggestions:
+			return None
+		# Подставляем первую подходящую команду и пробел для ввода аргументов
+		best_match = suggestions[0][0]
+		return f"/{best_match} "
+
