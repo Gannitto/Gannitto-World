@@ -74,4 +74,5 @@ class GameState:
 		self.chat_tick = 0
 		self.inventory.whole_inventory = [None] * 30
 		self.world_name = None
+		self.inventory.changed_slot = 0
 

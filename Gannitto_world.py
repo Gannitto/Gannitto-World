@@ -476,7 +476,7 @@ def start_game():
 			ceiling.main(game)
 		
 
-		if not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
+		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
 
 			draw_select_image(64, 64, game, mouse_x, mouse_y)
 			pos = get_grid_position(player, mouse_x, mouse_y, 64, 64)
@@ -499,6 +499,31 @@ def start_game():
 				chunk = world.chunk_manager.get_chunk_at(*pos)
 				inventory.increate(chunk.floors[pos].floor_type)
 				del chunk.floors[pos]
+
+		check_build_objects(game, mouse_x, mouse_y)
+
+		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
+
+			break_pos = (player.x + mouse_x - Width // 2) // 256 * 256 + 128, (player.y - mouse_y + Height // 2) // 256 * 256 + 128
+			draw_select_image(256, 256, game, mouse_x, mouse_y)
+
+			if click[0]:
+				if break_pos in world.visible_walls:
+					inventory.increate(world.chunk_manager.get_chunk_at(*break_pos).walls[break_pos].wall_type)
+					destroy_object(world.visible_walls[break_pos].image, world.visible_walls[break_pos].x, world.visible_walls[break_pos].y, world, Particle)
+					game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
+					world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
+					for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
+						if wall in world.chunk_manager.get_chunk_at(*wall).walls:
+							world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
+
+				for object in world.visible_objects:
+					if object.breakable_by_hammer and (object.x, object.y) == break_pos:
+						inventory.increate(object.name)
+						destroy_object(object.image, object.x, object.y, world, Particle)
+						game.events.append({"event_type": "object_removed", "x": object.x, "y": object.y, "name": object.name})
+						world.chunk_manager.get_chunk_at(object.x, object.y).objects.remove(object)
+						break
 
 		# Дальше идёт отображение интерфейса
 
@@ -570,31 +595,6 @@ def start_game():
 				anchor="topleft",
 				align="left"
 			)
-
-		check_build_objects(game, mouse_x, mouse_y)
-
-		if not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
-
-			break_pos = (player.x + mouse_x - Width // 2) // 256 * 256 + 128, (player.y - mouse_y + Height // 2) // 256 * 256 + 128
-			draw_select_image(256, 256, game, mouse_x, mouse_y)
-
-			if click[0]:
-				if break_pos in world.visible_walls:
-					inventory.increate(world.chunk_manager.get_chunk_at(*break_pos).walls[break_pos].wall_type)
-					destroy_object(world.visible_walls[break_pos].image, world.visible_walls[break_pos].x, world.visible_walls[break_pos].y, world, Particle)
-					game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
-					world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
-					for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
-						if wall in world.chunk_manager.get_chunk_at(*wall).walls:
-							world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
-
-				for object in world.visible_objects:
-					if object.breakable_by_hammer and (object.x, object.y) == break_pos:
-						inventory.increate(object.name)
-						destroy_object(object.image, object.x, object.y, world, Particle)
-						game.events.append({"event_type": "object_removed", "x": object.x, "y": object.y, "name": object.name})
-						world.chunk_manager.get_chunk_at(object.x, object.y).objects.remove(object)
-						break
 
 		if game.sign_input:
 			win_fill()

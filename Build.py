@@ -6,13 +6,13 @@ from Globals import path, Width, Height, win
 from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject, Floor, Ceiling
 
 objects_templates = {
-	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
-	"Dark wood table": Object("Bark wood table", 0, 0, "Images/Objects/Dark wood table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
-	"Birch wood table": Object("Birch wood table", 0, 0, "Images/Objects/Birch wood table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
-	"Spruce wood table": Object("Spruce wood table", 0, 0, "Images/Objects/Spruce wood table.png", (256, 256), is_solid=True, breakable_by_hammer=True),
-	"Wall table": Object("Wall table", 0, 0, "Images/Objects/Wall table.png", (256, 256), special_flags=1, is_solid=True, breakable_by_hammer=True),
-	"Furnace": Object("Furnace", 0, 0, "Images/Items/Furnace.png", (256, 256), special_flags=1, is_solid=True, breakable_by_hammer=True),
-	"Punch": Object("Punch", 0, 0, "Images/Objects/Punch 1.png", (256, 256), is_solid=True, breakable_by_hammer=True),
+	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Table", 1, 1),)),
+	"Dark wood table": Object("Bark wood table", 0, 0, "Images/Objects/Dark wood table.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Dark wood table", 1, 1),)),
+	"Birch wood table": Object("Birch wood table", 0, 0, "Images/Objects/Birch wood table.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Birch wood table", 1, 1),)),
+	"Spruce wood table": Object("Spruce wood table", 0, 0, "Images/Objects/Spruce wood table.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Spruce wood table", 1, 1),)),
+	"Wall table": Object("Wall table", 0, 0, "Images/Objects/Wall table.png", (256, 256), special_flags=1, is_solid=True, breakable=True, max_break=100, drop_items=(("Wall table", 1, 1),)),
+	"Furnace": Object("Furnace", 0, 0, "Images/Items/Furnace.png", (256, 256), special_flags=1, is_solid=True, breakable=True, max_break=200, drop_items=(("Furnace", 1, 1),)),
+	"Punch": Object("Punch", 0, 0, "Images/Objects/Punch 1.png", (256, 256), is_solid=True, breakable=True, max_break=100, drop_items=(("Punch", 1, 1),)),
 	"Wooden sign": Sign("Wooden sign", 0, 0, "Images/Objects/Wooden sign.png", (128, 128), is_solid=True, breakable=True, max_break=100, drop_items=(("Wooden sign", 1, 1),)),
 	"Dark wood sign": Sign("Dark wood sign", 0, 0, "Images/Objects/Dark wood sign.png", (128, 128), is_solid=True, breakable=True, max_break=100, drop_items=(("Dark wood sign", 1, 1),)),
 	"Birch wood sign": Sign("Birch wood sign", 0, 0, "Images/Objects/Birch wood sign.png", (128, 128), is_solid=True, breakable=True, max_break=100, drop_items=(("Birch wood sign", 1, 1),)),
