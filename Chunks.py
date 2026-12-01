@@ -239,7 +239,6 @@ class Chunk:
 		self.mobs = []
 		self.objects = []
 		self.items = []
-		self.particles = []
 		self.walls = {}
 		self.farmlands = {}
 		self.floors = {}
@@ -416,8 +415,6 @@ class ChunkManager:
 			chunk.farmlands.clear()
 			chunk.floors.clear()
 			chunk.ceilings.clear()
-			chunk.caves.clear()
-			chunk.particles.clear()
 			chunk.caves.clear()
 			
 			chunk.is_loaded = False

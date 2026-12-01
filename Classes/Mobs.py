@@ -153,7 +153,7 @@ class Slime(Mob):
 
 		match self.state:
 			case "Wander": self._handle_wander(game, dt)
-			case "Prepare attak": self._handle_prepare_attack(game.player, game.world, dt)
+			case "Prepare attack": self._handle_prepare_attack(game.player, game.world, dt)
 			case "Jumping": self._handle_jumping(game, dt)
 			case "Retreat": self._handle_retreat(game, dt)
 
@@ -165,7 +165,7 @@ class Slime(Mob):
 		if (distance < self.detection_range and 
 			self.attack_cooldown <= 0 and
 			random.random() < 0.02):  # 2% шанс начать атаку
-			self.state = "Prepare attak"
+			self.state = "Prepare attack"
 			self.charge_timer = self.attack_charge_time
 			self.start_x = self.x
 			self.start_y = self.y

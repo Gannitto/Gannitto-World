@@ -104,11 +104,11 @@ def save(darken:bool=True, save_world_settings:bool=False):
 					new_particles.append(particle)
 			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Particles.save", new_particles)
 			world.chunk_manager.save_all_loaded_chunks()
+
+		if save_world_settings: Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Settings.save", [game.difficulty, player.god_mode])
 				
 	if darken and Settings["Display"]["Dim screen when turned off"]:
 		win_darken(win)
-		
-	if save_world_settings: Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Settings.save", [game.difficulty, player.god_mode])
 
 # Применение настроек TODO
 
@@ -508,28 +508,27 @@ def start_game():
 			draw_select_image(256, 256, game, mouse_x, mouse_y)
 
 			if click[0]:
-				if click[0]:
-					if break_pos in world.visible_walls:
-						wall_obj = world.visible_walls[break_pos]
-						inventory.increate(wall_obj.wall_type)
-						
-						# 1. Сначала разрушаем и удаляем саму стену из чанка,
-						# чтобы has_direct_support больше её не видел
-						destroy_object(wall_obj.image, wall_obj.x, wall_obj.y, world, Particle)
-						game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
-						world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
-						
-						# 2. Обновляем соседние стены
-						for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
-							if wall in world.chunk_manager.get_chunk_at(*wall).walls:
-								world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
+				if break_pos in world.visible_walls:
+					wall_obj = world.visible_walls[break_pos]
+					inventory.increate(wall_obj.wall_type)
+					
+					# 1. Сначала разрушаем и удаляем саму стену из чанка,
+					# чтобы has_direct_support больше её не видел
+					destroy_object(wall_obj.image, wall_obj.x, wall_obj.y, world, Particle)
+					game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
+					world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
+					
+					# 2. Обновляем соседние стены
+					for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
+						if wall in world.chunk_manager.get_chunk_at(*wall).walls:
+							world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
 
-						# 3. Запускаем пересчёт и обрушение потолков над сломанной стеной
-						affected_ceilings = list(product(
-							range(int(break_pos[0]) - 96, int(break_pos[0]) + 160, 64),
-							range(int(break_pos[1]) - 96, int(break_pos[1]) + 160, 64)
-						))
-						update_ceilings_collapse(game, affected_ceilings)
+					# 3. Запускаем пересчёт и обрушение потолков над сломанной стеной
+					affected_ceilings = list(product(
+						range(int(break_pos[0]) - 96, int(break_pos[0]) + 160, 64),
+						range(int(break_pos[1]) - 96, int(break_pos[1]) + 160, 64)
+					))
+					update_ceilings_collapse(game, affected_ceilings)
 
 		# Дальше идёт отображение интерфейса
 
@@ -618,7 +617,7 @@ def start_game():
 			if not input_system.inputting:
 
 				game.chat_open = False
-				if input_system.last_text[0:2] == "/!" and Settings["User"]["Nickname"]:
+				if input_system.last_text[0:2] == "/!" and Settings["User"]["Developer mode"]:
 					try:
 						eval(input_system.last_text[2:])
 						# Команды через eval - опасная штука, так что они доступны только в режиме разработчика
