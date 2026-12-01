@@ -1,6 +1,10 @@
 import pygame
+from collections import deque
 from Assets import tile_images, tile_colors
+from Functions import create_ceiling_particle, destroy_object
 from Globals import win
+from Classes.Object import Object
+from Classes.Particle import Particle
 
 TILE_SIZE = 64
 MAX_SUPPORT_DISTANCE = 4  # Максимальный отступ от опоры (в плитках)
@@ -13,6 +17,87 @@ CEILING_NEIGHBOR_BITS = (
 )
 
 ceiling_sprite_cache = {}
+
+def update_ceilings_collapse(game, start_positions):
+	visited = set()
+	queue = deque()
+
+	# 1. Собираем весь связанный кластер потолков вокруг сломанной стены
+	for pos in start_positions:
+		chunk = game.world.chunk_manager.get_chunk_at(*pos)
+		if chunk and pos in chunk.ceilings and pos not in visited:
+			visited.add(pos)
+			queue.append(pos)
+
+	while queue:
+		cx, cy = queue.popleft()
+		for dx, dy, _ in CEILING_NEIGHBOR_BITS:
+			nx, ny = cx + dx, cy + dy
+			if (nx, ny) not in visited:
+				chunk = game.world.chunk_manager.get_chunk_at(nx, ny)
+				if chunk and (nx, ny) in chunk.ceilings:
+					visited.add((nx, ny))
+					queue.append((nx, ny))
+
+	# 2. Сбрасываем дистанции и ищем прямые опоры в найденном кластере
+	bfs_queue = deque()
+	for pos in visited:
+		chunk = game.world.chunk_manager.get_chunk_at(*pos)
+		ceiling = chunk.ceilings[pos]
+		if ceiling.has_direct_support(game.world):
+			ceiling.distance = 0
+			bfs_queue.append(pos)
+		else:
+			ceiling.distance = MAX_SUPPORT_DISTANCE + 1
+
+	# 3. Распространяем дистанцию от опор (алгоритм BFS)
+	while bfs_queue:
+		cx, cy = bfs_queue.popleft()
+		curr_dist = game.world.chunk_manager.get_chunk_at(cx, cy).ceilings[(cx, cy)].distance
+		for dx, dy, _ in CEILING_NEIGHBOR_BITS:
+			nx, ny = cx + dx, cy + dy
+			if (nx, ny) in visited:
+				n_ceiling = game.world.chunk_manager.get_chunk_at(nx, ny).ceilings[(nx, ny)]
+				if n_ceiling.distance > curr_dist + 1:
+					n_ceiling.distance = curr_dist + 1
+					bfs_queue.append((nx, ny))
+
+	# 4. Обрушиваем потолки, у которых distance > MAX_SUPPORT_DISTANCE
+	collapsed = []
+	for pos in visited:
+		chunk = game.world.chunk_manager.get_chunk_at(*pos)
+		ceiling = chunk.ceilings[pos]
+		if ceiling.distance > MAX_SUPPORT_DISTANCE:
+			# Эффект разрушения и выпадение предмета
+			destroy_object(ceiling.image, ceiling.x, ceiling.y, game.world, Particle)
+			game.world.particles.append(create_ceiling_particle(Object, Particle, game, ceiling))
+			# chunk.items.append(Object(
+			# 	ceiling.ceiling_type, 
+			# 	ceiling.x, 
+			# 	ceiling.y, 
+			# 	f"Images/Items/{ceiling.ceiling_type}.png", 
+			# 	pickable=True
+			# ))
+			
+			# Убираем тень с карты освещения (как при работе долотом)
+			tile_x = int(pos[0] // TILE_SIZE)
+			tile_y = int(pos[1] // TILE_SIZE) - 3
+			local_x = tile_x - (chunk.x * 2048 // TILE_SIZE)
+			local_y = tile_y - (chunk.y * 2048 // TILE_SIZE)
+			if (local_x, local_y) in chunk.shadow_map:
+				chunk.shadow_map[(local_x, local_y)] += 6
+				if chunk.shadow_map[(local_x, local_y)] >= 16:
+					del chunk.shadow_map[(local_x, local_y)]
+
+			del chunk.ceilings[pos]
+			collapsed.append(pos)
+
+	# 5. Обновляем границы (маски) у оставшихся соседних потолков
+	for pos in visited:
+		if pos not in collapsed:
+			chunk = game.world.chunk_manager.get_chunk_at(*pos)
+			if chunk and pos in chunk.ceilings:
+				chunk.ceilings[pos].update_support_and_neighbors(game.world)
 
 class Ceiling:
 	def __init__(self, world, ceiling_type: str, X: int, Y: int):

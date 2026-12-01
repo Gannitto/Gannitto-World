@@ -105,7 +105,7 @@ class InputHandler:
 						if self.game.Backrooms.InBackrooms:
 							self.game.world.backrooms_objects.append(Object(self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name, self.game.player.x, self.game.player.y, "Images/Items/" + self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name + ".png", special_flags="Item"))
 						else:
-							self.game.world.particles.append(create_throw_particle(Object, Particle, self.game.player, self.game.world, self.game, self.game.inventory.whole_inventory[self.game.inventory.changed_slot].image, self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name))
+							self.game.world.particles.append(create_throw_particle(Object, Particle, self.game, self.game.inventory.whole_inventory[self.game.inventory.changed_slot].image, self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name))
 						
 						self.game.inventory.reduce(self.game.inventory.changed_slot)
 

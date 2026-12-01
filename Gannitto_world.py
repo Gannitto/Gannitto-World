@@ -5,7 +5,7 @@ import math
 from itertools import product
 import Backrooms
 import Saver
-from Functions import win_fill, win_darken, draw_key, text,get_text_height, show_error_window, animate_click, crack_surface, destroy_object, take_screenshot, pick_up_item
+from Functions import win_fill, win_darken, draw_key, text,get_text_height, show_error_window, animate_click, destroy_object, take_screenshot, pick_up_item
 from Build import check_build_objects, get_grid_position, draw_select_image, draw_select_image_arbitrarily
 from Chunks import ChunkManager
 from Inventory import Inventory
@@ -30,7 +30,7 @@ from Assets import cave_texture, biome_textures, Inventory_slot, sign_images
 from Globals import path, win, Width, Height, textInfo, bigTextInfo, clock, colors
 from Config import Settings, hot_keys, text_color
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
-from Classes import Player, World, Object, Particle, Slime, Spider, Ron
+from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
 from GameState import GameState
 
 pygame.init()
@@ -508,22 +508,28 @@ def start_game():
 			draw_select_image(256, 256, game, mouse_x, mouse_y)
 
 			if click[0]:
-				if break_pos in world.visible_walls:
-					inventory.increate(world.chunk_manager.get_chunk_at(*break_pos).walls[break_pos].wall_type)
-					destroy_object(world.visible_walls[break_pos].image, world.visible_walls[break_pos].x, world.visible_walls[break_pos].y, world, Particle)
-					game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
-					world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
-					for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
-						if wall in world.chunk_manager.get_chunk_at(*wall).walls:
-							world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
+				if click[0]:
+					if break_pos in world.visible_walls:
+						wall_obj = world.visible_walls[break_pos]
+						inventory.increate(wall_obj.wall_type)
+						
+						# 1. Сначала разрушаем и удаляем саму стену из чанка,
+						# чтобы has_direct_support больше её не видел
+						destroy_object(wall_obj.image, wall_obj.x, wall_obj.y, world, Particle)
+						game.events.append({"event_type": "wall_removed", "break_pos": break_pos})
+						world.chunk_manager.get_chunk_at(*break_pos).walls.pop(break_pos, None)
+						
+						# 2. Обновляем соседние стены
+						for wall in ((break_pos[0] - 256, break_pos[1]), (break_pos[0] + 256, break_pos[1]), (break_pos[0], break_pos[1] - 256), (break_pos[0], break_pos[1] + 256)):
+							if wall in world.chunk_manager.get_chunk_at(*wall).walls:
+								world.chunk_manager.get_chunk_at(*wall).walls[wall].update_neighbors(world)
 
-				for object in world.visible_objects:
-					if object.breakable_by_hammer and (object.x, object.y) == break_pos:
-						inventory.increate(object.name)
-						destroy_object(object.image, object.x, object.y, world, Particle)
-						game.events.append({"event_type": "object_removed", "x": object.x, "y": object.y, "name": object.name})
-						world.chunk_manager.get_chunk_at(object.x, object.y).objects.remove(object)
-						break
+						# 3. Запускаем пересчёт и обрушение потолков над сломанной стеной
+						affected_ceilings = list(product(
+							range(int(break_pos[0]) - 96, int(break_pos[0]) + 160, 64),
+							range(int(break_pos[1]) - 96, int(break_pos[1]) + 160, 64)
+						))
+						update_ceilings_collapse(game, affected_ceilings)
 
 		# Дальше идёт отображение интерфейса
 

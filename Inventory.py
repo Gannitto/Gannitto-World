@@ -209,7 +209,7 @@ class Inventory:
 				self.whole_inventory[empty_slot] = new_item
 				remaining -= add
 		except KeyError:
-			self.game.chat_message(t("<<< Error increasing: item not found >>>"))
+			pass
 	
 	def compact_inventory(self):
 		"""Компактизирует инвентарь: объединяет одинаковые предметы и убирает пустые слоты"""

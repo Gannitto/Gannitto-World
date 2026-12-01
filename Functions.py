@@ -387,7 +387,7 @@ def crack_surface(world, Particle, object, damage_level, scale=1):
 def destroy_object(image, x, y, world, Particle):
 	world.particles.append(Particle(x, y, image, y_bias=-image.get_height() / 4, twisting_in_height=image.get_height() / 16, increased_transparency=20))
 
-def create_throw_particle(Object, Particle, player, world, game, item_image, item_name):
+def create_throw_particle(Object, Particle, game, item_image, item_name):
 	
 	# Векторы направления
 	dir_map = {
@@ -397,7 +397,7 @@ def create_throw_particle(Object, Particle, player, world, game, item_image, ite
 		"Down-right": (1, -1), "Down-left": (-1, -1)
 	}
 	
-	dx, dy = dir_map.get(player.direction, (0, 1))
+	dx, dy = dir_map.get(game.player.direction, (0, 1))
 	norm = math.sqrt(dx*dx + dy*dy)
 	if norm > 0:
 		dx, dy = dx/norm, dy/norm
@@ -407,7 +407,7 @@ def create_throw_particle(Object, Particle, player, world, game, item_image, ite
 	vy = dy * 2000
 	
 	# Состояние для физики
-	physics_state = {"vx": vx, "vy": vy, "start_x": player.x, "start_y": player.y}
+	physics_state = {"vx": vx, "vy": vy, "start_x": game.player.x, "start_y": game.player.y}
 	
 	def tick_command(p):
 		dt = p.dt
@@ -417,11 +417,10 @@ def create_throw_particle(Object, Particle, player, world, game, item_image, ite
 		physics_state["vy"] *= 0.0001 ** dt
 	
 	def del_condition(p):
-		# return abs(p.x - physics_state["start_x"]) > 200 or abs(p.y - physics_state["start_y"]) > 200
 		return abs(physics_state["vx"]) < 64 and abs(physics_state["vy"]) < 64
 	
 	def end_command(p):
-		chunk = world.chunk_manager.get_chunk_at(p.x, p.y)
+		chunk = game.world.chunk_manager.get_chunk_at(p.x, p.y)
 		obj = Object(p.special_flags, p.x, p.y, f"Images/Items/{p.special_flags}.png", pickable=True)
 		chunk.items.append(obj)
 		if game.multiplayer:
@@ -431,7 +430,7 @@ def create_throw_particle(Object, Particle, player, world, game, item_image, ite
 			})
 	
 	return Particle(
-		player.x, player.y,
+		game.player.x, game.player.y,
 		item_image,
 		x_bias=0, y_bias=0,
 		end_time=None,
@@ -441,6 +440,47 @@ def create_throw_particle(Object, Particle, player, world, game, item_image, ite
 		del_self_condition=del_condition
 	)
 
+def create_ceiling_particle(Object, Particle, game, ceiling):
+	
+	dx, dy = (0, -1)
+	norm = math.sqrt(dx*dx + dy*dy)
+	if norm > 0:
+		dx, dy = dx/norm, dy/norm
+	
+	# Скорость
+	vy = dy * 2000
+	
+	# Состояние для физики
+	physics_state = {"vy": vy, "start_y": ceiling.y}
+	
+	def tick_command(p):
+		dt = p.dt
+		p.y += physics_state["vy"] * dt
+		physics_state["vy"] *= 0.0001 ** dt
+	
+	def del_condition(p):
+		return abs(physics_state["vy"]) < 64
+	
+	def end_command(p):
+		chunk = game.world.chunk_manager.get_chunk_at(p.x, p.y)
+		obj = Object(p.special_flags, p.x, p.y, f"Images/Items/{p.special_flags}.png", pickable=True)
+		chunk.items.append(obj)
+		if game.multiplayer:
+			game.events.append({
+				"event_type": "item_added",
+				"item": obj.__getstate__()
+			})
+	
+	return Particle(
+		ceiling.x, ceiling.y,
+		ceiling.image,
+		x_bias=0, y_bias=0,
+		end_time=None,
+		end_command=end_command,
+		special_flags=ceiling.ceiling_type,
+		tick_command=tick_command,
+		del_self_condition=del_condition
+	)
 def check_collision(rect: pygame.Rect, game, only_solid=True, check_walls=True, check_player=False):
 	"""Проверяет столкновение с твёрдыми объектами"""
 	if check_walls:
