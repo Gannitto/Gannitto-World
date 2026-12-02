@@ -170,6 +170,8 @@ def draw_key(key: str, X: int, Y: int):
 	pygame.draw.rect(win, (139, 155, 180), (X - bigTextInfo.size(key)[0] / 2, Y, bigTextInfo.size(key)[0] + 10, 45), 3)
 	win.blit(bigTextInfo.render(key, True, (139, 155, 180)), (X - bigTextInfo.size(key)[0] / 2 + 5, Y + 5))
 
+fonts = {}
+
 def text(
 		text: str,
 		text_x: int,
@@ -209,8 +211,12 @@ def text(
 		max_height = surface.get_size()[1] - 10
 
 	all_text_surface = pygame.Surface((max_width, max_height), pygame.SRCALPHA)
-
-	temp_font = pygame.font.Font(path + "Font.ttf", size)
+	
+	if size in fonts:
+		font = fonts[size]
+	else:
+		font = pygame.font.Font(path + "Font.ttf", size)
+		fonts[size] = font
 
 	for line in (word.split(" ") for word in text.splitlines()):
 		
@@ -219,7 +225,7 @@ def text(
 
 		for word in line:
 
-			word_surface = temp_font.render(word, True, color)
+			word_surface = font.render(word, True, color)
 			word_width, word_height = word_surface.get_size()
 			if TextX + word_width >= max_width:
 				surface.blit(line_surface, (X - TextX // 2 if alignment else X, Y))
@@ -257,14 +263,18 @@ def get_text_height(
 	"""
 	
 	text = text.replace("\t\t", "")
-	tempTextInfo = pygame.font.Font(path + "Font.ttf", size)
+	if size in fonts:
+		font = fonts[size]
+	else:
+		font = pygame.font.Font(path + "Font.ttf", size)
+		fonts[size] = font
 	text_height = 0
 
 	for line in (word.split(" ") for word in text.splitlines()):
 		TextX = 0
 		text_height += size - 2 + space_between_strings
 		for word in line:
-			word_width = tempTextInfo.size(word)[0]
+			word_width = font.size(word)[0]
 			if TextX + word_width >= Width // 3:
 				TextX = 0
 				text_height += size - 2 + space_between_strings

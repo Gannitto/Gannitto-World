@@ -34,6 +34,9 @@ class GameState:
 		self.use_item_pressed = False
 		self.max_fps = Settings["Display"]["FPS"]
 		self.statistics = statistics
+		self.suggestion_index = 0
+		self.visible_suggestions_start_index = 0
+		self.max_suggestions_num = 15
 
 		self.multiplayer = False
 		self.multiplayer_role = None
@@ -80,7 +83,25 @@ class GameState:
 		suggestions = self.command_system.get_autocomplete(current_text)
 		if not suggestions:
 			return None
-		# Подставляем первую подходящую команду и пробел для ввода аргументов
-		best_match = suggestions[0][0]
-		return f"/{best_match} "
+		
+		# Защита от выхода за пределы списка
+		idx = min(self.suggestion_index, len(suggestions) - 1)
+		insert_text = suggestions[idx][2]
+		self.suggestion_index = 0
+		self.visible_suggestions_start_index = 0
+		return insert_text
+
+	def handle_chat_arrow_up(self, current_text) -> None:
+		suggestions = self.command_system.get_autocomplete(current_text)
+		if suggestions:
+			self.suggestion_index = max(0, self.suggestion_index - 1)
+			if self.visible_suggestions_start_index > self.suggestion_index:
+				self.visible_suggestions_start_index -= 1
+
+	def handle_chat_arrow_down(self, current_text) -> None:
+		suggestions = self.command_system.get_autocomplete(current_text)
+		if suggestions:
+			self.suggestion_index = min(len(suggestions) - 1, self.suggestion_index + 1)
+			if self.visible_suggestions_start_index + self.max_suggestions_num <= self.suggestion_index:
+				self.visible_suggestions_start_index += 1
 

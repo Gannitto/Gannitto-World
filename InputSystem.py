@@ -31,7 +31,9 @@ class InputSystem:
 				 max_lines=-1,
 				 input_text="",
 				 allow_new_lines=False,
-				 tab_callback=None
+				 tab_callback=None,
+				 arrow_up_callback=None,
+				 arrow_down_callback=None
 				 ):
 
 		self.input_text = ""
@@ -57,6 +59,8 @@ class InputSystem:
 		self.max_lines = max_lines
 		self.allow_new_lines = allow_new_lines
 		self.tab_callback = tab_callback
+		self.arrow_up_callback = arrow_up_callback
+		self.arrow_down_callback = arrow_down_callback
 
 		# Прогоняем начальный текст через общую логику ограничений
 		if input_text:
@@ -87,6 +91,8 @@ class InputSystem:
 		self.max_lines = -1
 		self.allow_new_lines = False
 		self.tab_callback = None
+		self.arrow_up_callback = None
+		self.arrow_down_callback = None
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
@@ -306,10 +312,16 @@ class InputSystem:
 			self.show_cursor = True
 
 		elif key == pygame.K_UP:
-			self._move_vertical(-1)
+			if self.arrow_up_callback:
+				self.arrow_up_callback(self.input_text)
+			else:
+				self._move_vertical(-1)
 
 		elif key == pygame.K_DOWN:
-			self._move_vertical(1)
+			if self.arrow_down_callback:
+				self.arrow_down_callback(self.input_text)
+			else:
+				self._move_vertical(1)
 
 		elif key == pygame.K_HOME:
 			if ctrl_pressed:

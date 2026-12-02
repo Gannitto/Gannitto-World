@@ -636,12 +636,13 @@ def start_game():
 					command_system.chat_message(message_text, True)
 		chat_history_bottom_y = Height - 65
 		if game.chat_open and suggestions:
-			# Ограничиваем вывод максимум 6 подсказками, чтобы не закрыть весь экран
-			visible_suggestions = suggestions[:6]
-			panel_lines = [
-				(f"/{cmd} — {desc}", (180, 220, 255) if i == 0 else text_color)
-				for i, (cmd, desc) in enumerate(visible_suggestions)
-			]
+			# Ограничиваем высоту списка до 15 строк, чтобы не уходил за экран
+			visible_suggestions = suggestions[game.visible_suggestions_start_index:game.visible_suggestions_start_index + game.max_suggestions_num]
+			panel_lines = []
+			for i, (label, desc, _) in enumerate(visible_suggestions):
+				line_text = f"{label} — {desc}" if desc else label
+				color = (180, 220, 255) if i == game.suggestion_index - game.visible_suggestions_start_index else text_color
+				panel_lines.append((line_text, color))
 			
 			panel_rect = draw_panel(
 				x=10,
@@ -652,8 +653,8 @@ def start_game():
 				bg_color=(15, 18, 26, 235),
 				border_width=2
 			)
-			# Сдвигаем историю чата выше панели подсказок
 			chat_history_bottom_y = panel_rect.top - 10
+
 		if len(game.chat) != 0:
 
 			if game.chat_tick == 0:
@@ -667,7 +668,7 @@ def start_game():
 			chat_lines = [(msg, text_color) for msg in active_chat]
 			draw_panel(
 				x=10,
-				y=Height - 65,
+				y=chat_history_bottom_y,
 				lines=chat_lines,
 				anchor="bottomleft",
 				align="left",

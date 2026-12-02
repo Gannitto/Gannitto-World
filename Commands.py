@@ -11,14 +11,42 @@ class CommandSystem:
 		self.game = game
 		self.player = game.player
 		self.init_commands()
+
 		self.clear_callbacks = {
 				"inventory": lambda: (self.game.inventory.whole_inventory.clear(), self.game.inventory.whole_inventory.extend([None] * 30)),
 				"mobs": lambda: self.game.world.mobs.clear()
 				}
+
 		self.spawn_mobs = {
 				"slime": Slime,
 				"spider": Spider
 				}
+
+		self.arg_completers = {
+			"help": {
+				0: lambda: list(self.commands.keys())
+			},
+			"clear": {
+				0: lambda: list(self.clear_callbacks.keys())
+			},
+			"spawn": {
+				0: lambda: list(self.spawn_mobs.keys()),
+				1: lambda: [str(int(self.player.x))],
+				2: lambda: [str(int(self.player.y))]
+			},
+			"tp": {
+				0: lambda: [str(int(self.player.x))],
+				1: lambda: [str(int(self.player.y))]
+			},
+			"give": {
+				0: lambda: list(self.game.inventory.resources.keys()),
+				1: lambda: ["1", "10", "99"]
+			},
+			"find": {
+				1: lambda: ["true", "false"]
+			}
+		}
+
 	
 	def parse_command(self, command_text: str) -> Tuple[str, List[str]]:
 
@@ -106,27 +134,66 @@ class CommandSystem:
 		except Exception as e:
 			return f"Ошибка выполнения команды {cmd_name}: {e}"
 
-	def get_autocomplete(self, input_text: str) -> list[tuple[str, str]]:
+	def get_autocomplete(self, input_text: str) -> list[tuple[str, str, str]]:
 		"""
-		Возвращает список кортежей (имя_команды, краткое_описание) для автодополнения.
+		Возвращает список кортежей:
+		(отображаемый_текст, описание, строка_для_вставки_в_чат)
 		"""
 		if not input_text.startswith("/"):
 			return []
 
-		# Убираем '/' и разбиваем, чтобы понять, вводится команда или уже её аргументы
 		raw = input_text[1:]
-		parts = raw.split(" ")
-
-		# Если пробелов ещё нет — игрок вводит название самой команды
-		if len(parts) == 1:
-			prefix = parts[0].lower()
+		
+		# 1. Игрок всё ещё вводит имя самой команды (нет пробелов)
+		if " " not in raw:
+			prefix = raw.lower()
 			matches = []
 			for cmd_name, (_, desc) in self.commands.items():
 				if cmd_name.startswith(prefix):
-					# Берём только первую строку описания для компактности
 					short_desc = desc.split("\n")[0]
-					matches.append((cmd_name, short_desc))
+					matches.append((f"/{cmd_name}", short_desc, f"/{cmd_name} "))
 			return sorted(matches, key=lambda x: x[0])
+
+		# 2. Игрок вводит аргументы команды
+		ends_with_space = raw.endswith(" ") and not raw.endswith("\\ ")
+		cmd_name, args = self.parse_command(raw)
+		
+		if cmd_name not in self.commands:
+			return []
+
+		# Определяем индекс текущего аргумента и то, что игрок уже успел в нём набрать
+		if ends_with_space:
+			arg_index = len(args)
+			current_prefix = ""
+			base_text = input_text
+		else:
+			arg_index = max(0, len(args) - 1)
+			current_prefix = args[-1] if args else ""
+			# Отрезаем недописанный последний аргумент (учитывая возможную открытую кавычку)
+			last_quote = input_text.rfind('"')
+			last_space = input_text.rfind(' ')
+			cut_pos = max(last_space + 1, last_quote) if last_quote > last_space else last_space + 1
+			base_text = input_text[:cut_pos]
+
+		# Ищем подсказки для этого аргумента
+		completer = self.arg_completers.get(cmd_name, {}).get(arg_index)
+		if completer:
+			options = completer()
+			matches = []
+			for opt in options:
+				if opt.lower().startswith(current_prefix.lower()):
+					# Если в варианте есть пробел (например, "Water bucket"), оборачиваем в кавычки
+					formatted_opt = f'"{opt}"' if " " in opt else opt
+					full_insert = f"{base_text}{formatted_opt} "
+					matches.append((opt, "", full_insert))
+			
+			if matches:
+				return sorted(matches, key=lambda x: x[0])
+
+		# 3. Если вариантов для аргумента нет — показываем шпаргалку по синтаксису команды
+		desc_lines = self.commands[cmd_name][1].split("\n")
+		if len(desc_lines) > 1:
+			return [(desc_lines[1], "Синтаксис", input_text)]
 
 		return []
 
