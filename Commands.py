@@ -45,6 +45,18 @@ class CommandSystem:
 			"find": {
 				1: lambda: ["true", "false"]
 			}
+
+		}
+		self.variables = {
+			"player_x": (lambda: int(self.player.x), "X координата игрока"),
+			"player_y": (lambda: int(self.player.y), "Y координата игрока"),
+			"hp": (lambda: int(self.player.HP), "Текущее здоровье игрока"),
+			"speed": (lambda: self.player.speed, "Скорость игрока"),
+			"ron_x": (lambda: int(self.game.ron.x), "X координата Рона"),
+			"ron_y": (lambda: int(self.game.ron.y), "Y координата Рона"),
+			"time": (lambda: int(self.game.time_system.current_time), "Игровое время"),
+			"biome": (lambda: str(self.game.current_biome), "Текущий биом"),
+			"seed": (lambda: self.game.world.chunk_manager.generator.seed, "Сид мира"),
 		}
 
 	
@@ -114,12 +126,24 @@ class CommandSystem:
 		command_name = args[0].lower()
 		return command_name, args[1:]
 
+	def resolve_variables(self, text: str) -> str:
+		"""Заменяет вхождения $var_name на их актуальные значения"""
+		def replace_match(match):
+			var_name = match.group(1)
+			if var_name in self.variables:
+				return str(self.variables[var_name][0]())
+			# Если переменной нет, оставляем как есть (или можно вызывать исключение)
+			return match.group(0)
+
+		return re.sub(r"\$([a-zA-Z_][a-zA-Z0-9_]*)", replace_match, text)
+
 	def execute(self, command_text: str) -> str:
 		"""Выполнить команду и вернуть результат/сообщение"""
 		if not command_text.startswith("/"):
 			return "Команда должна начинаться с /"
 		
 		command_text = command_text[1:]  # Убираем /
+		command_text = self.resolve_variables(command_text)
 		cmd_name, args = self.parse_command(command_text)
 		
 		if cmd_name not in self.commands:
