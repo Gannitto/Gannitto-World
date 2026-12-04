@@ -92,16 +92,26 @@ class GameState:
 		return insert_text
 
 	def handle_chat_arrow_up(self, current_text) -> None:
+
 		suggestions = self.command_system.get_autocomplete(current_text)
 		if suggestions:
-			self.suggestion_index = max(0, self.suggestion_index - 1)
+			self.suggestion_index -= 1
+			if self.suggestion_index < 0:
+				self.suggestion_index = len(suggestions) - 1
+				if len(suggestions) > self.max_suggestions_num:
+					self.visible_suggestions_start_index = len(suggestions) - self.max_suggestions_num
 			if self.visible_suggestions_start_index > self.suggestion_index:
 				self.visible_suggestions_start_index -= 1
 
 	def handle_chat_arrow_down(self, current_text) -> None:
+
 		suggestions = self.command_system.get_autocomplete(current_text)
 		if suggestions:
-			self.suggestion_index = min(len(suggestions) - 1, self.suggestion_index + 1)
+			self.suggestion_index += 1
+			if self.suggestion_index >= len(suggestions):
+				self.suggestion_index = 0
+				self.visible_suggestions_start_index = 0
+
 			if self.visible_suggestions_start_index + self.max_suggestions_num <= self.suggestion_index:
 				self.visible_suggestions_start_index += 1
 

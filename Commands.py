@@ -47,6 +47,7 @@ class CommandSystem:
 			}
 
 		}
+
 		self.variables = {
 			"player_x": (lambda: int(self.player.x), "X координата игрока"),
 			"player_y": (lambda: int(self.player.y), "Y координата игрока"),
@@ -57,8 +58,11 @@ class CommandSystem:
 			"time": (lambda: int(self.game.time_system.current_time), "Игровое время"),
 			"biome": (lambda: str(self.game.current_biome), "Текущий биом"),
 			"seed": (lambda: self.game.world.chunk_manager.generator.seed, "Сид мира"),
+			"changed_slot": (lambda: self.game.inventory.changed_slot, "Номер выбранного слота"),
+			"changed_item": (lambda: None if game.inventory.whole_inventory[game.inventory.changed_slot] is None else game.inventory.whole_inventory[game.inventory.changed_slot].name, "Название предмета в руке"),
 		}
 
+		self.user_vars = {}
 	
 	def parse_command(self, command_text: str) -> Tuple[str, List[str]]:
 
@@ -126,16 +130,18 @@ class CommandSystem:
 		command_name = args[0].lower()
 		return command_name, args[1:]
 
+	def replace_match(self, match):
+		var_name = match.group(1)
+		if var_name in self.variables:
+			return str(self.variables[var_name][0]())
+		if var_name in self.user_vars:
+			return str(self.user_vars[var_name])
+		# Если переменной нет, оставляем как есть (или можно вызывать исключение)
+		return match.group(0)
+
 	def resolve_variables(self, text: str) -> str:
 		"""Заменяет вхождения $var_name на их актуальные значения"""
-		def replace_match(match):
-			var_name = match.group(1)
-			if var_name in self.variables:
-				return str(self.variables[var_name][0]())
-			# Если переменной нет, оставляем как есть (или можно вызывать исключение)
-			return match.group(0)
-
-		return re.sub(r"\$([a-zA-Z_][a-zA-Z0-9_]*)", replace_match, text)
+		return re.sub(r"(?<!\\)\$([a-zA-Z_][a-zA-Z0-9_]*)", self.replace_match, text)
 
 	def execute(self, command_text: str) -> str:
 		"""Выполнить команду и вернуть результат/сообщение"""
@@ -198,6 +204,27 @@ class CommandSystem:
 			last_space = input_text.rfind(' ')
 			cut_pos = max(last_space + 1, last_quote) if last_quote > last_space else last_space + 1
 			base_text = input_text[:cut_pos]
+
+		# Проверяем, вводит ли игрок переменную (например: /tp $pl или /chat_message "HP: $h)
+		dollar_pos = input_text.rfind("$")
+		# Убеждаемся, что после $ не было пробела (то есть мы всё ещё пишем имя переменной)
+		if dollar_pos != -1 and " " not in input_text[dollar_pos:]:
+			var_prefix = input_text[dollar_pos + 1:].lower()
+			text_before_dollar = input_text[:dollar_pos]
+			var_matches = []
+			
+			for var_name, (getter, desc) in self.variables.items():
+				if var_name.lower().startswith(var_prefix):
+					# Можно сразу показывать текущее значение в описании подсказки!
+					current_val = getter()
+					full_desc = f"{desc} (сейчас: {current_val})"
+					# Не добавляем пробел в конце, если переменная внутри кавычек
+					suffix = "" if input_text.count('"') % 2 == 1 else " "
+					full_insert = f"{text_before_dollar}${var_name}{suffix}"
+					var_matches.append((f"${var_name}", full_desc, full_insert))
+					
+			if var_matches:
+				return sorted(var_matches, key=lambda x: x[0])
 
 		# Ищем подсказки для этого аргумента
 		completer = self.arg_completers.get(cmd_name, {}).get(arg_index)
@@ -313,6 +340,34 @@ class CommandSystem:
 
 	def effect(self, effect, timer=5):
 		self.game.effects.add_effect(effect, int(timer))
+
+	def set_var(self, name: str, value: str):
+		"""Создаёт или обновляет пользовательскую переменную"""
+		if not re.match(r"^[a-zA-Z_][a-zA-Z0-9_]*$", name):
+			return "Ошибка: имя переменной должно состоять из латинских букв, цифр и _"
+		
+		if name in self.variables:
+			return f"Ошибка: имя '{name}' зарезервировано системным объектом"
+
+		# Пробуем автоматически привести числовые строки к int или float
+		if value.isdigit() or (value.startswith("-") and value[1:].isdigit()):
+			parsed_val = int(value)
+		else:
+			try:
+				parsed_val = float(value)
+			except ValueError:
+				parsed_val = value
+
+		self.user_vars[name] = parsed_val
+		return f"Переменная ${name} = {parsed_val}"
+
+	def list_vars(self):
+		"""Выводит все пользовательские переменные в чат"""
+		if not self.user_vars:
+			return "Пользовательских переменных пока нет. Используйте /set ИМЯ ЗНАЧЕНИЕ"
+		
+		lines = [f"${k} = {v}" for k, v in self.user_vars.items()]
+		return "Пользовательские переменные:\n" + "\n".join(lines)
 	
 	def init_commands(self):
 
@@ -326,6 +381,8 @@ class CommandSystem:
 				"find": (self.find, "Ищет ближайший объект по названию\n/find \"НАЗВАНИЕ\" [искать_предметы=false]"),
 				"tp": (self.tp, "Телепортация игрока на указанные координаты\n tp X Y"),
 				"effect": (self.effect, "Выдаёт игроку эффект на заданное время"),
+				"set": (self.set_var, "Задать пользовательскую переменную\n/set ИМЯ ЗНАЧЕНИЕ"),
+				"vars": (self.list_vars, "Показать все пользовательские переменные\n/vars"),
 				"give": (self.game.inventory.increate, "Выдача предмета в инвентарь\n give ПРЕДМЕТ КОЛИЧЕСТВО=1"),
 				"get_brightness": (self.game.time_system.get_brightness, "Получение текущей яркости днейвного цикла\n/get_brightness"),
 				"get_time_of_day": (self.game.time_system.get_time_of_day, "Получение текущего времени в 24-часовом формате\n/get_time_of_day"),

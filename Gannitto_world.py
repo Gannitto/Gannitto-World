@@ -621,15 +621,7 @@ def start_game():
 			if not input_system.inputting:
 
 				game.chat_open = False
-				if input_system.last_text[0:2] == "/!" and Settings["User"]["Developer mode"]:
-					try:
-						eval(input_system.last_text[2:])
-						# Команды через eval - опасная штука, так что они доступны только в режиме разработчика
-					except Exception as e:
-						command_system.chat_message(f"Ошибка выполнения команды {input_system.last_text[2:]}: {e}")
-					else:
-						command_system.chat_message(t("The command has been executed."))
-				elif input_system.last_text != "" and input_system.last_text[0] == "/":
+				if input_system.last_text != "" and input_system.last_text[0] == "/":
 					command_system.chat_message(command_system.execute(input_system.last_text))
 				elif input_system.last_text != "":
 					if game.multiplayer:
