@@ -27,25 +27,6 @@ jobs:
           pip install -r requirements.txt pyinstaller setuptools
           pip install "numpy<2" --force-reinstall
 
-      - name: Patch Gannitto_world.py for pkg_resources
-        shell: python
-        run: |
-          patch = (
-              "import sys\n"
-              "import types\n"
-              "import importlib.metadata\n"
-              "if 'pkg_resources' not in sys.modules:\n"
-              "    pkg_res = types.ModuleType('pkg_resources')\n"
-              "    pkg_res.get_distribution = lambda name: types.SimpleNamespace(\n"
-              "        version=importlib.metadata.version(name)\n"
-              "    )\n"
-              "    sys.modules['pkg_resources'] = pkg_res\n"
-          )
-          with open("Gannitto_world.py", "r", encoding="utf-8") as f:
-              content = f.read()
-          with open("Gannitto_world.py", "w", encoding="utf-8") as f:
-              f.write(patch + content)
-
       - name: Build with PyInstaller
         run: |
           pyinstaller --clean --noconfirm --onedir --windowed `
