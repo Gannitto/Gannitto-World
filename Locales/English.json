@@ -83,6 +83,9 @@
 	"You can get other information from this QR code": "You can get other information from this QR code",
 	"<<< Error increasing: item not found >>>": "<<< Error increasing: item not found >>>",
 	"Interact with NPC": "Interact with NPC",
+	"Build mode": "Build mode",
+	"Floor": "Floor",
+	"Ceiling": "Ceiling",
 	"The command has been executed.": "The command has been executed.",
 
 	"Item name Blue slime": "Blue slime",

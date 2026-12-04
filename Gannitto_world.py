@@ -26,7 +26,7 @@ from BarRenderer import BarRenderer
 from TooltipSystem import TooltipSystem
 from ModLoader import ModLoader
 from Updater import Updater
-from Assets import cave_texture, biome_textures, Inventory_slot, sign_images
+from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
 from Globals import path, win, Width, Height, textInfo, bigTextInfo, clock, colors
 from Config import Settings, hot_keys, text_color
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
@@ -373,7 +373,6 @@ def start_game():
 						hint = t("[LMB] ") + t("Pick up")
 						if item.pickable and held_item and held_item.name in ("Blue slime", "Pink slime"):
 							hint += " | " + t("[RMB] ") + t("Glue to ground")
-							
 						tooltip.set(
 							title=t("Item name " + item.name),
 							hint=hint,
@@ -566,10 +565,14 @@ def start_game():
 		# 	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
 		if inventory.whole_inventory[inventory.changed_slot] is not None:
 			item_title = t("Item name " + inventory.whole_inventory[inventory.changed_slot].name)
+			lines = [(item_title, text_color)]
+			if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in tile_types:
+				lines.append((f"{t('Build mode')}: {t('Floor') if player.build_floor else t('Ceiling')}", Settings["Color"]["Hint color"]))
+
 			draw_panel(
 				x=10,
 				y=320 if game.inventory_open else 80,
-				lines=[(item_title, text_color)],
+				lines=lines,
 				padding=6
 			)
 
@@ -586,9 +589,9 @@ def start_game():
 			debug_lines = [
 				(f"X: {int(player.x // 50)}  Y: {int(player.y // 50)}", text_color),
 				(f"Ron: {int(ron.x // 50)}, {int(ron.y // 50)}", (200, 200, 200)),
-				(f"FPS: {int(clock.get_fps())}", (150, 220, 150)),
-				(f"Time: {int(time_system.current_time)}", (150, 220, 150)),
-				(f"Weather: {game.weather.weather}", (150, 220, 150)),
+				(f"FPS: {int(clock.get_fps())}", Settings["Color"]["Hint color"]),
+				(f"Time: {int(time_system.current_time)}", Settings["Color"]["Hint color"]),
+				(f"Weather: {game.weather.weather}", Settings["Color"]["Hint color"]),
 			]
 			if Backrooms.InBackrooms:
 				debug_lines.append((f"Backrooms | Level {Backrooms.Level}", (220, 180, 80)))

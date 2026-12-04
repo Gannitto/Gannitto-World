@@ -42,22 +42,22 @@ class TooltipSystem:
 			}
 
 	def draw(self):
-			if self.current_tooltip is None or not Settings["Display"]["Description of the object on hover"]:
-				return
+		if self.current_tooltip is None or not Settings["Display"]["Description of the object on hover"]:
+			return
 
-			Width, _ = pygame.display.get_surface().get_size()
-			lines = [(self.current_tooltip["title"], self.current_tooltip["color"])]
+		Width, _ = pygame.display.get_surface().get_size()
+		lines = [(self.current_tooltip["title"], self.current_tooltip["color"])]
 
-			if self.current_tooltip["subtitle"]:
-				lines.append((self.current_tooltip["subtitle"], (200, 200, 200)))
+		if self.current_tooltip["subtitle"]:
+			lines.append((self.current_tooltip["subtitle"], (200, 200, 200)))
 
-			if self.current_tooltip["hint"]:
-				lines.append((self.current_tooltip["hint"], (150, 220, 150)))
+		if self.current_tooltip["hint"]:
+			lines.append((self.current_tooltip["hint"], Settings["Color"]["Hint color"]))
 
-			draw_panel(
-				x=Width - 10,
-				y=10,
-				lines=lines,
-				anchor="topright",
-				align="right"
-			)
+		draw_panel(
+			x=Width - 10,
+			y=10,
+			lines=lines,
+			anchor="topright",
+			align="right"
+		)

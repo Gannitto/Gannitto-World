@@ -18,11 +18,11 @@ from Config import Settings, text_color
 from Cache import load
 
 changed_language = "Russian"
-def languages(Russian: str, English: str, Kazach: str) -> str:
+def languages(Russian: str, English: str, Kazakh: str) -> str:
 	"""Переводит текст на выбранный язык. Эта функция устарела и нужно постепенно от неё отказываться."""
 	if changed_language == "Russian": return Russian
 	if changed_language == "English": return English
-	if changed_language == "Kazach": return Kazach
+	if changed_language == "Kazakh": return Kazakh
 
 def shadow(
 		surface: pygame.Surface,

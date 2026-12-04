@@ -46,7 +46,8 @@ default_settings = {
 			"Text color": (0, 180, 0),
 			"Menu color light": (192, 203, 220),
 			"Menu color medium": (139, 155, 180),
-			"Menu color dark": (58, 68, 102)
+			"Menu color dark": (58, 68, 102),
+			"Hint color": (150, 220, 150)
 			},
 		"Languages": {
 			"Language": "English"
@@ -92,6 +93,7 @@ default_hot_keys = {
 		"Open chat": pygame.K_c,
 		"Execute command": pygame.K_SLASH,
 		"Noclip in backrooms": pygame.K_n,
+		"Change build mode": pygame.K_b,
 		"Show keys": pygame.K_LALT,
 		"Close": pygame.K_ESCAPE,
 		"Move left": pygame.K_a,

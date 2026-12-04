@@ -93,7 +93,7 @@ class UISystem:
 					lambda: Settings["Languages"]["Language"],
 					lambda v: Settings["Languages"].__setitem__("Language", v),
 					max_len=8,
-					options=("English", "Russian", "Kazach")
+					options=("English", "Russian", "Kazakh")
 				),
 			],
 
@@ -183,7 +183,11 @@ class UISystem:
 				ColorInputField(
 					400, 0, "Menu color dark",
 					lambda i: Settings["Color"]["Menu color dark"][i],
-					lambda v, i: Settings["Color"].__setitem__("Menu color dark", tuple(list(Settings["Color"]["Menu color dark"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color dark"][i + 1:])))
+					lambda v, i: Settings["Color"].__setitem__("Menu color dark", tuple(list(Settings["Color"]["Menu color dark"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color dark"][i + 1:])))),
+				ColorInputField(
+					400, 0, "Hint color",
+					lambda i: Settings["Color"]["Hint color"][i],
+					lambda v, i: Settings["Color"].__setitem__("Hint color", tuple(list(Settings["Color"]["Hint color"][:i]) + [min(v, 255)] + list(Settings["Color"]["Hint color"][i + 1:])))
 				)
 			],
 		"World settings": [

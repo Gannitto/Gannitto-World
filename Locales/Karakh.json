@@ -83,6 +83,9 @@
 	"You can get other information from this QR code": "Басқа ақпаратты осы QR кодтан ала аласыз",
 	"<<< Error increasing: item not found >>>": "<<< Арттыру қатесі: элемент табылмады >>>",
 	"Interact with NPC": "NPC-лермен өзара әрекеттесу",
+	"Build mode": "Құрылыс режимі",
+	"Floor": "Еден",
+	"Ceiling": "Төбе",
 	"The command has been executed.": "Пәрмен орындалды.",
 	
 	"Item name Blue slime": "Көк слайм",

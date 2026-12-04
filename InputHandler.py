@@ -1,7 +1,6 @@
 import pygame
 import sys
-import time
-import Classes
+from Assets import tile_types
 from Functions import create_throw_particle, win_darken
 from Globals import win, Width, Height
 from Config import Settings, hot_keys
@@ -51,6 +50,9 @@ class InputHandler:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == hot_keys["Use item"]:
 						self.game.use_item_pressed = True
+					if event.key == hot_keys["Change build mode"]:
+						if self.game.inventory.whole_inventory[self.game.inventory.changed_slot] is not None and self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name in tile_types:
+							self.game.player.build_floor = not self.game.player.build_floor
 					if event.key == hot_keys["TAB menu"]:
 						result = self.game.tab_menu.tab_menu()
 						if result:
