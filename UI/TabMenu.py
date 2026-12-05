@@ -163,5 +163,5 @@ class TabMenu:
 
 			pygame.display.update()
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
-			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
+			win_fill(alpha=100 - Settings["Display"]["Brightness"])
 

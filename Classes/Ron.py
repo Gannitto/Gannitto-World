@@ -130,7 +130,7 @@ class Ron:
 		self.inventory["Bow"] = 1
 		self.inventory["Arrow"] = 99
 
-	def show_window(self, mouse_x, mouse_y):
+	def show_window(self, game):
 
 		if not self.window[0]:
 			return
@@ -142,7 +142,7 @@ class Ron:
 
 		win.blit(bigTextInfo.render(t("Set a home point"), True, (0, 150, 0)), (200, 150))
 		
-		if 200 <= mouse_x <= 200 + bigTextInfo.size(t("Set a home point"))[0] and 150 <= mouse_y <= 180:
+		if 200 <= game.mouse_x <= 200 + bigTextInfo.size(t("Set a home point"))[0] and 150 <= game.mouse_y <= 180:
 			
 			win.blit(bigTextInfo.render(t("Set a home point"), True, (0, 100, 0)), (200, 150))
 			
@@ -154,7 +154,7 @@ class Ron:
 
 		win.blit(bigTextInfo.render(t("Call"), True, (0, 150, 0)), (200, 250))
 		
-		if 200 <= mouse_x <= 200 + bigTextInfo.size(t("Call"))[0] and 250 <= mouse_y <= 280:
+		if 200 <= game.mouse_x <= 200 + bigTextInfo.size(t("Call"))[0] and 250 <= game.mouse_y <= 280:
 			
 			win.blit(bigTextInfo.render(t("Call"), True, (0, 100, 0)), (200, 250))
 			if self.game.release:
@@ -165,7 +165,7 @@ class Ron:
 		if self.game.alt_pressed:
 			draw_key("ESC", Width - 160, 170)
 			
-		if Width - 160 <= mouse_x <= Width - 130 and 130 <= mouse_y <= 160:
+		if Width - 160 <= game.mouse_x <= Width - 130 and 130 <= game.mouse_y <= 160:
 			win.blit(bigTextInfo.render("x", True, (0, 100, 0)), (Width - 160, 130))
 			if self.game.release:
 				self.window[0] = False

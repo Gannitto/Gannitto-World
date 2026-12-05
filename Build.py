@@ -27,15 +27,15 @@ objects_templates = {
 for image in select_images.values():
 	image.set_alpha(70)
 
-def get_grid_position(player, mouse_x, mouse_y, w, h) -> tuple[int, int]:
+def get_grid_position(game, w, h) -> tuple[int, int]:
 	"""Вычисляет центральную позицию объекта на мировой сетке на основе координат мыши."""
-	world_x = (player.x + mouse_x - Width // 2) // w * w + w // 2 
-	world_y = (player.y - mouse_y + Height // 2) // h * h + h // 2
+	world_x = (game.player.x + game.mouse_x - Width // 2) // w * w + w // 2 
+	world_y = (game.player.y - game.mouse_y + Height // 2) // h * h + h // 2
 	return world_x, world_y
 
-def draw_select_image(w, h, game, mouse_x, mouse_y):
+def draw_select_image(w, h, game):
 	"""Отрисовка фантома строящегося объекта."""
-	grid_x, grid_y = get_grid_position(game.player, mouse_x, mouse_y, w, h)
+	grid_x, grid_y = get_grid_position(game, w, h)
 	screen_x, screen_y = game.world_to_screen(grid_x, grid_y, w, h)
 	
 	if (w, h) in select_images:
@@ -76,8 +76,7 @@ def build(
 		return None
 
 	w, h = size
-	mouse_x, mouse_y = pygame.mouse.get_pos()
-	grid_x, grid_y = get_grid_position(game.player, mouse_x, mouse_y, w, h)
+	grid_x, grid_y = get_grid_position(game, w, h)
 	
 	# Специфический отступ для стен/дверей и грядок из вашего старого кода
 	if item_name in wall_types or item_name in door_types:
@@ -141,13 +140,15 @@ def recalculate_ceilings_around(world, start_x: int, start_y: int, radius: int =
 		else:
 			ceil.update_support_and_neighbors(world)
 
-def check_build_objects(game, mouse_x, mouse_y):
+def check_build_objects(game):
 	"""Проверяет все типы построек при клике."""
 
 	if game.check_windows():
 		return None
 	item = game.inventory.whole_inventory[game.inventory.changed_slot]
 	if not item:
+		return None
+	if game.player.hovered_object:
 		return None
 		
 	click = pygame.mouse.get_pressed()[2]
@@ -156,7 +157,7 @@ def check_build_objects(game, mouse_x, mouse_y):
 	# --- 1. ОБЪЕКТЫ ---
 	if name in objects_templates:
 		obj_template = objects_templates[name]
-		draw_select_image(obj_template.w, obj_template.h, game, mouse_x, mouse_y)
+		draw_select_image(obj_template.w, obj_template.h, game)
 		if click:
 			def spawn_obj(gx, gy, rect):
 				new_object = obj_template.copy()
@@ -171,8 +172,8 @@ def check_build_objects(game, mouse_x, mouse_y):
 
 	# --- 2. СТЕНЫ И ДВЕРИ ---
 	elif name in wall_types or name in door_types:
-		wall_pos = (game.player.x + mouse_x - Width // 2) // 256 * 256 + 128, (game.player.y - mouse_y + Height // 2) // 256 * 256 + 128
-		draw_select_image(256, 256, game, mouse_x, mouse_y)
+		wall_pos = (game.player.x + game.mouse_x - Width // 2) // 256 * 256 + 128, (game.player.y - game.mouse_y + Height // 2) // 256 * 256 + 128
+		draw_select_image(256, 256, game)
 		if click and wall_pos not in game.world.visible_walls:
 			def spawn_wall(gx, gy, rect):
 				is_door = name in door_types
@@ -191,8 +192,8 @@ def check_build_objects(game, mouse_x, mouse_y):
 
 	# --- 3. ГРЯДКИ ---
 	elif name == "Stone hoe":
-		farmland_pos = (game.player.x + mouse_x - Width // 2) // 128 * 128 + 128, (game.player.y - mouse_y + Height // 2) // 128 * 128
-		draw_select_image(128, 128, game, mouse_x, mouse_y)
+		farmland_pos = (game.player.x + game.mouse_x - Width // 2) // 128 * 128 + 128, (game.player.y - game.mouse_y + Height // 2) // 128 * 128
+		draw_select_image(128, 128, game)
 		if click and farmland_pos not in game.world.visible_farmlands:
 			def spawn_farmland(gx, gy, rect):
 				new_farm = Farmland(farmland_pos[0], farmland_pos[1], game.world)
@@ -216,31 +217,31 @@ def check_build_objects(game, mouse_x, mouse_y):
 	# --- 4. МЕХАНИЗМЫ ---
 	elif name in ["Wire", "Lever", "Motherboard", "Random box"]:
 		# Для механизмов можно выставить сетку 64x64
-		draw_select_image(64, 64, game, mouse_x, mouse_y)
+		draw_select_image(64, 64, game)
 		if click:
 			def spawn_mechanism(gx, gy, rect):
 				# Проверяем, нет ли уже механизма в этой точке
 				mechs = game.world.mechanisms if game.in_motherboard is None else game.in_motherboard.objects
-				target_x = (game.player.x + mouse_x - Width // 2) // 64
-				target_y = (game.player.y - mouse_y + Height // 2) // 64
+				target_x = (game.player.x + game.mouse_x - Width // 2) // 64
+				target_y = (game.player.y - game.mouse_y + Height // 2) // 64
 				
 				for mech in mechs:
 					if mech and mech.x == target_x and mech.y == target_y:
 						return None # Место занято
 				
 				if name == "Wire":
-					new_mech = Wire(game.player, game.world, mouse_x, mouse_y, game.in_motherboard)
+					new_mech = Wire(game.player, game.world, game.mouse_x, game.mouse_y, game.in_motherboard)
 				elif name == "Lever":
-					new_mech = Lever(game.player, game.world, mouse_x, mouse_y, None)
+					new_mech = Lever(game.player, game.world, game.mouse_x, game.mouse_y, None)
 				elif name == "Motherboard":
-					new_mech = Motherboard(game.player, game.world, mouse_x, mouse_y, None)
+					new_mech = Motherboard(game.player, game.world, game.mouse_x, game.mouse_y, None)
 				elif name == "Random box":
-					new_mech = RandomBox(game.player, game.world, mouse_x, mouse_y, game.in_motherboard)
+					new_mech = RandomBox(game.player, game.world, game.mouse_x, game.mouse_y, game.in_motherboard)
 				
 				if game.in_motherboard is None:
 					game.world.mechanisms.append(new_mech)
 				else:
-					idx = (mouse_x - Width // 2 - 300) // 19 + ((mouse_y + Width // 2 - 300) // 19 - 19) * 32
+					idx = (game.mouse_x - Width // 2 - 300) // 19 + ((game.mouse_y + Width // 2 - 300) // 19 - 19) * 32
 					if 0 <= idx < len(game.in_motherboard.objects):
 						game.in_motherboard.objects[idx] = new_mech
 				return new_mech
@@ -248,8 +249,8 @@ def check_build_objects(game, mouse_x, mouse_y):
 
 	# --- 5. ПОЛ ---
 	elif name in floor_types and game.player.build_floor: # Словарь/список предметов-полов
-		floor_pos = get_grid_position(game.player, mouse_x, mouse_y, 64, 64)
-		draw_select_image(64, 64, game, mouse_x, mouse_y)
+		floor_pos = get_grid_position(game, 64, 64)
+		draw_select_image(64, 64, game)
 		
 		if click and floor_pos not in game.world.visible_floors:
 			def spawn_floor(gx, gy, rect):
@@ -276,8 +277,8 @@ def check_build_objects(game, mouse_x, mouse_y):
 
 	# --- 6. ПОТОЛКИ ---
 	elif name in ceiling_types:
-		ceil_pos = get_grid_position(game.player, mouse_x, mouse_y, 64, 64)
-		draw_select_image(64, 64, game, mouse_x, mouse_y)
+		ceil_pos = get_grid_position(game, 64, 64)
+		draw_select_image(64, 64, game)
 
 		if click and ceil_pos not in game.world.visible_ceilings:
 			# Создаём тестовый экземпляр, чтобы проверить дистанцию до опоры

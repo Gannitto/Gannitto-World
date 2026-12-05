@@ -346,7 +346,7 @@ def animate_click(dt, mouse_x, mouse_y):
 
 	if Settings["Display"]["Mouse click display"]:
 
-		if pygame.mouse.get_pressed()[0] == 1:
+		if any(pygame.mouse.get_pressed()):
 			mouse_click_timer = 0
 		if mouse_click_timer is not None:
 			if mouse_click_timer >= 5:

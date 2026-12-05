@@ -136,18 +136,16 @@ class Object:
 			return True
 		return False
 
-	def get_left_pressed(self, mouse_x, mouse_y, player):
+	def get_left_pressed(self, game):
 
-		click = pygame.mouse.get_pressed()
-		if click[0] and self.x - player.x + Width // 2 - self.image.get_width() // 2 <= mouse_x <= self.x - player.x + Width // 2 + self.w // 2 and player.y - self.y + Height // 2 - self.h // 2 <= mouse_y <= player.y - self.y + Height // 2 + self.h // 2:
+		if game.click_l and self.x - game.player.x + Width // 2 - self.image.get_width() // 2 <= game.mouse_x <= self.x - game.player.x + Width // 2 + self.w // 2 and game.player.y - self.y + Height // 2 - self.h // 2 <= game.mouse_y <= game.player.y - self.y + Height // 2 + self.h // 2:
 			return True
 		else:
 			return False
 
-	def get_right_pressed(self, mouse_x, mouse_y, player):
+	def get_right_pressed(self, game):
 
-		click = pygame.mouse.get_pressed()
-		if click[2] == 1 and self.x - player.x + Width // 2 - self.image.get_width() // 2 <= mouse_x <= self.x - player.x + Width // 2 + self.w // 2 and player.y - self.y + Height // 2 - self.h // 2 <= mouse_y <= player.y - self.y + Height // 2 + self.h // 2:
+		if game.click_r == 1 and self.x - game.player.x + Width // 2 - self.image.get_width() // 2 <= game.mouse_x <= self.x - game.player.x + Width // 2 + self.w // 2 and game.player.y - self.y + Height // 2 - self.h // 2 <= game.mouse_y <= game.player.y - self.y + Height // 2 + self.h // 2:
 			return True
 		else:
 			return False

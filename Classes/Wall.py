@@ -63,9 +63,9 @@ class Wall:
 			rx, ry, rw, rh = WALL_RECTS[mask]
 			self.rect = pygame.Rect(self.x + rx, self.y + ry, rw, rh)		
 
-	def main(self, release, mouse_x, mouse_y, game):
+	def main(self, game):
 		screen_x, screen_y = game.world_to_screen(self.x, self.y, 256, 256)
-		if self.is_door and release and screen_x <= mouse_x <= screen_x + 256 and screen_y <= mouse_y <= screen_y + 256:
+		if self.is_door and game.release and screen_x <= game.mouse_x <= screen_x + 256 and screen_y <= game.mouse_y <= screen_y + 256:
 			if self.open:
 				self.image = self.images[0]
 			else:

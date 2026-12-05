@@ -37,6 +37,8 @@ class GameState:
 		self.suggestion_index = 0
 		self.visible_suggestions_start_index = 0
 		self.max_suggestions_num = 15
+		self.click_l = False
+		self.click_r = False
 
 		self.multiplayer = False
 		self.multiplayer_role = None

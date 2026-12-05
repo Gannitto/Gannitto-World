@@ -302,19 +302,19 @@ class Inventory:
 					win.blit(textInfo.render(str(cell.amount), True, (0, 150, 0)), (cell_x + 10, cell_y + 42))
 			cell_x += 80
 	
-	def set_start_cell(self, mouse_x: int, mouse_y: int):
+	def set_start_cell(self, game):
 
 		for yy in range(0, 3):
 			for xx in range(0, 10):
 				cell_x = 10 + xx * 80
 				cell_y = 10 + yy * 80
-				if cell_x <= mouse_x <= cell_x + 64 and cell_y <= mouse_y <= cell_y + 64:
+				if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
 					self.start_cell = yy * 10 + xx
 					return
 
 		self.start_cell = None
 	
-	def set_end_cell(self, mouse_x: int, mouse_y: int):
+	def set_end_cell(self, game):
 		
 		if self.start_cell is None:
 			return None
@@ -323,13 +323,13 @@ class Inventory:
 			for xx in range(0, 10):
 				cell_x = 10 + xx * 80
 				cell_y = 10 + yy * 80
-				if cell_x <= mouse_x <= cell_x + 64 and cell_y <= mouse_y <= cell_y + 64:
+				if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
 					self.end_cell = yy * 10 + xx
 					self.end_cell_inventory = 0
 		
 		for X in range(2, 9):
 			cell_x = 10 + X * 80
-			if cell_x <= mouse_x <= cell_x + 64 and 250 <= mouse_y <= 314:
+			if cell_x <= game.mouse_x <= cell_x + 64 and 250 <= game.mouse_y <= 314:
 				self.end_cell = X - 2
 				self.end_cell_inventory = 1
 		return self.swap_cells()
@@ -639,14 +639,14 @@ class Inventory:
 			if self.game.alt_pressed:
 				draw_key(" I ", 42, 104)
 
-	def show_description(self, mouse_x, mouse_y, click):
+	def show_description(self, game):
 
 		if self.game.inventory_open:
-			if click[0] and not self.game.hold_left:
-				self.set_start_cell(mouse_x, mouse_y)
+			if game.click_l and not self.game.hold_left:
+				self.set_start_cell(game)
 				self.game.hold_left = True
-			if self.game.hold_left and not click[0]:
-				result = self.set_end_cell(mouse_x, mouse_y)
+			if self.game.hold_left and not game.click_l:
+				result = self.set_end_cell(game)
 				if result:
 					self.craft_items_list, self.craft_amounts_list, self.craft_images_list = result
 				self.game.hold_left = False
@@ -663,21 +663,21 @@ class Inventory:
 				for yy, xx in product(range(0, 3), range(0, 10)):
 					cell_x = 10 + xx * 80
 					cell_y = 10 + yy * 80
-					if cell_x <= mouse_x <= cell_x + 64 and cell_y <= mouse_y <= cell_y + 64:
+					if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
 						win_fill(rect=(cell_x, cell_y, 64, 64))
 						break
 
-				pygame.draw.rect(win, text_color, (mouse_x, mouse_y, Width // 3 + 40, text_height))
-				pygame.draw.rect(win, (0, 150, 0), (mouse_x, mouse_y, Width // 3 + 40, text_height), 3)
-				text(item_text, mouse_x + 20, mouse_y + 20, color=(0, 150, 0), max_width=Width // 3)
+				pygame.draw.rect(win, text_color, (game.mouse_x, game.mouse_y, Width // 3 + 40, text_height))
+				pygame.draw.rect(win, (0, 150, 0), (game.mouse_x, game.mouse_y, Width // 3 + 40, text_height), 3)
+				text(item_text, game.mouse_x + 20, game.mouse_y + 20, color=(0, 150, 0), max_width=Width // 3)
 				
 				if self.whole_inventory[self.start_cell].type == "Food":
-					win.blit(Heart, (mouse_x + 20, mouse_y + text_height - 84))
-					win.blit(textInfo.render(str(self.whole_inventory[self.start_cell].special_info), True, text_color), (mouse_x + 52 - textInfo.size(str(self.whole_inventory[self.start_cell].special_info))[0] // 2, mouse_y + text_height - 59))
+					win.blit(Heart, (game.mouse_x + 20, game.mouse_y + text_height - 84))
+					win.blit(textInfo.render(str(self.whole_inventory[self.start_cell].special_info), True, text_color), (game.mouse_x + 52 - textInfo.size(str(self.whole_inventory[self.start_cell].special_info))[0] // 2, game.mouse_y + text_height - 59))
 				
-				win.blit(self.whole_inventory[self.start_cell].image, (mouse_x - 32, mouse_y - 32))
+				win.blit(self.whole_inventory[self.start_cell].image, (game.mouse_x - 32, game.mouse_y - 32))
 		
-	def draw_item_settings(self, mouse_x, mouse_y):
+	def draw_item_settings(self, game):
 
 		if self.game.item_settings_open:
 
@@ -706,11 +706,11 @@ class Inventory:
 					pygame.draw.circle(win, (0, 150, 0), (Width // 2, 308), 30)
 					pygame.draw.rect(win, (0, 150, 0), (Width - 180, 278, 60, 60), 30)
 
-				if 120 <= mouse_x <= 180 and 278 <= mouse_y <= 338 and self.game.release:
+				if 120 <= game.mouse_x <= 180 and 278 <= game.mouse_y <= 338 and self.game.release:
 					self.whole_inventory[self.changed_slot].settings = ["Only wire"]
-				if Width // 2 - 30 <= mouse_x <= Width // 2 + 30 and 278 <= mouse_y <= 338 and self.game.release:
+				if Width // 2 - 30 <= game.mouse_x <= Width // 2 + 30 and 278 <= game.mouse_y <= 338 and self.game.release:
 					self.whole_inventory[self.changed_slot].settings = []
-				if Width - 180 <= mouse_x <= Width - 120 and 278 <= mouse_y <= 338 and self.game.release:
+				if Width - 180 <= game.mouse_x <= Width - 120 and 278 <= game.mouse_y <= 338 and self.game.release:
 					self.whole_inventory[self.changed_slot].settings = ["All mechanisms, but wire"]
 				
 				win.blit(bigTextInfo.render("x", True, (0, 150, 0)), (Width - 160, 130))
@@ -718,7 +718,7 @@ class Inventory:
 				if self.game.alt_pressed:
 					draw_key("ESC", Width - 160, 170)
 					
-				if Width - 160 <= mouse_x <= Width - 130 and 130 <= mouse_y <= 160:
+				if Width - 160 <= game.mouse_x <= Width - 130 and 130 <= game.mouse_y <= 160:
 					win.blit(bigTextInfo.render("x", True, (0, 100, 0)), (Width - 160, 130))
 					if self.game.release:
 						self.game.item_settings_open = False

@@ -158,8 +158,6 @@ game.visual_effects = VisualEffects(game)
 def start_game():
 	
 	game.start_time = time.time()
-	mouse_x = game.mouse_x
-	mouse_y = game.mouse_y
 	Width, Height = pygame.display.get_surface().get_size()
 
 	game.craft_list_max_offset = (len(inventory.recipes) + 1) * -80 + Height
@@ -172,9 +170,11 @@ def start_game():
 
 	while True:
 
-		mouse_x, mouse_y = pygame.mouse.get_pos()
+		game.mouse_x, game.mouse_y = pygame.mouse.get_pos()
+		mouse_x = game.mouse_x
+		mouse_y = game.mouse_y
 		tooltip.reset()
-		click = pygame.mouse.get_pressed()
+		game.click_l, _, game.click_r = pygame.mouse.get_pressed()
 		Width, Height = pygame.display.get_surface().get_size()
 		game.release = False
 		game.release_r = False
@@ -210,7 +210,7 @@ def start_game():
 		player.update_animation(dt)
 		# Обновление системы здоровья
 		player.update_health_and_death(game, mouse_x, mouse_y)
-		player.under_ceiling = get_grid_position(player, Width // 2, Height // 2, 64, 64) in world.visible_ceilings
+		player.under_ceiling = get_grid_position(game, 64, 64) in world.visible_ceilings
 
 		win.fill((0, 0, 0))
 
@@ -245,7 +245,7 @@ def start_game():
 			mechanism.main(world, player)
 		
 		for farmland in world.visible_farmlands.values():
-			farmland.main(dt, game, mouse_x, mouse_y)
+			farmland.main(dt, game)
 
 		if not Backrooms.InBackrooms and world.current_cave is None:
 			
@@ -255,17 +255,6 @@ def start_game():
 			# Backrooms.InBackrooms = True
 			# color = colors["Backrooms"]
 			# text_color = colors["Backrooms2"]
-			# i = -1
-
-			# for object in Backrooms.objects:
-			#	i += 1
-			#	world.backrooms_objects.append(Object(object, Backrooms.objects_x[i], Backrooms.objects_y[i], "Images/Items/" + inventory.resources[object].name + ".png", special_flags="Item"))
-
-			# x = 0
-			# y = 0
-
-			# play_sound("1", loops=-1)
-			# pygame.mixer.music.set_volume(0.5)
 
 		if not Backrooms.InBackrooms:
 
@@ -309,7 +298,7 @@ def start_game():
 
 					object.main(game, dt)
 
-					if object.get_left_pressed(mouse_x, mouse_y, player):
+					if object.get_left_pressed(game):
 
 						if object.name == "Pond":
 							if object.special_flags[0] != 0 and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Bucket":
@@ -319,7 +308,7 @@ def start_game():
 								inventory.increate("Water bucket")
 								object.special_flags[0] -= 1
 			
-							if object.special_flags[1] != 0 and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone shovel" and object.get_left_pressed(mouse_x, mouse_y, player) and random.randint(1, 30) == 1:
+							if object.special_flags[1] != 0 and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone shovel" and object.get_left_pressed(game) and random.randint(1, 30) == 1:
 								rand_x, rand_y = object.x +random.randint(-128, 128), object.y + random.randint(-128, 128)
 								world.chunk_manager.get_chunk_at(rand_x, rand_y).items.append(Object("Clay", rand_x, rand_y, "Images/Items/Clay.png", pickable=True))
 								object.special_flags[1] -= 1
@@ -379,9 +368,9 @@ def start_game():
 							priority=TooltipSystem.PRIORITY_ITEM
 						)
 						
-						if click[0]:
+						if game.click_l:
 							pick_up_item(game, Particle, item)
-						elif item.pickable and click[2] and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in ("Blue slime", "Pink slime"):
+						elif item.pickable and game.click_r and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in ("Blue slime", "Pink slime"):
 							item.pickable = False
 							inventory.reduce()
 
@@ -432,7 +421,7 @@ def start_game():
 			win.blit(inventory.whole_inventory[inventory.changed_slot].image, (Width - 370, Height - 74))
 		
 		if inventory.whole_inventory[inventory.changed_slot] is not None and not game.chat_open:
-			item_actions.handle_item_actions(mouse_x, mouse_y, click)
+			item_actions.handle_item_actions(game)
 
 		if keys[hot_keys["Screenshot"]] and keys[hot_keys["Show keys"]]:
 			take_screenshot(game)
@@ -478,11 +467,11 @@ def start_game():
 		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
 
 			draw_select_image(64, 64, game, mouse_x, mouse_y)
-			pos = get_grid_position(player, mouse_x, mouse_y, 64, 64)
+			pos = get_grid_position(game, 64, 64)
 			if pos in world.visible_ceilings:
 				chunk = world.chunk_manager.get_chunk_at(*pos)
 				chunk.ceilings[pos].selected = True
-				if click[0]:
+				if game.click_l:
 					tile_x = int(pos[0] // 64)
 					tile_y = int(pos[1] // 64) - 3
 					# Вычисляем локальные координаты в тайлах внутри чанка
@@ -494,19 +483,19 @@ def start_game():
 							del chunk.shadow_map[(local_x, local_y)]
 					inventory.increate(chunk.ceilings[pos].ceiling_type)
 					del chunk.ceilings[pos]
-			elif pos in world.visible_floors and click[0]:
+			elif pos in world.visible_floors and game.click_l:
 				chunk = world.chunk_manager.get_chunk_at(*pos)
 				inventory.increate(chunk.floors[pos].floor_type)
 				del chunk.floors[pos]
 
-		check_build_objects(game, mouse_x, mouse_y)
+		check_build_objects(game)
 
 		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
 
 			break_pos = (player.x + mouse_x - Width // 2) // 256 * 256 + 128, (player.y - mouse_y + Height // 2) // 256 * 256 + 128
 			draw_select_image(256, 256, game, mouse_x, mouse_y)
 
-			if click[0]:
+			if game.click_l:
 				if break_pos in world.visible_walls:
 					wall_obj = world.visible_walls[break_pos]
 					inventory.increate(wall_obj.wall_type)
@@ -539,7 +528,7 @@ def start_game():
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 
-		game.mobile_control.show_buttons(mouse_x, mouse_y, click)
+		game.mobile_control.show_buttons(game)
 		game.visual_effects.show_effects(dt)
 
 		# Отображение инвентаря
@@ -555,11 +544,11 @@ def start_game():
 
 		inventory.draw_inventory(mouse_x, mouse_y, dt, near_object)
 		# Отображение полосы здоровья
-		game.bar_renderer.show_health_bar(mouse_x, mouse_y)
+		game.bar_renderer.show_health_bar(game)
 
 		game.effects.handle_effects(dt)
 	
-		inventory.draw_item_settings(mouse_x, mouse_y)
+		inventory.draw_item_settings(game)
 
 		# if inventory.whole_inventory[inventory.changed_slot] is not None:
 		# 	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
@@ -582,7 +571,7 @@ def start_game():
 			draw_select_image_arbitrarily(ron.x, ron.y, 256, 256, world_to_screen, world_rect_to_screen)
 			if game.release_r and (not game.multiplayer or game.multiplayer_role == "Host"):
 				ron.window[0] = True
-		ron.show_window(mouse_x, mouse_y)
+		ron.show_window(game)
 
 		if game.menu_open:
 
@@ -678,7 +667,7 @@ def start_game():
 		input_system.handle_input(events)
 		game.chat_tick = max(0, game.chat_tick - dt)
 
-		inventory.show_description(mouse_x, mouse_y, click)
+		inventory.show_description(game)
 
 		tooltip.draw()
 
@@ -692,7 +681,7 @@ def start_game():
 		if keys[hot_keys["Screenshot"]] and not keys[hot_keys["Show keys"]]:
 			take_screenshot(game)
 		
-		animate_click(dt, mouse_x, mouse_y)
+		animate_click(dt, game.mouse_x, game.mouse_y)
 		win_fill((200, 0, 0), 100 - Settings["Display"]["Brightness"])
 
 		pygame.display.update()

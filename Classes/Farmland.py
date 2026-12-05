@@ -64,10 +64,10 @@ class Farmland:
 			farmland_sprite_cache[self.mask] = surf
 		return farmland_sprite_cache[self.mask]
 
-	def main(self, dt, game, mouse_x, mouse_y):
+	def main(self, dt, game):
 
 		world_rect = game.world_rect_to_screen(self.x - 64, self.y + 64, 128, 128)
-		if game.release_r and pygame.Rect(world_rect).collidepoint((mouse_x, mouse_y)):
+		if game.release_r and pygame.Rect(world_rect).collidepoint((game.mouse_x, game.mouse_y)):
 			self.handle_click(game)
 		win.blit(self.image, game.world_to_screen(self.x, self.y, 256, 256))
 		if self.watered:
