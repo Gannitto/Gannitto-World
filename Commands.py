@@ -156,7 +156,9 @@ class CommandSystem:
 			return f"Нет такой команды: {cmd_name}. Используйте /help"
 		try:
 			result = self.commands[cmd_name][0](*args)
-			return result if result is not None else t("The command has been executed.")
+			if result:
+				result = result.split("\n")
+				return result if result is not None else t("The command has been executed.")
 		except TypeError as e:
 			return f"Ошибка в аргументах команды {cmd_name}: {e}"
 		except SyntaxError as e:

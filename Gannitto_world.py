@@ -622,13 +622,16 @@ def start_game():
 
 				game.chat_open = False
 				if input_system.last_text != "" and input_system.last_text[0] == "/":
-					command_system.chat_message(command_system.execute(input_system.last_text))
+					result = command_system.execute(input_system.last_text)
+					for line in result:
+						command_system.chat_message(line)
 				elif input_system.last_text != "":
 					if game.multiplayer:
 						message_text = f"{game.net.peers[game.net.player_id].name}: {input_system.last_text}"
 					else:
 						message_text = f"{Settings['User']['Nickname']}: {input_system.last_text}"
 					command_system.chat_message(message_text, True)
+
 		chat_history_bottom_y = Height - 65
 		if game.chat_open and suggestions:
 			# Ограничиваем высоту списка до 15 строк, чтобы не уходил за экран
