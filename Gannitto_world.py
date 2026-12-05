@@ -623,8 +623,9 @@ def start_game():
 				game.chat_open = False
 				if input_system.last_text != "" and input_system.last_text[0] == "/":
 					result = command_system.execute(input_system.last_text)
-					for line in result:
-						command_system.chat_message(line)
+					if result:
+						for line in result:
+							command_system.chat_message(line)
 				elif input_system.last_text != "":
 					if game.multiplayer:
 						message_text = f"{game.net.peers[game.net.player_id].name}: {input_system.last_text}"

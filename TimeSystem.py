@@ -67,10 +67,16 @@ class TimeSystem:
 	def reset_to_day(self):
 		"""Сброс времени на начало дня"""
 		self.current_time = 0.0
+
+	def set_time(self, seconds):
+		"""Задать время"""
+		self.current_time = int(seconds)
+		if self.current_time >= self.day_duration:
+			self.current_time -= self.day_duration
 	
 	def skip_time(self, seconds):
 		"""Добавление времени (для пропуска времени)"""
 		self.current_time += int(seconds)
 		if self.current_time >= self.day_duration:
-			self.current_time -= self.day_duration
+			self.current_time = self.current_time % self.day_duration
 
