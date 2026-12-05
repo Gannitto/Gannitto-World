@@ -30,13 +30,13 @@
 	},
 
 	"Food": {
-		"Mushroom": {"special_info": 5},
-		"Red mushroom": {"special_info": 5},
-		"Onion": {"special_info": 10},
-		"Carrot": {"special_info": 10},
-		"Tomato": {"special_info": 10},
-		"Cucumber": {"special_info": 10},
-		"Corn": {"special_info": 10},
+		"Mushroom": {"special_info": 5, "plant": true},
+		"Red mushroom": {"special_info": 5, "plant": true},
+		"Onion": {"special_info": 10, "plant": true},
+		"Carrot": {"special_info": 10, "plant": true},
+		"Tomato": {"special_info": 10, "plant": true},
+		"Cucumber": {"special_info": 10, "plant": true},
+		"Corn": {"special_info": 10, "plant": true},
 		"Candy cane": {}
 	},
 
@@ -70,8 +70,8 @@
 		"Birch wood fence": {},
 		"Spruce wood fence": {},
 		"Wooden door": {},
-		"Reed": {},
-		"Cactus": {},
+		"Reed": {"plant": true},
+		"Cactus": {"plant": true},
 		"Torch": {}
 	},
 
@@ -103,20 +103,20 @@
 	},
 
 	"Flower": {
-		"Poppy": {},
-		"Purple tulip": {},
-		"Orange tulip": {},
-		"Black tulip": {},
-		"Red tulip": {},
-		"Yellow tulip": {},
-		"Dandelion": {},
-		"Cotton grass": {}
+		"Poppy": {"plant": true},
+		"Purple tulip": {"plant": true},
+		"Orange tulip": {"plant": true},
+		"Black tulip": {"plant": true},
+		"Red tulip": {"plant": true},
+		"Yellow tulip": {"plant": true},
+		"Dandelion": {"plant": true},
+		"Cotton grass": {"plant": true}
 	},
 
 	"Seed": {
-		"Tomato seeds": {},
-		"Cucumber seeds": {},
-		"Corn seeds": {},
-		"Wheat seeds": {}
+		"Tomato seeds": {"plant": true},
+		"Cucumber seeds": {"plant": true},
+		"Corn seeds": {"plant": true},
+		"Wheat seeds": {"plant": true}
 	}
 }

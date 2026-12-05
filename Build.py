@@ -3,7 +3,7 @@ from Assets import select_images, wall_types, door_types, floor_types, ceiling_t
 from Functions import check_collision, win_fill
 from Sound import play_sound
 from Globals import path, Width, Height, win
-from Classes import Object, Sign, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, LightObject, Floor, Ceiling
+from Classes import Object, Sign, LightObject, Punch, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, Floor, Ceiling
 
 objects_templates = {
 	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Table", 1, 1),), preferred_tool="Axe"),
@@ -12,7 +12,7 @@ objects_templates = {
 	"Spruce wood table": Object("Spruce wood table", 0, 0, "Images/Objects/Spruce wood table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Spruce wood table", 1, 1),), preferred_tool="Axe"),
 	"Wall table": Object("Wall table", 0, 0, "Images/Objects/Wall table.png", (256, 256), special_flags=1, is_solid=True, breakable=True, strength=100, drop_items=(("Wall table", 1, 1),), preferred_tool="Axe"),
 	"Furnace": Object("Furnace", 0, 0, "Images/Items/Furnace.png", (256, 256), special_flags=1, is_solid=True, breakable=True, strength=200, drop_items=(("Furnace", 1, 1),), preferred_tool="Pickaxe"),
-	"Punch": Object("Punch", 0, 0, "Images/Objects/Punch 1.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Punch", 1, 1),), preferred_tool="Axe"),
+	"Punch": Punch("Punch", 0, 0, "Images/Objects/Punch 0.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Punch", 1, 1),), preferred_tool="Axe"),
 	"Wooden sign": Sign("Wooden sign", 0, 0, "Images/Objects/Wooden sign.png", (128, 128), is_solid=True, breakable=True, strength=100, drop_items=(("Wooden sign", 1, 1),), preferred_tool="Axe"),
 	"Dark wood sign": Sign("Dark wood sign", 0, 0, "Images/Objects/Dark wood sign.png", (128, 128), is_solid=True, breakable=True, strength=100, drop_items=(("Dark wood sign", 1, 1),), preferred_tool="Axe"),
 	"Birch wood sign": Sign("Birch wood sign", 0, 0, "Images/Objects/Birch wood sign.png", (128, 128), is_solid=True, breakable=True, strength=100, drop_items=(("Birch wood sign", 1, 1),), preferred_tool="Axe"),
@@ -20,7 +20,7 @@ objects_templates = {
 	"Reed": Object("Reed", 0, 0, "Images/Objects/Reed.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Reed", 1, 1),)),
 	"Cactus": Object("Cactus", 0, 0, "Images/Objects/Cactus.png", (256, 256), is_solid=True, breakable=True, strength=300, drop_items=(("Cactus", 1, 1),)),
 	"Torch": LightObject("Torch", 0, 0, "Images/Objects/Torch.png", scale=(64, 64), breakable=True, strength=10, drop_items=(("Torch", 1, 1),)),
-	# "Metal pillar": Object("Metal pillar", 0, 0, "Images/Objects/Metal pillar.png", (64, 64), is_solid=True, breakable_by_hammer=True),
+	# "Metal pillar": Object("Metal pillar", 0, 0, "Images/Objects/Metal pillar.png", (64, 64), is_solid=True),
 
 }
 

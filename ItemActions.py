@@ -36,17 +36,17 @@ class ItemActions:
 
 				if (self.game.use_item_pressed or (click[0] and Settings["Game"]["Telephone control"])):
 					self.game.effects.add_effect("Drunk", 180)
-					self.game.inventory.reduce(self.game.inventory.changed_slot)
+					self.game.inventory.reduce()
 
 			case "Grenade":
 
 				if (self.game.use_item_pressed or (click[0] and Settings["Game"]["Telephone control"])):
 					self.game.world.projectiles.append(ExplodingProjectile(self.game.player.x, self.game.player.y, mouse_x, mouse_y, "Grenade", 32, (self.game.player.x + mouse_x - Width // 2, self.game.player.y - mouse_y + Height // 2)))
 
-					self.game.inventory.reduce(self.game.inventory.changed_slot)
+					self.game.inventory.reduce()
 					
 		if self.game.use_item_pressed and self.game.inventory.whole_inventory[self.game.inventory.changed_slot].type == "Food" and self.game.player.HP < 100:
 			
 			self.game.player.HP += self.game.inventory.whole_inventory[self.game.inventory.changed_slot].special_info
-			self.game.inventory.reduce(self.game.inventory.changed_slot)
+			self.game.inventory.reduce()
 			

@@ -1044,7 +1044,7 @@ class NetworkManager:
 					chunk = game.world.chunk_manager.get_chunk_at(object["x"], object["y"])
 					if chunk is not None:
 						object["scale"] = tuple(object["scale"])
-						chunk.objects.append(Object(object["name"], object["x"], object["y"], object["image_path"], object["scale"], None, object["special_flags"], object["add_path"], object["start_time"], object["is_solid"], object["rect"], object["is_solid"], object["breakable"], object["max_strength"], object["breakable_by_hammer"], object["drop_items"]))
+						chunk.objects.append(Object(object["name"], object["x"], object["y"], object["image_path"], object["scale"], None, object["special_flags"], object["add_path"], object["is_solid"], object["rect"], object["is_solid"], object["breakable"], object["max_strength"], object["breakable_by_hammer"], object["drop_items"]))
 						chunk.objects[-1].__setstate__(object)
 
 				case "object_removed":
@@ -1059,7 +1059,7 @@ class NetworkManager:
 					chunk = game.world.chunk_manager.get_chunk_at(item["x"], item["y"])
 					if chunk is not None:
 						item["scale"] = tuple(item["scale"])
-						chunk.items.append(Object(item["name"], item["x"], item["y"], item["image_path"], item["scale"], None, item["special_flags"], item["add_path"], item["start_time"], item["is_solid"], item["rect"], item["is_solid"], item["breakable"], item["max_strength"], item["breakable_by_hammer"], item["drop_items"]))
+						chunk.items.append(Object(item["name"], item["x"], item["y"], item["image_path"], item["scale"], None, item["special_flags"], item["add_path"], item["is_solid"], item["rect"], item["is_solid"], item["breakable"], item["max_strength"], item["breakable_by_hammer"], item["drop_items"]))
 						chunk.items[-1].__setstate__(item)
 
 				case "item_removed":
@@ -1119,7 +1119,7 @@ class NetworkManager:
 				match event["event_type"]:
 					case "peer_joined":
 						self._send_packet({"type": "server_event", "player_id": "Game", "event_type": "world_info", "world_info": (
-							0, 0, False, 0, None, game.player.speed, game.player.HP, game.start_time, game.ron.x, game.ron.y, game.ron.home, game.ron.inventory, game.world.chunk_manager.generator.seed, game.time_system.current_time, game.difficulty
+							0, 0, False, 0, None, game.player.speed, game.player.HP, game.ron.x, game.ron.y, game.ron.home, game.ron.inventory, game.world.chunk_manager.generator.seed, game.time_system.current_time, game.difficulty
 							)}, event["address"])
 					case "get_chunk":
 						chunk_key = tuple(event["chunk_key"])
@@ -1155,7 +1155,7 @@ class NetworkManager:
 			for event in self.server_events["Game"]:
 				match event["event_type"]:
 					case "world_info":
-						game.player.x, game.player.y, game.Backrooms.InBackrooms, game.Backrooms.Level, game.world.current_cave, game.player.speed, game.player.HP, game.start_time, game.ron.x, game.ron.y, game.ron.home, game.ron.inventory, game.world.chunk_manager.generator.seed, game.time_system.current_time, game.difficulty = event["world_info"]
+						game.player.x, game.player.y, game.Backrooms.InBackrooms, game.Backrooms.Level, game.world.current_cave, game.player.speed, game.player.HP, game, game.ron.x, game.ron.y, game.ron.home, game.ron.inventory, game.world.chunk_manager.generator.seed, game.time_system.current_time, game.difficulty = event["world_info"]
 						game.world.chunk_manager.update_seed()
 
 					case "ron_moved":
@@ -1173,14 +1173,14 @@ class NetworkManager:
 						new_objects = []
 						for object in chunk.objects:
 							object["scale"] = tuple(object["scale"])
-							new_objects.append(Object(object["name"], object["x"], object["y"], object["image_path"], object["scale"], None, object["special_flags"], object["add_path"], object["start_time"], object["is_solid"], object["rect"], object["is_solid"], object["breakable"], object["max_strength"], object["breakable_by_hammer"], object["drop_items"]))
+							new_objects.append(Object(object["name"], object["x"], object["y"], object["image_path"], object["scale"], None, object["special_flags"], object["add_path"], object["is_solid"], object["rect"], object["is_solid"], object["breakable"], object["max_strength"], object["breakable_by_hammer"], object["drop_items"]))
 							new_objects[-1].__setstate__(object)
 						chunk.objects = new_objects
 						
 						new_items = []
 						for item in chunk.items:
 							item["scale"] = tuple(item["scale"])
-							new_items = [Object(item["name"], item["x"], item["y"], item["image_path"], item["scale"], None, item["special_flags"], item["add_path"], item["start_time"], item["is_solid"], item["rect"], item["is_solid"], item["breakable"], item["max_strength"], item["breakable_by_hammer"], item["drop_items"]) for item in chunk.items]
+							new_items = [Object(item["name"], item["x"], item["y"], item["image_path"], item["scale"], None, item["special_flags"], item["add_path"], item["is_solid"], item["rect"], item["is_solid"], item["breakable"], item["max_strength"], item["breakable_by_hammer"], item["drop_items"]) for item in chunk.items]
 							new_items[-1].__setstate__(item)
 						chunk.items = new_items
 						

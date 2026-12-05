@@ -314,7 +314,7 @@ def start_game():
 						if object.name == "Pond":
 							if object.special_flags[0] != 0 and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Bucket":
 
-								inventory.reduce(inventory.changed_slot)
+								inventory.reduce()
 
 								inventory.increate("Water bucket")
 								object.special_flags[0] -= 1
@@ -328,7 +328,7 @@ def start_game():
 
 							if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].type == "Flower":
 								world.chunk_manager.get_chunk_at(object.x, object.y + 36).items.append(Object(inventory.whole_inventory[inventory.changed_slot].name, object.x, object.y + 36, 64, 64, inventory.whole_inventory[inventory.changed_slot].image))
-								inventory.reduce(inventory.changed_slot)
+								inventory.reduce()
 
 					if object.name == "Dandelion" and time.time() - object.start_time > 1200:
 
@@ -383,7 +383,7 @@ def start_game():
 							pick_up_item(game, Particle, item)
 						elif item.pickable and click[2] and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in ("Blue slime", "Pink slime"):
 							item.pickable = False
-							inventory.reduce(inventory.changed_slot)
+							inventory.reduce()
 
 		else:
 

@@ -2,6 +2,7 @@ import pygame
 import random
 import time
 from Cache import load
+from Assets import punch_images
 from Functions import crack_surface, destroy_object, text
 from Globals import Width, Height, path, win
 from Config import Settings
@@ -18,7 +19,6 @@ class Object:
 			  image = None,
 			  special_flags: str = None,
 			  add_path=True,
-			  start_time=None,
 			  is_solid=False,
 			  rect=(),
 			  pickable=False,
@@ -39,7 +39,6 @@ class Object:
 		image - Изображение объекта
 		special_flags - Специальные флаги объекта
 		add_path - Добавлять ли путь до папки игры к путю до изображения
-		start_time - Время, когда был создан объект
 		rect - Хитбокс объекта
 		pickable - Можно ли подобрать объект
 		breakable - Можно ли сломать объект
@@ -48,11 +47,6 @@ class Object:
 		drop_items - Предметы, которые дропаются из объекта (название, мин количество, макс количество)
 		preferred_tool - Инструмент для ломания
 		"""
-
-		if start_time is None:
-			self.start_time = time.time()
-		else:
-			self.start_time = start_time
 
 		self.name = name
 		self.x = object_x
@@ -162,7 +156,7 @@ class Object:
 		return pygame.Rect((*game.world_to_screen(self.rect[0] + self.w // 2, self.rect[1] + self.h // 2, self.rect[2], self.rect[3], game.player), self.rect[2], self.rect[3])).collidepoint(pygame.mouse.get_pos())
 
 	def copy(self):
-		return Object(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
+		return Object(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 	
 	def __getstate__(self):
 		
@@ -183,8 +177,8 @@ class Object:
 		self.rect = pygame.Rect(state["rect"][0], state["rect"][1], state["rect"][2], state["rect"][3])
 		
 class Sign(Object):
-	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None, add_path=True, start_time=None, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None):
-		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, start_time, is_solid, rect, pickable, breakable, strength, breakable_by_hammer, drop_items, preferred_tool)
+	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None, add_path=True, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None):
+		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, is_solid, rect, pickable, breakable, strength, breakable_by_hammer, drop_items, preferred_tool)
 		self.text = ""
 		self.update_text_surface()
 
@@ -225,7 +219,7 @@ class Sign(Object):
 		self.text_image = text(self.text, 69, 12, (0, 0, 0), 10, True, max_width=128, max_height=128, space_between_strings=2, return_surface=True)
 
 	def copy(self):
-		return Sign(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.start_time, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
+		return Sign(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 
 	def __getstate__(self):
 		
@@ -251,11 +245,11 @@ class LightObject(Object):
 	def __init__(self, name: str, object_x: int, object_y: int, image_path: str,
 				 light_radius: int = 16, light_brightness: int = 15, falloff_type: str = "linear",
 				 scale: tuple[int, int] = (64, 64), image=None, special_flags: str = None,
-				 add_path=True, start_time=None, is_solid=False, rect=(), pickable=False,
+				 add_path=True, is_solid=False, rect=(), pickable=False,
 				 breakable=True, strength=100, breakable_by_hammer=True, drop_items=(), preferred_tool: str = None):
 		
 		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags,
-						 add_path, start_time, is_solid, rect, pickable, breakable,
+						 add_path, is_solid, rect, pickable, breakable,
 						 strength, breakable_by_hammer, drop_items, preferred_tool)
 		
 		self.light_radius = light_radius
@@ -281,7 +275,62 @@ class LightObject(Object):
 	def copy(self):
 		return LightObject(self.name, self.x, self.y, self.image_path, self.light_radius,
 						   self.light_brightness, self.falloff_type, self.scale, self.image,
-						   self.special_flags, self.add_path, self.start_time, self.is_solid,
+						   self.special_flags, self.add_path, self.is_solid,
 						   self.rect, self.pickable, self.breakable, self.max_strength,
 						   self.breakable_by_hammer, self.drop_items, self.preferred_tool)
+class Punch(Object):
+	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (256, 256), image=None, special_flags: str = None, add_path=True, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None, a=100):
+		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, is_solid, rect, pickable, breakable, strength, breakable_by_hammer, drop_items, preferred_tool)
+		self.max_a = a
+		self.a = 0
+		self.images = punch_images
+
+	def main(self, game, dt):
+
+		player = game.player
+
+		if not game.check_windows() and player.hovered_object is None and self.get_hovered(game):
+			player.hovered_object = self
+			if self.breakable and pygame.mouse.get_pressed()[0]:
+
+				player.breaking_object = self
+				if not player.started_break and game.multiplayer:
+					game.events.append({"event_type": "object_started_breaking", "x": self.x, "y": self.y, "name": self.name})
+				player.started_break = True
+				player.breaking_object_info = (self.x, self.y, self.name)
+				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
+					pass
+			if pygame.mouse.get_pressed()[2] and game.inventory.whole_inventory[game.inventory.changed_slot] is not None and game.inventory.whole_inventory[game.inventory.changed_slot].plant:
+				self.a = min(self.max_a, self.a + 1)
+				self.update_image()
+				if self.a >= self.max_a:
+					self.image = self.images[1]
+				game.inventory.reduce()
+
+		if player.x - Width // 2 - self.w // 2 <= self.x <= player.x + Width // 2 + self.w // 2 and player.y - Height // 2 - self.h // 2 <= self.y <= player.y + Height // 2 + self.h // 2:
+			win.blit(self.image, game.world_to_screen(self.x, self.y, self.w, self.h, player))
+		if Settings["Display"]["Display hitboxes"]:
+			pygame.draw.rect(win, (0, 0, 0), (*game.world_to_screen(self.rect[0] + self.w // 2, self.rect[1] + self.h // 2, self.rect[2], self.rect[3], player), self.rect[2], self.rect[3]), 3)
+
+	def update_image(self):
+		self.image = self.images[int(min(self.a, self.max_a - 1) / self.max_a * len(self.images))]
+
+	def copy(self):
+		return Punch(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
+
+	def __getstate__(self):
+		
+		state = self.__dict__.copy()
+		del state["image"]
+		del state["images"]
+		rect = state["rect"]
+		state["rect"] = (rect[0], rect[1], rect[2], rect[3])
+		return state
+
+	def __setstate__(self, state):
+		
+		self.__dict__.update(state)
+		self.images = punch_images
+		self.update_image()
+		self.rect = pygame.Rect(state["rect"][0], state["rect"][1], state["rect"][2], state["rect"][3])
 

@@ -18,7 +18,7 @@ class Resource:
 
 	"""Предмет с определёнными характеристиками"""
 
-	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=None, tool_type=None, mining_speed=1.0):
+	def __init__(self, name: str="", item_type: str="Just an item", special_info=None, max_stack=99, image_path=None, tool_type=None, mining_speed=1.0, plant=False):
 
 		self.name = name
 		self.type = item_type
@@ -31,6 +31,7 @@ class Resource:
 		self.max_stack = max_stack
 		self.tool_type = tool_type
 		self.mining_speed = mining_speed
+		self.plant = plant
 		
 	def __getstate__(self):
 		
@@ -201,7 +202,8 @@ class Inventory:
 					resource_template.max_stack,
 					resource_template.image_path,
 					resource_template.tool_type,
-					resource_template.mining_speed
+					resource_template.mining_speed,
+					resource_template.plant
 				)
 				
 				add = min(remaining, new_item.max_stack)
@@ -246,7 +248,8 @@ class Inventory:
 					template.max_stack,
 					template.image_path,
 					template.tool_type,
-					template.mining_speed
+					template.mining_speed,
+					template.plant
 				)
 				new_item.amount = stack_size
 				
@@ -359,7 +362,8 @@ class Inventory:
 								self.whole_inventory[self.start_cell].max_stack,
 								self.whole_inventory[self.start_cell].image_path,
 								self.whole_inventory[self.start_cell].tool_type,
-								self.whole_inventory[self.start_cell].mining_speed
+								self.whole_inventory[self.start_cell].mining_speed,
+								self.whole_inventory[self.start_cell].plant
 							)
 							self.whole_inventory[self.end_cell] = new_item
 							self.whole_inventory[self.end_cell].amount = self.whole_inventory[self.start_cell].amount
@@ -400,7 +404,8 @@ class Inventory:
 		self.increate("Bow", 1)
 		self.increate("Arrow", 99)
 
-	def reduce(self, slot: int, amount: int = 1):
+	def reduce(self, slot: int = None, amount: int = 1):
+		slot = slot or self.changed_slot
 		if self.whole_inventory[slot].amount - amount > 0:
 			self.whole_inventory[slot].amount -= amount
 		elif self.whole_inventory[slot].amount - amount == 0:

@@ -67,6 +67,7 @@ spider_red_animation_images = {
 for frame in spider_red_animation_images.values():
 	frame.blit(color_surface, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
 
+punch_images = load_textures(path + "Images/Objects/Punch ", 2, 256)
 butterfly_images = load_textures(path + "Images/Mobs/Butterfly ", 3, 32)
 wire_images = load_textures(path + "Images/Objects/Wire ", 16, 64)
 random_box_images = load_textures(path + "Images/Objects/Random Box ", 4, 64)
