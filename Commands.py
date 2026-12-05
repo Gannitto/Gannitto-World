@@ -133,9 +133,9 @@ class CommandSystem:
 	def replace_match(self, match):
 		var_name = match.group(1)
 		if var_name in self.variables:
-			return str(self.variables[var_name][0]())
+			return '"' + str(self.variables[var_name][0]()) + '"'
 		if var_name in self.user_vars:
-			return str(self.user_vars[var_name])
+			return '"' + str(self.user_vars[var_name]) + '"'
 		# Если переменной нет, оставляем как есть (или можно вызывать исключение)
 		return match.group(0)
 
@@ -215,9 +215,16 @@ class CommandSystem:
 			
 			for var_name, (getter, desc) in self.variables.items():
 				if var_name.lower().startswith(var_prefix):
-					# Можно сразу показывать текущее значение в описании подсказки!
 					current_val = getter()
 					full_desc = f"{desc} (сейчас: {current_val})"
+					# Не добавляем пробел в конце, если переменная внутри кавычек
+					suffix = "" if input_text.count('"') % 2 == 1 else " "
+					full_insert = f"{text_before_dollar}${var_name}{suffix}"
+					var_matches.append((f"${var_name}", full_desc, full_insert))
+			
+			for var_name, value in self.user_vars.items():
+				if var_name.lower().startswith(var_prefix):
+					full_desc = f"Пользовательская переменная (сейчас: {value})"
 					# Не добавляем пробел в конце, если переменная внутри кавычек
 					suffix = "" if input_text.count('"') % 2 == 1 else " "
 					full_insert = f"{text_before_dollar}${var_name}{suffix}"
