@@ -522,9 +522,14 @@ def start_game():
 
 		if player.hovered_object is not None:
 			draw_select_image_arbitrarily(player.hovered_object.x, player.hovered_object.y, player.hovered_object.w, player.hovered_object.h, world_to_screen, world_rect_to_screen)
+			subtitle = f"{t('Strength')} [{int(player.hovered_object.strength)}/{player.hovered_object.max_strength}]"
+			if hasattr(player.hovered_object, "max_a"):
+				subtitle += f" | Max_a {player.hovered_object.max_a}"
+
 			tooltip.set(
 				title=player.hovered_object.name,
-				hint=f"{t('Strength')} [{int(player.hovered_object.strength)}/{player.hovered_object.max_strength}]",
+				subtitle=subtitle,
+				hint=t("[LMB] ") + "Break the object | " + t("[LMB] ") + "Interact with object",
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 

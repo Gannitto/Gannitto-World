@@ -7,6 +7,8 @@ from Globals import win
 from Config import Settings
 from Classes.Object import Object
 from Classes.Particle import Particle
+from TooltipSystem import TooltipSystem
+from Translator import t
 
 farmland_sprite_cache = {}
 
@@ -67,8 +69,15 @@ class Farmland:
 	def main(self, dt, game):
 
 		world_rect = game.world_rect_to_screen(self.x - 64, self.y + 64, 128, 128)
-		if game.release_r and pygame.Rect(world_rect).collidepoint((game.mouse_x, game.mouse_y)):
-			self.handle_click(game)
+		if pygame.Rect(world_rect).collidepoint((game.mouse_x, game.mouse_y)):
+			game.tooltip.set(
+				title="Farmland",
+				subtitle=f"Plant {self.plant}",
+				hint=t("[RMB] ") + "Interact with farmland",
+				priority=TooltipSystem.PRIORITY_OBJECT
+			)
+			if game.release_r:
+				self.handle_click(game)
 		win.blit(self.image, game.world_to_screen(self.x, self.y, 256, 256))
 		if self.watered:
 			win.blit(wet_texture, game.world_to_screen(self.x, self.y, 256, 256))
