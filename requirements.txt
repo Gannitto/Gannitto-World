@@ -1,6 +1,6 @@
 pygame-ce
 pyperclip
-# upnpclient
+upnpclient
 numpy
 pillow
 vnoise
