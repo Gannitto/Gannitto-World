@@ -1,0 +1,27 @@
+[app]
+title = Gannitto World
+package.name = gannittoworld
+package.domain = org.gannitto
+source.dir = .
+
+# Нужные директории и конфигурация
+source.include_exts = py,png,jpg,jpeg,ttf,ogg,mp3,wav,json,txt
+source.include_patterns = Images/*,Locales/*,Sounds/*,Soundtracks/*
+version = 0.1
+requirements = python3,pygame-ce,numpy,pillow,vnoise,upnpclient,pyjnius
+orientation = landscape
+fullscreen = 1
+android.permissions = INTERNET,ACCESS_NETWORK_STATE
+
+# Архитектуры процессоров arm64-v8a
+android.archs = arm64-v8a
+
+# Версии SDK/NDK
+android.api = 33
+android.minapi = 24
+android.accept_sdk_license = True
+
+[buildozer]
+log_level = 2
+warn_on_root = 1
+

@@ -66,3 +66,52 @@ jobs:
         with:
           files: GannittoWorld-Windows.zip
 
+
+
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Кэширование Android SDK/NDK и собранных пакетов (ускоряет повторные сборки с 20 до 3 минут)
+      - name: Cache Buildozer global directory
+        uses: actions/cache@v4
+        with:
+          path: .buildozer
+          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            ${{ runner.os }}-buildozer-
+
+      - name: Prepare main.py entrypoint
+        run: |
+          # Создаем main.py, если его еще нет, чтобы запустить Gannitto_world.py
+          if [ ! -f main.py ]; then
+            echo "import Gannitto_world" > main.py
+          fi
+
+      - name: Build APK with Buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: master
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GannittoWorld-Android
+          path: ${{ steps.buildozer.outputs.filename }}
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.buildozer.outputs.filename }}
+
