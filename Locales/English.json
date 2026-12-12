@@ -40,6 +40,9 @@
 	"Pick up": "Pick up",
 	"Glue to ground": "Glue to ground",
 	"Strength": "Strength",
+	"Occupancy": "Occupancy",
+	"Break the object": "",
+	"Interact with object": "Interact with object",
 	"Click to pick the ": "Click to pick the ",
 	"<<< Error deleting: object not found >>>": "<<< Error deleting: object not found >>>",
 	"Game: Your screenshot is in ": "Game: Your screenshot is in ",
@@ -87,6 +90,7 @@
 	"Floor": "Floor",
 	"Ceiling": "Ceiling",
 	"The command has been executed.": "The command has been executed.",
+	"Interact with the farmland": "",
 
 	"Item name Blue slime": "Blue slime",
 	"Item name Pink slime": "Pink slime",

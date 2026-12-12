@@ -73,7 +73,7 @@ class Farmland:
 			game.tooltip.set(
 				title="Farmland",
 				subtitle=f"Plant {self.plant}",
-				hint=t("[RMB] ") + "Interact with farmland",
+				hint=t("[RMB] ") + t("Interact with the farmland"),
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 			if game.release_r:

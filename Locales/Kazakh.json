@@ -40,6 +40,9 @@
 	"Pick up": "Ала кету",
 	"Glue to ground": "Жерге желім жабыстыру",
 	"Strength": "Күш",
+	"Occupancy": "Тұрғындар саны",
+	"Break the object": "Нысанды сындырыңыз",
+	"Interact with object": "Объектпен әрекеттесу",
 	"Click to pick the ": "алу үшін басыңыз ",
 	"<<< Error deleting: object not found >>>": "<<< Нысанды жою қатесі: нысан табылмады >>>",
 	"Game: Your screenshot is in ": "Ойын: Скриншотыңыз бар ",
@@ -87,6 +90,7 @@
 	"Floor": "Еден",
 	"Ceiling": "Төбе",
 	"The command has been executed.": "Пәрмен орындалды.",
+	"Interact with the farmland": "Егістік жермен әрекеттесіңіз",
 	
 	"Item name Blue slime": "Көк слайм",
 	"Item name Pink slime": "Қызғылт слайм",

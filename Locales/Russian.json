@@ -40,6 +40,9 @@
 	"Pick up": "Подобрать",
 	"Glue to ground": "Приклеить к земле",
 	"Strength": "Прочность",
+	"Occupancy": "Заполненность",
+	"Break the object": "Добыть объект",
+	"Interact with object": "Взаимодействовать с объектом",
 	"Click to pick the ": "Нажми, чтобы подобрать ",
 	"<<< Error deleting: object not found >>>": "<<< Ошибка удаления объекта: объект не найден >>>",
 	"Game: Your screenshot is in ": "Игра: Ваш скриншот находится в ",
@@ -87,6 +90,7 @@
 	"Floor": "Пол",
 	"Ceiling": "Потолок",
 	"The command has been executed.": "Команда исполнена.",
+	"Interact with the farmland": "Взаимодействовать с грядкой",
 	
 	"Item name Blue slime": "Голубая слизь",
 	"Item name Pink slime": "Розовая слизь",

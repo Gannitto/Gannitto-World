@@ -277,10 +277,10 @@ class LightObject(Object):
 						   self.rect, self.pickable, self.breakable, self.max_strength,
 						   self.breakable_by_hammer, self.drop_items, self.preferred_tool)
 class Punch(Object):
-	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (256, 256), image=None, special_flags: str = None, add_path=True, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None, a=100):
+	def __init__(self, name: str, object_x: int, object_y: int, image_path: str, scale: tuple[int, int] = (256, 256), image=None, special_flags: str = None, add_path=True, is_solid=False, rect=(), pickable=False, breakable=False, strength=1, breakable_by_hammer=False, drop_items=(), preferred_tool: str = None, occupancy=100):
 		super().__init__(name, object_x, object_y, image_path, scale, image, special_flags, add_path, is_solid, rect, pickable, breakable, strength, breakable_by_hammer, drop_items, preferred_tool)
-		self.max_a = a
-		self.a = 0
+		self.max_occupancy = occupancy
+		self.occupancy = 0
 		self.images = punch_images
 
 	def main(self, game, dt):
@@ -299,9 +299,9 @@ class Punch(Object):
 				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
 					pass
 			if pygame.mouse.get_pressed()[2] and game.inventory.whole_inventory[game.inventory.changed_slot] is not None and game.inventory.whole_inventory[game.inventory.changed_slot].plant:
-				self.a = min(self.max_a, self.a + 1)
+				self.occupancy = min(self.max_occupancy, self.occupancy + 1)
 				self.update_image()
-				if self.a >= self.max_a:
+				if self.occupancy >= self.max_occupancy:
 					self.image = self.images[1]
 				game.inventory.reduce()
 
@@ -311,7 +311,7 @@ class Punch(Object):
 			pygame.draw.rect(win, (0, 0, 0), (*game.world_to_screen(self.rect[0] + self.w // 2, self.rect[1] + self.h // 2, self.rect[2], self.rect[3], player), self.rect[2], self.rect[3]), 3)
 
 	def update_image(self):
-		self.image = self.images[int(min(self.a, self.max_a - 1) / self.max_a * len(self.images))]
+		self.image = self.images[int(min(self.occupancy, self.max_occupancy - 1) / self.max_occupancy * len(self.images))]
 
 	def copy(self):
 		return Punch(self.name, self.x, self.y, self.image_path, self.scale, self.image, self.special_flags, self.add_path, self.is_solid, self.rect, self.is_solid, self.breakable, self.max_strength, self.breakable_by_hammer, self.drop_items, self.preferred_tool)
