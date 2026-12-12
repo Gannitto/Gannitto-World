@@ -216,7 +216,7 @@ def start_game():
 
 		if Width // 2 - 100 <= mouse_x <= Width // 2 + 100 and Height // 2 - 100 <= mouse_y <= Height // 2 + 100 and not game.check_windows():
 			tooltip.set(
-				title=t("It's you"),
+				title=t("Player"),
 				subtitle=f"HP: {int(player.HP)}",
 				priority=TooltipSystem.PRIORITY_PLAYER
 			)
