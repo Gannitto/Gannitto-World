@@ -4,38 +4,28 @@ import os
 
 class PygameRecipe(BasePygameRecipe):
 	version = '2.6.1'
-	url = "".join([
-		"https://",
-		"https://github.com",
-		"pygame/pygame/archive/refs/tags/{version}.tar.gz",
-	])
+	url = "https://" + "https://github.com" + "pygame/pygame/archive/refs/tags/{version}.tar.gz"
 	patches = []
 
 	def prebuild_arch(self, arch):
 		super().prebuild_arch(arch)
 		build_dir = self.get_build_dir(arch.arch)
+		src_c = os.path.join(build_dir, 'src_c')
 
-		# 1. Отключаем SSE2 в simd_blitters.h, чтобы alphablit.c не ссылался на x86 функции
-		simd_header = os.path.join(build_dir, 'src_c', 'simd_blitters.h')
-		if os.path.exists(simd_header):
-			with open(simd_header, 'r', encoding='utf-8') as f:
-				content = f.read()
-			content = content.replace('HAVE_IMMINTRIN_H', 'DISABLED_HAVE_IMMINTRIN_H')
-			content = content.replace('__SSE2__', 'DISABLED_SSE2')
-			with open(simd_header, 'w', encoding='utf-8') as f:
-				f.write(content)
-
-		# 2. Убираем simd_blitters_sse2.c и флаги -msse2 из сгенерированного Setup
-		setup_file = os.path.join(build_dir, 'Setup')
-		if os.path.exists(setup_file):
-			with open(setup_file, 'r', encoding='utf-8') as f:
-				setup_txt = f.read()
-			setup_txt = setup_txt.replace('src_c/simd_blitters_sse2.c', '')
-			setup_txt = setup_txt.replace('-msse2', '')
-			with open(setup_file, 'w', encoding='utf-8') as f:
-				f.write(setup_txt)
+		# Проходим по всем C/H файлам в src_c и отключаем компиляцию SSE2-веток
+		if os.path.exists(src_c):
+			for fname in os.listdir(src_c):
+				if fname.endswith(('.c', '.h')) and 'sse2' not in fname:
+					fpath = os.path.join(src_c, fname)
+					with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
+						txt = f.read()
+					if 'alphablit_alpha_sse2' in txt or 'HAVE_IMMINTRIN_H' in txt:
+						txt = txt.replace('HAVE_IMMINTRIN_H', 'NO_IMMINTRIN_H')
+						txt = txt.replace('__SSE2__', 'NO_SSE2')
+						txt = txt.replace('pg_HasSSE2()', '0')
+						with open(fpath, 'w', encoding='utf-8') as f:
+							f.write(txt)
 
 
 recipe = PygameRecipe()
-
 
