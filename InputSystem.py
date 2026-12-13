@@ -62,11 +62,15 @@ class InputSystem:
 		self.arrow_up_callback = arrow_up_callback
 		self.arrow_down_callback = arrow_down_callback
 
+		pygame.key.start_text_input()
+		pygame.key.set_text_input_rect(pygame.Rect(text_x, text_y, max(text_max_width, 200), max(text_max_height, 50)))
+
 		# Прогоняем начальный текст через общую логику ограничений
 		if input_text:
 			self._insert_text(input_text)
 
 	def stop_input(self):
+
 		self.last_text = self.input_text
 		self.input_text = ""
 		self.inputting = False
@@ -93,6 +97,9 @@ class InputSystem:
 		self.tab_callback = None
 		self.arrow_up_callback = None
 		self.arrow_down_callback = None
+
+		if Settings["Game"]["Telephone control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
+			pygame.key.stop_text_input()
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
@@ -232,6 +239,10 @@ class InputSystem:
 				self.holding_key = event.key
 				self.key_timer = current_time + 500
 				self.trigger_key_action(event.key)
+
+				if event.key == pygame.K_AC_BACK:
+					self.stop_input()
+					return
 
 			elif event.type == pygame.KEYUP:
 				if hasattr(self, "holding_key") and event.key == self.holding_key:

@@ -609,7 +609,8 @@ def start_game():
 		suggestions = []
 		if game.chat_open:
 			win_fill()
-			win_fill(rect=(10, Height - 50, Width - 20, 40))
+			chat_y = 30 if Settings["Game"]["Telephone control"] else Height - 50
+			win_fill(rect=(10, chat_y, Width - 20, 40))
 			if input_system.inputting and input_system.input_name == "Chat":
 				suggestions = command_system.get_autocomplete(input_system.input_text)
 			if not input_system.inputting:

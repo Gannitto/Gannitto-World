@@ -20,12 +20,17 @@ android.permissions = INTERNET,ACCESS_NETWORK_STATE
 android.archs = arm64-v8a
 
 # Версии SDK/NDK
-
 android.api = 34
 android.minapi = 24
 android.ndk = 25b
 android.build_tools_version = 34.0.0
 android.accept_sdk_license = True
+
+# Внешний вид
+icon.filename = %(source.dir)s/Images/Icon.png
+presplash.filename = %(source.dir)s/Images/Icon.png
+icon.adaptive_foreground.filename = %(source.dir)s/Images/Icon.png
+icon.adaptive_background.color = #1E1E1E
 
 [buildozer]
 log_level = 2
