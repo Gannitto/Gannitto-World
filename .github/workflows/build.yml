@@ -129,12 +129,15 @@ jobs:
         run: |
           export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
           export PATH="$JAVA_HOME/bin:$PATH"
-          # Удаляем старую сборку pygame с SSE2 из кэша
+          # Очищаем старые сборки pygame
           rm -rf .buildozer/android/platform/build-arm64-v8a/build/other_builds/pygame*
           rm -rf .buildozer/android/platform/build-arm64-v8a/build/python-installs/gannittoworld/arm64-v8a/pygame*
           rm -rf .buildozer/android/platform/build-arm64-v8a/dists/gannittoworld
-          # Передаем флаг компилятору, чтобы полностью исключить x86 SSE2 в pygame
-          export CFLAGS="-D__NO_SSE2__ -DPG_NO_SSE2"
+          # Пробрасываем longintrepr.h для совместимости родного Android-рецепта pygame с Python 3.11
+          PY_INC=".buildozer/android/platform/build-arm64-v8a/build/other_builds/python3/arm64-v8a__ndk_target_24/python3/android-build/android-root/include/python3.11"
+          if [ -d "$PY_INC" ] && [ ! -f "$PY_INC/longintrepr.h" ]; then
+            echo '#include "cpython/longintrepr.h"' > "$PY_INC/longintrepr.h"
+          fi
           yes | buildozer -v android debug
 
       - name: Upload Android artifact
