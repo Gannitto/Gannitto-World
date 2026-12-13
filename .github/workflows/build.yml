@@ -87,7 +87,7 @@ jobs:
             git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
             zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev \
             libssl-dev automake build-essential ccache lbzip2 patch \
-            libltdl-dev gettext git
+            libltdl-dev gettext
 
 
       - name: Install Buildozer and Cython
@@ -126,10 +126,9 @@ jobs:
           "$SDK_DIR/tools/bin/sdkmanager" --sdk_root="$SDK_DIR" "platform-tools" "build-tools;34.0.0" "platforms;android-34"
 
       - name: Build APK with Buildozer
-        env:
-          JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
-          PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:${{ env.PATH }}
         run: |
+          export JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+          export PATH="$JAVA_HOME/bin:$PATH"
           yes | buildozer -v android debug
 
       - name: Upload Android artifact
