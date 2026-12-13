@@ -21,4 +21,10 @@ pyinstaller --clean --noconfirm --onedir --windowed \
   Gannitto_world.py
 cd dist/GannittoWorld
 mkdir _internal/Saves _internal/Saves/Cache _internal/Saves/Mods _internal/Saves/Settings _internal/Saves/Worlds
+cd ..
+mv GannittoWorld ~/Projects/GannittoWorld-Linux
+cd ~/Projects
+rm -r Gannitto_world_build
+tar -cJf GannittoWorld-Linux.tar.xz GannittoWorld-Linux
+rm -r GannittoWorld-Linux
 
