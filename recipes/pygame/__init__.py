@@ -14,7 +14,7 @@ class PygameRecipe(BasePygameRecipe):
 	def build_arch(self, arch):
 		build_dir = self.get_build_dir(arch.arch)
 
-		# 1. Вырезаем вызов SSE2 в C/H файлах
+		# 1. Отключаем x86 SSE2/AVX2 ветки в C/H файлах
 		for rel_path in ['src_c/simd_blitters.h', 'src_c/alphablit.c', 'src_c/surface.c']:
 			fpath = os.path.join(build_dir, rel_path)
 			if os.path.exists(fpath):
@@ -28,23 +28,18 @@ class PygameRecipe(BasePygameRecipe):
 				with open(fpath, 'w', encoding='utf-8') as f:
 					f.write(txt)
 
-		# 2. Добавляем src_c/alphablit.c в шаблон Setup.SDL2.in, из которого p4a генерит Setup
-		for tpl in ['buildconfig/Setup.SDL2.in', 'Setup.in', 'Setup']:
-			fpath = os.path.join(build_dir, tpl)
-			if os.path.exists(fpath):
-				with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
-					setup_txt = f.read()
-				if 'src_c/alphablit.c' not in setup_txt:
-					setup_txt = setup_txt.replace(
-						'src_c/surface.c',
-						'src_c/surface.c src_c/alphablit.c'
-					)
-				with open(fpath, 'w', encoding='utf-8') as f:
-					f.write(setup_txt)
+		# 2. Включаем alphablit.c напрямую в surface.c, чтобы он точно скомпилировался в surface.so
+		surface_c = os.path.join(build_dir, 'src_c', 'surface.c')
+		if os.path.exists(surface_c):
+			with open(surface_c, 'r', encoding='utf-8', errors='ignore') as f:
+				s_txt = f.read()
+			if '#include "alphablit.c"' not in s_txt:
+				s_txt += '\n#include "alphablit.c"\n'
+				with open(surface_c, 'w', encoding='utf-8') as f:
+					f.write(s_txt)
 
 		super().build_arch(arch)
 
 
 recipe = PygameRecipe()
-
 
