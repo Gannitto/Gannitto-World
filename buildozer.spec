@@ -8,8 +8,8 @@ source.dir = .
 source.include_exts = py,png,jpg,jpeg,ttf,ogg,mp3,wav,json,txt
 source.include_patterns = Images/*,Locales/*,Sounds/*,Soundtracks/*
 version = 0.1
-requirements = python3,pygame,numpy,pillow,vnoise,pyjnius
-p4a.branch = develop
+requirements = python3,pygame,numpy==1.26.4,pillow,vnoise,pyjnius
+p4a.branch = master
 orientation = landscape
 fullscreen = 1
 android.permissions = INTERNET,ACCESS_NETWORK_STATE
