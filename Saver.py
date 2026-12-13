@@ -2,6 +2,9 @@ import pickle
 import os
 
 def save_objects(file_path, objects):
+	dir_path = os.path.dirname(file_path)
+	if dir_path:
+		os.makedirs(dir_path, exist_ok=True)
 	with open(file_path, "wb") as file:
 		pickle.dump(objects, file)
 
