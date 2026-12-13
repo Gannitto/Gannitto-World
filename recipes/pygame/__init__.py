@@ -4,7 +4,7 @@ import os
 
 class PygameRecipe(CompiledComponentsPythonRecipe):
 	version = '2.6.1'
-	url = 'https://github.com{version}.tar.gz'
+	url = 'https://' + 'https://github.com' + '{version}.tar.gz'
 	depends = ['sdl2', 'sdl2_image', 'sdl2_mixer', 'sdl2_ttf', 'jpeg', 'png']
 	call_hostpython_via_targetpython = False
 	install_in_hostpython = False
