@@ -6,6 +6,31 @@ from Globals import win
 from Config import Settings, menu_color_medium
 from Functions import text
 
+try:
+	from jnius import autoclass
+	PythonActivity = autoclass('org.kivy.android.PythonActivity')
+	Context = autoclass('android.content.Context')
+	InputMethodManager = autoclass('android.view.inputmethod.InputMethodManager')
+	ANDROID = True
+except Exception:
+	ANDROID = False
+
+def toggle_android_keyboard(show: bool):
+
+	if not ANDROID:
+		return
+	try:
+		activity = PythonActivity.mActivity
+		imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
+		view = activity.getWindow().getDecorView()
+		if show:
+			imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
+		else:
+			imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
+	except Exception as e:
+		print("Keyboard toggle error:", e)
+
+
 pygame.key.set_repeat(500, 50) 
 
 class InputSystem:
@@ -63,6 +88,7 @@ class InputSystem:
 		self.arrow_down_callback = arrow_down_callback
 
 		pygame.key.start_text_input()
+		toggle_android_keyboard(True)
 		pygame.key.set_text_input_rect(pygame.Rect(text_x, text_y, max(text_max_width, 200), max(text_max_height, 50)))
 
 		# Прогоняем начальный текст через общую логику ограничений
@@ -100,6 +126,7 @@ class InputSystem:
 
 		if Settings["Game"]["Telephone control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
 			pygame.key.stop_text_input()
+			toggle_android_keyboard(False)
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
