@@ -86,7 +86,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
             zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev \
-            libssl-dev automake build-essential ccache lbzip2 patch
+            libssl-dev automake build-essential ccache lbzip2 patch \
+            libltdl-dev gettext
+
 
       - name: Install Buildozer and Cython
         run: |
