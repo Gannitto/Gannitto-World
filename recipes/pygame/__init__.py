@@ -1,6 +1,4 @@
 from pythonforandroid.recipe import CompiledComponentsPythonRecipe
-from pythonforandroid.toolchain import shprint
-import sh
 import os
 
 
@@ -14,7 +12,6 @@ class PygameRecipe(CompiledComponentsPythonRecipe):
 	def prebuild_arch(self, arch):
 		super().prebuild_arch(arch)
 		build_dir = self.get_build_dir(arch.arch)
-		# Отключаем SSE2/AVX в конфигураторе pygame, чтобы не тянуть x86 функции на ARM64
 		config_unix = os.path.join(build_dir, 'buildconfig', 'config_unix.py')
 		if os.path.exists(config_unix):
 			with open(config_unix, 'r', encoding='utf-8') as f:
@@ -28,7 +25,6 @@ class PygameRecipe(CompiledComponentsPythonRecipe):
 		if os.path.exists(setup_in):
 			with open(setup_in, 'r', encoding='utf-8') as f:
 				setup_txt = f.read()
-			# Убираем компиляцию x86 SSE2 файлов alphablit/simd
 			lines = [
 				line for line in setup_txt.splitlines()
 				if 'sse2' not in line.lower() and 'avx2' not in line.lower() and 'neon' not in line.lower()
@@ -40,7 +36,6 @@ class PygameRecipe(CompiledComponentsPythonRecipe):
 		env = super().get_recipe_env(arch)
 		env['SDL'] = '2'
 		env['PYGAME_EXTRA_FLAGS'] = '-D__NO_SSE2__ -DPG_NO_SSE2'
-		# Указываем пути к заголовкам и библиотекам SDL2 из bootstrap
 		sdl_include = os.path.join(
 			self.ctx.bootstrap.build_dir, 'jni', 'SDL', 'include'
 		)
