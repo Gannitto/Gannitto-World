@@ -8,7 +8,7 @@ source.dir = .
 source.include_exts = py,png,jpg,jpeg,ttf,ogg,mp3,wav,json,txt
 source.include_patterns = Images/*,Locales/*,Sounds/*,Soundtracks/*
 version = 0.1
-requirements = python3,pygame,numpy==v1.26.4,pillow,vnoise,pyjnius
+requirements = python3==3.11.6,pygame,numpy==v1.26.4,pillow,vnoise,pyjnius
 p4a.branch = master
 orientation = landscape
 fullscreen = 1

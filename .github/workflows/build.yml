@@ -107,9 +107,9 @@ jobs:
         uses: actions/cache@v5
         with:
           path: .buildozer
-          key: ${{ runner.os }}-buildozer-local-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-buildozer-local-py311-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ${{ runner.os }}-buildozer-local-
+            ${{ runner.os }}-buildozer-local-py311-
 
       - name: Prepare main.py entrypoint
         run: |
