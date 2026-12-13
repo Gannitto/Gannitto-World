@@ -1,4 +1,4 @@
-from pythonforandroid.recipes.pygame import PygameRecipe as BasePygameRecipe
+from pythonforandroid.recipes.pygame import Pygame2Recipe as BasePygameRecipe
 
 
 class PygameRecipe(BasePygameRecipe):
