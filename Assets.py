@@ -77,10 +77,10 @@ Portal_2 = load(path + "Images/Objects/Portal 2.png", 128, 256)
 
 Vending_machine_image = load(path + "Images/Objects/Vending machine.png", 304, 560)
 
-arrow_down = load(path + "Images/DOWN.png", 64, convert_alpha=False)
-arrow_left = load(path + "Images/LEFT.png", 64, convert_alpha=False)
-arrow_right = load(path + "Images/RIGHT.png", 64, convert_alpha=False)
-arrow_up = load(path + "Images/UP.png", 64, convert_alpha=False)
+arrow_down = load(path + "Images/DOWN.png", 128, convert_alpha=False)
+arrow_left = load(path + "Images/LEFT.png", 128, convert_alpha=False)
+arrow_right = load(path + "Images/RIGHT.png", 128, convert_alpha=False)
+arrow_up = load(path + "Images/UP.png", 128, convert_alpha=False)
 
 Heart = load(path + "Images/Heart.png", 32)
 web_texture = load(path + "Images/Objects/Piece of web.png", 128)
@@ -178,6 +178,8 @@ Close_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
 Close_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 Reference_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
 Reference_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
+Open_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
+Open_inventory_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 
 select_images = {
 	(512, 512): load(path + "Images/Select/512x512.png", 512),

@@ -30,6 +30,7 @@ def toggle_android_keyboard(show: bool):
 	except Exception as e:
 		print("Keyboard toggle error:", e)
 
+# TODO исправить ввод текста на мобильной версии
 
 pygame.key.set_repeat(500, 50) 
 

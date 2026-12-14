@@ -5,7 +5,7 @@ from Config import menu_color_medium, menu_color_light
 
 class Button:
 
-	def __init__(self, X: int, Y: int, image1: pygame.Surface, image2: pygame.Surface, surface=win, alignment=False, sound=True, cooldown=0.15, info=None, action=None):
+	def __init__(self, X: int, Y: int, image1: pygame.Surface, image2: pygame.Surface, surface=win, alignment=False, sound=True, cooldown=0.15, info=None, action=None, allow_hold=False):
 
 		"""
 		Кнопка.
@@ -20,6 +20,7 @@ class Button:
 		cooldown - Задержка в секундах между срабатываниями (защита от спама)
 		info - Текст всплывающей подсказки
 		action - Функция, которая выполняется после нажатия
+		allow_hold - Разрешать ли зажатие
 		"""
 
 		self.w = image1.get_width()
@@ -46,6 +47,7 @@ class Button:
 		self.info_back = False
 
 		self.action = action
+		self.allow_hold = allow_hold
 		
 		self.hovered = False
 		self.is_pressed = False
@@ -155,6 +157,8 @@ class Button:
 		current_time = pygame.time.get_ticks()
 		if self.hovered and click[0]:
 			self.is_pressed = True
+			if self.allow_hold:
+				return True
 		else:
 			if not click[0]:
 				if self.is_pressed and self.hovered:
@@ -162,3 +166,4 @@ class Button:
 						self.last_trigger_time = current_time
 						return True
 		return False
+

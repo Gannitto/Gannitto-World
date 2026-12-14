@@ -126,4 +126,29 @@ colors = {
 	"Backrooms": (100, 100, 0),
 	"Backrooms2": (100, 80, 0)
 }
+try:
+	from jnius import autoclass
+	from android.runnable import run_on_ui_thread
+
+	PythonActivity = autoclass("org.kivy.android.PythonActivity")
+	View = autoclass("android.view.View")
+
+	@run_on_ui_thread
+	def enable_immersive_mode():
+		activity = PythonActivity.mActivity
+		window = activity.getWindow()
+		decor_view = window.getDecorView()
+		flags = (
+			View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+			| View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+			| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+			| View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+			| View.SYSTEM_UI_FLAG_FULLSCREEN
+			| View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+		)
+		decor_view.setSystemUiVisibility(flags)
+
+	enable_immersive_mode()
+except Exception:
+	pass
 

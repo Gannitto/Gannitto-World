@@ -187,6 +187,7 @@ def start_game():
 		if game.multiplayer:
 			game.events.clear()
 		events = pygame.event.get()
+		game.mobile_control.check_events(events)
 		result = game.input_handler.handle_events(events)
 		if result:
 			return result
@@ -533,7 +534,7 @@ def start_game():
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 
-		game.mobile_control.show_buttons(game)
+		game.mobile_control.show_buttons(dt)
 		game.visual_effects.show_effects(dt)
 
 		# Отображение инвентаря
