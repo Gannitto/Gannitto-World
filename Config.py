@@ -44,3 +44,5 @@ menu_color_light = Settings["Color"]["Menu color light"]
 menu_color_medium = Settings["Color"]["Menu color medium"]
 menu_color_dark = Settings["Color"]["Menu color dark"]
 
+slot_size = 64 * Settings["Display"]["UI scaling"]
+

@@ -21,7 +21,7 @@ class TabMenu:
 		self.buttons_config = [
 			("Craft list slot", "Craft list", 0, Craft_list_slot1, Craft_list_slot2, self._action_craft),
 			("Game menu slot", "Game menu", 1, Game_menu_slot1, Game_menu_slot2, self._action_game_menu),
-			("Menu slot", "Extra info menu", 2, Menu_slot1, Menu_slot2, self._action_menu), # судя по коду, открывает multiplayer
+			("Menu slot", "Extra info menu", 2, Menu_slot1, Menu_slot2, self._action_menu),
 			("Multiplayer slot", "Multiplayer menu", 3, Multiplayer_slot1, Multiplayer_slot2, self._action_multiplayer),
 			("Close slot", "Close", 4, Close_slot1, Close_slot2, self._action_close),
 			("Reference slot", "Reference", 5, Reference_slot1, Reference_slot2, self._action_reference)

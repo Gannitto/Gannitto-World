@@ -84,6 +84,16 @@ class UISystem:
 					lambda: Settings["Display"]["View distance"],
 					lambda v: Settings["Display"].__setitem__("View distance", v)
 				),
+				InputField(
+					400, 0, "UI scaling",
+					lambda: Settings["Display"]["UI scaling"],
+					lambda v: Settings["Display"].__setitem__("UI scaling", v)
+				),
+				InputField(
+					400, 0, "World scaling",
+					lambda: Settings["Display"]["World scaling"],
+					lambda v: Settings["Display"].__setitem__("World scaling", v)
+				),
 			],
 
 		"Languages":

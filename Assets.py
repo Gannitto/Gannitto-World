@@ -1,6 +1,6 @@
 import pygame
 from Globals import path, Width, Height
-from Config import Settings
+from Config import Settings, slot_size
 from Cache import load
 
 def load_textures(path_to_image: str, num: int, size: int, use_cache=True):
@@ -77,10 +77,15 @@ Portal_2 = load(path + "Images/Objects/Portal 2.png", 128, 256)
 
 Vending_machine_image = load(path + "Images/Objects/Vending machine.png", 304, 560)
 
-arrow_down = load(path + "Images/DOWN.png", 128, convert_alpha=False)
-arrow_left = load(path + "Images/LEFT.png", 128, convert_alpha=False)
-arrow_right = load(path + "Images/RIGHT.png", 128, convert_alpha=False)
-arrow_up = load(path + "Images/UP.png", 128, convert_alpha=False)
+arrow_up = load(path + "Images/Buttons/Arrow.png", slot_size)
+arrow_left = pygame.transform.rotate(arrow_up, 90)
+arrow_right = pygame.transform.rotate(arrow_up, -90)
+arrow_down = pygame.transform.rotate(arrow_up, 180)
+
+arrow_up2 = load(path + "Images/Buttons/Arrow 2.png", slot_size)
+arrow_left2 = pygame.transform.rotate(arrow_up2, 90)
+arrow_right2 = pygame.transform.rotate(arrow_up2, -90)
+arrow_down2 = pygame.transform.rotate(arrow_up2, 180)
 
 Heart = load(path + "Images/Heart.png", 32)
 web_texture = load(path + "Images/Objects/Piece of web.png", 128)

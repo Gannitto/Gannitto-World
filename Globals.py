@@ -26,7 +26,9 @@ default_settings = {
 			"Description of the object on hover": True,
 			"Dim screen when turned off": True,
 			"Show intro": True,
-			"View distance": 1
+			"View distance": 1,
+			"UI scaling": 1,
+			"World scaling": 1
 			},
 		"User": {
 			"Nickname": "Player",

@@ -1,5 +1,5 @@
 import pygame
-from Assets import arrow_down, arrow_left, arrow_right, arrow_up, Open_inventory_slot, Open_inventory_slot2
+from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2
 from Classes import Button
 from Globals import Width, Height, win
 from Config import Settings, hot_keys
@@ -11,10 +11,10 @@ class MobileControl:
 
 	def init_buttons(self):
 
-		self.up_b = Button(148, Height - 414, arrow_up, arrow_up, sound=False, cooldown=0, allow_hold=True)
-		self.left_b = Button(10, Height - 276, arrow_left, arrow_left, sound=False, cooldown=0, allow_hold=True)
-		self.down_b = Button(148, Height - 138, arrow_down, arrow_down, sound=False, cooldown=0, allow_hold=True)
-		self.right_b = Button(286, Height - 276, arrow_right, arrow_right, sound=False, cooldown=0, allow_hold=True)
+		self.up_b = Button(148, Height - 414, arrow_up, arrow_up2, sound=False, cooldown=0, allow_hold=True)
+		self.left_b = Button(10, Height - 276, arrow_left, arrow_left2, sound=False, cooldown=0, allow_hold=True)
+		self.down_b = Button(148, Height - 138, arrow_down, arrow_down2, sound=False, cooldown=0, allow_hold=True)
+		self.right_b = Button(286, Height - 276, arrow_right, arrow_right2, sound=False, cooldown=0, allow_hold=True)
 
 	def move_player(self, dx=0, dy=0):
 		self.game.player.dx = dx
