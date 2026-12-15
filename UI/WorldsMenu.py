@@ -175,7 +175,10 @@ class WorldsMenu():
 						self.input_system.stop_input()
 						win_darken(win)
 						self.game.does_lighten = False
-						return self.worlds_menu
+						if len(self.inside_folders) == 0:
+							return self.game.main_menu.main_menu
+						else:
+							return self.worlds_menu
 
 			win.fill(menu_color_light)
 
