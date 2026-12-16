@@ -80,6 +80,8 @@ def shadow(
 default_fill_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
 default_fill_surface.fill((0, 0, 0))
 default_fill_surface.set_alpha(90)
+black_surf = pygame.Surface((Width, Height))
+black_surf.fill((0, 0, 0))
 
 def win_fill(fill_color=(0, 0, 0), alpha: int=90, rect: tuple=(0, 0, Width, Height)):
 
@@ -91,14 +93,14 @@ def win_fill(fill_color=(0, 0, 0), alpha: int=90, rect: tuple=(0, 0, Width, Heig
 	rect - Квадрат заливки, по умолчанию весь экран
 	"""
 
-	if alpha > 0:
-		if fill_color == (0, 0, 0) and alpha == 90 and rect == (0, 0, Width, Height):
-			win.blit(default_fill_surface, (0, 0))
-		else:
-			temp_surface = pygame.Surface(rect[2:4], pygame.SRCALPHA)
-			temp_surface.fill(fill_color)
-			temp_surface.set_alpha(alpha)
-			win.blit(temp_surface, rect[0:2])
+	if alpha <= 0:
+		return
+
+	if fill_color == (0, 0, 0) and alpha == 90 and rect == (0, 0, Width, Height):
+		win.blit(default_fill_surface, (0, 0))
+	else:
+		black_surf.set_alpha(alpha)
+		win.blit(black_surf, rect[0:2], rect)
 
 def win_darken(win: pygame.Surface, screen: pygame.Surface=None, duration: float=0.3):
 	"""
