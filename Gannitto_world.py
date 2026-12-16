@@ -160,7 +160,7 @@ def start_game():
 	game.start_time = time.time()
 	Width, Height = pygame.display.get_surface().get_size()
 
-	game.craft_list_max_offset = (len(inventory.recipes) + 1) * -80 + Height
+	game.craft_list_max_offset = (len(inventory.recipes) + 1) * -(slot_size + 16) + Height
 
 	# Загрузка данных мира
 	if not game.multiplayer or game.multiplayer_role == "Host":
@@ -554,7 +554,7 @@ def start_game():
 
 		game.effects.handle_effects(dt)
 	
-		inventory.draw_item_settings(game)
+		inventory.draw_item_settings()
 
 		# if inventory.whole_inventory[inventory.changed_slot] is not None:
 		# 	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
@@ -674,7 +674,7 @@ def start_game():
 		input_system.handle_input(events)
 		game.chat_tick = max(0, game.chat_tick - dt)
 
-		inventory.show_description(game)
+		inventory.show_description()
 
 		tooltip.draw()
 
