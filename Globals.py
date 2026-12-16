@@ -28,7 +28,9 @@ default_settings = {
 			"Show intro": True,
 			"View distance": 1,
 			"UI scaling": 1,
-			"World scaling": 1
+			"World scaling": 1,
+			"Small font size": 20,
+			"Big font size": 36
 			},
 		"User": {
 			"Nickname": "Player",
@@ -78,8 +80,6 @@ default_settings = {
 
 win = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 Width, Height = pygame.display.get_surface().get_size()
-textInfo = pygame.font.Font(path + "Font.ttf", 18)
-bigTextInfo = pygame.font.Font(path + "Font.ttf", 36)
 
 default_hot_keys = {
 	

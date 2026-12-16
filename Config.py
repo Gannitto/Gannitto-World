@@ -1,3 +1,4 @@
+import pygame
 import copy
 import Saver
 from Globals import default_settings, default_hot_keys, default_statistics, path
@@ -46,3 +47,5 @@ menu_color_dark = Settings["Color"]["Menu color dark"]
 
 slot_size = 64 * Settings["Display"]["UI scaling"]
 
+textInfo = pygame.font.Font(path + "Font.ttf", Settings["Display"]["Small font size"])
+bigTextInfo = pygame.font.Font(path + "Font.ttf", Settings["Display"]["Big font size"])

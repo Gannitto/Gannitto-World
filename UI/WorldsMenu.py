@@ -4,8 +4,8 @@ import os
 from Translator import t
 from Assets import load
 from Functions import win_darken, win_lighten, text, draw_key, animate_click, win_fill
-from Globals import Width, Height, textInfo, win, clock, path
-from Config import Settings, hot_keys, menu_color_medium, menu_color_light, menu_color_dark
+from Globals import Width, Height, win, clock, path
+from Config import Settings, hot_keys, menu_color_medium, menu_color_light, menu_color_dark, textInfo
 from Classes import Button
 
 class WorldsMenu():

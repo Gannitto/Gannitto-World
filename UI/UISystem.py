@@ -96,6 +96,16 @@ class UISystem:
 					400, 0, "World scaling",
 					lambda: Settings["Display"]["World scaling"],
 					lambda v: Settings["Display"].__setitem__("World scaling", v)
+				),
+				InputField(
+					400, 0, "Small font size",
+					lambda: Settings["Display"]["Small font size"],
+					lambda v: Settings["Display"].__setitem__("Small font size", v)
+				),
+				InputField(
+					400, 0, "Big font size",
+					lambda: Settings["Display"]["Big font size"],
+					lambda v: Settings["Display"].__setitem__("Big font size", v)
 				)
 			],
 
@@ -163,7 +173,7 @@ class UISystem:
 				ToggleButton(
 					400, 0, "Mobile control",
 					lambda: Settings["Game"]["Mobile control"],
-					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("UI scaling", (v + 1)))
+					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("UI scaling", (v + 1)), Settings["Display"].__setitem__("Small font size", (36 if v else 20)), Settings["Display"].__setitem__("Big font size", (50 if v else 36)))
 				),
 				InputField(
 					400, 0, "Mouse wheel sensitivity",

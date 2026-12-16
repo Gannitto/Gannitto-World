@@ -27,8 +27,8 @@ from TooltipSystem import TooltipSystem
 from ModLoader import ModLoader
 from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
-from Globals import path, win, Width, Height, textInfo, bigTextInfo, clock, colors
-from Config import Settings, hot_keys, text_color, slot_size
+from Globals import path, win, Width, Height, clock, colors
+from Config import Settings, hot_keys, text_color, slot_size, textInfo, bigTextInfo
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
 from GameState import GameState
@@ -417,7 +417,7 @@ def start_game():
 		for i in range(Settings["Display"]["Distance"]):
 			win.blit(pygame.transform.scale(win, (Width - i * 2, Height - i * 2)), (i, i))
 
-		if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in ("Gun", "Bow") and Settings["Game"]["Telephone control"]:
+		if inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name in ("Gun", "Bow") and Settings["Game"]["Mobile control"]:
 			win.blit(Inventory_slot, (Width - 370, Height - 74))
 			win.blit(inventory.whole_inventory[inventory.changed_slot].image, (Width - 370, Height - 74))
 		
@@ -613,7 +613,7 @@ def start_game():
 		suggestions = []
 		if game.chat_open:
 			win_fill()
-			chat_y = 30 if Settings["Game"]["Telephone control"] else Height - 50
+			chat_y = 30 if Settings["Game"]["Mobile control"] else Height - 50
 			win_fill(rect=(10, chat_y, Width - 20, 40))
 			if input_system.inputting and input_system.input_name == "Chat":
 				suggestions = command_system.get_autocomplete(input_system.input_text)

@@ -44,7 +44,7 @@ class InputSystem:
 				 text_x=0,
 				 text_y=0,
 				 text_color_=menu_color_medium,
-				 text_size=20,
+				 text_size=Settings["Display"]["Small font size"],
 				 text_alignment=False,
 				 text_letter_spacing=10,
 				 text_surface=win,
@@ -125,7 +125,7 @@ class InputSystem:
 		self.arrow_up_callback = None
 		self.arrow_down_callback = None
 
-		if Settings["Game"]["Telephone control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
+		if Settings["Game"]["Mobile control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
 			pygame.key.stop_text_input()
 			toggle_android_keyboard(False)
 

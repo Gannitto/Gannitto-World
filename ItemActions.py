@@ -12,7 +12,7 @@ class ItemActions:
 		match self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name:
 
 			case "Gun":
-				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Telephone control"])):
+				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Mobile control"])):
 					for item_index, slot in enumerate(self.game.inventory.whole_inventory):
 						if slot is not None and slot.name == "Bullet":
 							self.game.inventory.reduce(item_index)
@@ -22,7 +22,7 @@ class ItemActions:
 							break
 
 			case "Bow":
-				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Telephone control"])):
+				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Mobile control"])):
 					for item_index, slot in enumerate(self.game.inventory.whole_inventory):
 						if slot is not None and slot.name == "Arrow":
 							self.game.inventory.reduce(item_index)
@@ -33,13 +33,13 @@ class ItemActions:
 
 			case "Beer":
 
-				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Telephone control"])):
+				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Mobile control"])):
 					self.game.effects.add_effect("Drunk", 180)
 					self.game.inventory.reduce()
 
 			case "Grenade":
 
-				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Telephone control"])):
+				if (self.game.use_item_pressed or (game.click_l and Settings["Game"]["Mobile control"])):
 					self.game.world.projectiles.append(ExplodingProjectile(self.game.player.x, self.game.player.y, game.mouse_x, game.mouse_y, "Grenade", 32, (self.game.player.x + game.mouse_x - Width // 2, self.game.player.y - game.mouse_y + Height // 2)))
 
 					self.game.inventory.reduce()

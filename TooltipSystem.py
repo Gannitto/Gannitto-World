@@ -1,7 +1,7 @@
 import pygame
 from UI.Panel import draw_panel
-from Globals import win, textInfo, bigTextInfo
-from Config import Settings, text_color
+from Globals import win
+from Config import Settings, text_color, textInfo, bigTextInfo
 
 class TooltipSystem:
 	# Константы приоритетов: чем выше число, тем важнее подсказка
