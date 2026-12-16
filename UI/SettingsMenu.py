@@ -210,7 +210,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Display")
 			
 			# Очистка экрана
@@ -293,7 +293,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Languages")
 			
 			# Очистка экрана
@@ -377,7 +377,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("User")
 			
 			# Очистка экрана
@@ -466,7 +466,7 @@ class SettingsMenu():
 						self.set_sound_volume(self.Settings["Sound"]["Sound volume"] / 100)
 
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Sound")
 			
 			# Очистка экрана
@@ -550,7 +550,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Statistics")
 			
 			# Очистка экрана
@@ -900,7 +900,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Game")
 			
 			# Очистка экрана
@@ -984,7 +984,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
-					bias = max(min(bias + event.y * self.Settings["Game"]["Mouse wheel sensitivity"], 0), max_bias)
+					ui_system.update_bias(event.y)
 					ui_system.set_positions("Color")
 			
 			# Очистка экрана

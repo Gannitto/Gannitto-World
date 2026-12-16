@@ -258,6 +258,10 @@ class UISystem:
 		self.max_bias = self.set_positions(section)
 		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
 
+	def update_bias(self, y):
+
+		self.bias = max(min(self.bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
+
 	def set_positions(self, section, start_y=50):
 		
 		y = 0
