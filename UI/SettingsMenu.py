@@ -55,6 +55,8 @@ class SettingsMenu():
 				self.Settings = default_settings
 		else:
 			win.blit(bigTextInfo.render(t("Reset settings"), True, menu_color_medium), (Width - 30 - bigTextInfo.size(t("Reset settings"))[0], 30))
+		if self.Settings["User"]["Developer mode"]: # Временно
+			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 
 	def Help(self):
 

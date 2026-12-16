@@ -638,7 +638,7 @@ class Inventory:
 				for xx in range(0, 10):
 					cell_x = 10 + xx * (slot_size + 16)
 					if cell_x <= mouse_x <= cell_x + slot_size and 10 <= mouse_y <= 10 + slot_size:
-						self.start_cell = xx
+						self.changed_slot = xx
 						return
 
 	def show_description(self):

@@ -126,6 +126,8 @@ def win_darken(win: pygame.Surface, screen: pygame.Surface=None, duration: float
 		
 		win.blit(screen, (0, 0))
 		win_fill(alpha=current_alpha)
+		if Settings["User"]["Developer mode"]: # Временно
+			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 		pygame.display.update()
 		clock.tick(60)
 
@@ -155,6 +157,8 @@ def win_lighten(win: pygame.Surface, screen: pygame.Surface=None, duration: floa
 		
 		win.blit(screen, (0, 0))
 		win_fill(alpha=max(current_alpha, 0))
+		if Settings["User"]["Developer mode"]: # Временно
+			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 		pygame.display.update()
 		clock.tick(60)
 
