@@ -161,9 +161,9 @@ class UISystem:
 					lambda v: Settings["Game"].__setitem__("Automatically pick up items", v)
 				),
 				ToggleButton(
-					400, 0, "Telephone control",
-					lambda: Settings["Game"]["Telephone control"],
-					lambda v: Settings["Game"].__setitem__("Telephone control", v)
+					400, 0, "Mobile control",
+					lambda: Settings["Game"]["Mobile control"],
+					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("UI scaling", (v + 1)))
 				),
 				InputField(
 					400, 0, "Mouse wheel sensitivity",

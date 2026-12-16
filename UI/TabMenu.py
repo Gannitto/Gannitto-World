@@ -8,7 +8,7 @@ from Assets import (Craft_list_slot1, Craft_list_slot2, Game_menu_slot1, Game_me
 					Close_slot1, Close_slot2, Reference_slot1, Reference_slot2)
 from Functions import text, win_darken, animate_click, win_fill
 from Globals import win, Width, Height, clock
-from Config import Settings, hot_keys
+from Config import Settings, hot_keys, slot_size
 
 class TabMenu:
 	def __init__(self, game, save, music_channel):
@@ -79,7 +79,7 @@ class TabMenu:
 					sys.exit()
 				if event.type == pygame.MOUSEBUTTONUP:
 					release = True
-				if event.type == pygame.KEYUP and event.key == hot_keys["Close"]:
+				if event.type == pygame.KEYUP and event.key in (hot_keys["Close"], hot_keys["TAB menu"]):
 					is_closing = True
 					display_speed = 7
 
@@ -115,7 +115,7 @@ class TabMenu:
 				btn_y = center_y + math.sin(angle) * radius
 
 				# Проверка наведения мыши (хитбокс 64x64 вокруг btn_x, btn_y)
-				is_hovered = (btn_x - 32 < mouse_x < btn_x + 32) and (btn_y - 32 < mouse_y < btn_y + 32)
+				is_hovered = (btn_x - slot_size // 2 < mouse_x < btn_x + slot_size // 2) and (btn_y - slot_size // 2 < mouse_y < btn_y + slot_size // 2)
 
 				# Управление состояниями анимации слота
 				anim_data = self.game.inventory.special_slot_animations.get(slot_name, [False, 0, 10])
@@ -149,17 +149,17 @@ class TabMenu:
 
 				# Отрисовка иконки кнопки
 				if anim_data[0] and Settings["Display"]["Inventory slots animation"]:
-					size = max(1, int(64 - anim_data[2])) # Защита от нулевого/отрицательного размера scale
+					size = max(1, int(slot_size - anim_data[2])) # Защита от нулевого/отрицательного размера scale
 					try:
 						scaled_img = pygame.transform.scale(img2, (size, size))
 						win.blit(scaled_img, (btn_x - size // 2, btn_y - size // 2))
 					except pygame.error:
-						win.blit(img2, (btn_x - 32, btn_y - 32))
+						win.blit(img2, (btn_x - slot_size // 2, btn_y - slot_size // 2))
 				else:
-					win.blit(img1, (btn_x - 32, btn_y - 32))
+					win.blit(img1, (btn_x - slot_size // 2, btn_y - slot_size // 2))
 
 				# Отрисовка подписи к кнопке
-				text(t(text_key), btn_x, btn_y + 40, alignment=True)
+				text(t(text_key), btn_x, btn_y + slot_size // 2 + 8, alignment=True)
 
 			pygame.display.update()
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)

@@ -2,7 +2,7 @@ import pygame
 from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2
 from Classes import Button
 from Globals import Width, Height, win
-from Config import Settings, hot_keys
+from Config import Settings, hot_keys, slot_size
 
 class MobileControl:
 	def __init__(self, game):
@@ -27,19 +27,15 @@ class MobileControl:
 
 	def show_buttons(self, dt):
 
-		if not Settings["Game"]["Telephone control"]:
+		if not Settings["Game"]["Mobile control"]:
 			return
 
 		self.up_b.main(lambda: self.move_player(dy=1))
 		self.left_b.main(lambda: self.move_player(dx=-1))
 		self.down_b.main(lambda: self.move_player(dy=-1))
 		self.right_b.main(lambda: self.move_player(dx=1))
-		if self.game.inventory_open:
-			win.blit(Open_inventory_slot2, (890, 10))
-			if 890 <= self.game.mouse_x <= 954 and 10 <= self.game.mouse_y <= 74 and self.game.click_l:
-				self.game.inventory_open = False
-		else:
-			win.blit(Open_inventory_slot, (810, 10))
-			if 810 <= self.game.mouse_x <= 874 and 10 <= self.game.mouse_y <= 74 and self.game.click_l:
-				self.game.inventory_open = True
+		win.blit(Open_inventory_slot2 if self.game.inventory_open else Open_inventory_slot, (10 + 10 * (slot_size + 16), 10))
+
+		if 10 + 10 * (slot_size + 16) <= self.game.mouse_x <= 10 + 11 * (slot_size + 16) and 10 <= self.game.mouse_y <= 10 + slot_size and self.game.release:
+			self.game.inventory_open = not self.game.inventory_open
 	

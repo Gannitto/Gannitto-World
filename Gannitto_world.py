@@ -28,7 +28,7 @@ from ModLoader import ModLoader
 from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
 from Globals import path, win, Width, Height, textInfo, bigTextInfo, clock, colors
-from Config import Settings, hot_keys, text_color
+from Config import Settings, hot_keys, text_color, slot_size
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
 from GameState import GameState
@@ -566,7 +566,7 @@ def start_game():
 
 			draw_panel(
 				x=10,
-				y=320 if game.inventory_open else 80,
+				y=(slot_size + 16) * 4 + 10 if game.inventory_open else slot_size + 26,
 				lines=lines,
 				padding=6
 			)

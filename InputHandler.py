@@ -32,7 +32,7 @@ class InputHandler:
 			
 			elif event.type == pygame.MOUSEWHEEL and not any((self.game.item_settings_open, self.game.ron.window[0], self.game.in_motherboard)):
 				if self.game.craft_list_open:
-					self.game.craft_list_offset = max((min(self.game.craft_list_offset + event.y * Settings["Game"][2], 0)), self.game.craft_list_max_offset)
+					self.game.craft_list_offset = max((min(self.game.craft_list_offset + event.y * Settings["Game"]["Mouse wheel sensitivity"], 0)), self.game.craft_list_max_offset)
 				else:
 					self.game.inventory.changed_slot -= event.y
 					if self.game.inventory.changed_slot > 9: self.game.inventory.changed_slot = 0

@@ -40,7 +40,7 @@ default_settings = {
 			},
 		"Game": {
 			"Automatically pick up items": True,
-			"Telephone control": False,
+			"Mobile control": False,
 			"Mouse wheel sensitivity": 100,
 			"Cursor blink rate": 0.7
 			},

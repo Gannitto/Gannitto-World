@@ -4,10 +4,9 @@ import json
 import math
 from itertools import product
 from Assets import load, Inventory_slot, Changed_inventory_slot, Object_inventory_slot, Tool_inventory_slot, Split_items1, Split_items2, Compact_inventory1, Compact_inventory2, Craft_list_inventory_slot, Changed_craft_list_inventory_slot, Heart
-from UI.Panel import draw_panel
 from Functions import win_fill, draw_key, text, get_text_height
 from Globals import path, win, Width, Height, textInfo, bigTextInfo
-from Config import Settings, text_color
+from Config import Settings, text_color, slot_size
 from TooltipSystem import TooltipSystem
 from Translator import t
 
@@ -25,7 +24,7 @@ class Resource:
 		self.amount = 0
 		self.settings = []
 		self.image_path = image_path or path + "Images/Items/" + name + ".png"
-		self.image = load(self.image_path, 64)
+		self.image = load(self.image_path, slot_size)
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 		self.special_info = special_info
 		self.max_stack = max_stack
@@ -43,7 +42,7 @@ class Resource:
 	def __setstate__(self, state):
 
 		self.__dict__.update(state)
-		self.image = load(self.image_path, 64)
+		self.image = load(self.image_path, slot_size)
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 
 class Recipe:
@@ -262,17 +261,17 @@ class Inventory:
 		"""Рисует весь инвентарь"""
 
 		cell_x = cell_y = 10
-		for cell in self.whole_inventory:
+		for slot, cell in enumerate(self.whole_inventory):
 			if cell is not None:
 				win.blit(cell.image, (cell_x, cell_y))
 				if cell.amount > 1:
 					win.blit(textInfo.render(str(cell.amount), True, (0, 150, 0)), (cell_x + 10, cell_y + 42))
-			cell_x += 80
-			if cell_x == 810:
+			cell_x += slot_size + 16
+			if (slot + 1) % 10 == 0:
 				cell_x = 10
-				cell_y += 80
+				cell_y += slot_size + 16
 		cell_x = 170
-		win.blit(Inventory_slot, (170, 250))
+		win.blit(Inventory_slot, ((slot_size + 16) * 2 + 10, (slot_size + 16) * 3 + 10))
 		i = -1
 		
 		for cell in self.craft_images_list:
@@ -280,35 +279,31 @@ class Inventory:
 			if cell is None:
 				break
 			else:
-				win.blit(cell, (cell_x, 250))
+				win.blit(cell, (cell_x, (slot_size + 16) * 3 + 10))
 				if self.craft_amounts_list != [None] * 7 and self.craft_amounts_list[i] > 1:
 					win.blit(textInfo.render(str(self.craft_amounts_list[i]), True, (0, 150, 0)), (cell_x + 10, 292))
-				cell_x += 80
-				win.blit(Inventory_slot, (cell_x, 250))
+				cell_x += slot_size + 16
+				win.blit(Inventory_slot, (cell_x, (slot_size + 16) * 3 + 10))
 	
 	def draw_panel(self):
 		
 		"""Draws the top panel"""
 
-		i = 0
 		cell_x = cell_y = 10
-		for cell in self.whole_inventory:
-			i += 1
-			if i == 11:
-				break
+		for cell in self.whole_inventory[:10]:
 			if cell is not None:
 				win.blit(cell.image, (cell_x, cell_y))
 				if cell.amount > 1:
 					win.blit(textInfo.render(str(cell.amount), True, (0, 150, 0)), (cell_x + 10, cell_y + 42))
-			cell_x += 80
+			cell_x += slot_size + 16
 	
 	def set_start_cell(self, game):
 
 		for yy in range(0, 3):
 			for xx in range(0, 10):
-				cell_x = 10 + xx * 80
-				cell_y = 10 + yy * 80
-				if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
+				cell_x = 10 + xx * (slot_size + 16)
+				cell_y = 10 + yy * (slot_size + 16)
+				if cell_x <= game.mouse_x <= cell_x + slot_size and cell_y <= game.mouse_y <= cell_y + slot_size:
 					self.start_cell = yy * 10 + xx
 					return
 
@@ -321,15 +316,15 @@ class Inventory:
 
 		for yy in range(0, 3):
 			for xx in range(0, 10):
-				cell_x = 10 + xx * 80
-				cell_y = 10 + yy * 80
-				if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
+				cell_x = 10 + xx * (slot_size + 16)
+				cell_y = 10 + yy * (slot_size + 16)
+				if cell_x <= game.mouse_x <= cell_x + slot_size and cell_y <= game.mouse_y <= cell_y + slot_size:
 					self.end_cell = yy * 10 + xx
 					self.end_cell_inventory = 0
 		
 		for X in range(2, 9):
-			cell_x = 10 + X * 80
-			if cell_x <= game.mouse_x <= cell_x + 64 and 250 <= game.mouse_y <= 314:
+			cell_x = 10 + X * (slot_size + 16)
+			if cell_x <= game.mouse_x <= cell_x + slot_size and 250 <= game.mouse_y <= 314:
 				self.end_cell = X - 2
 				self.end_cell_inventory = 1
 		return self.swap_cells()
@@ -433,10 +428,10 @@ class Inventory:
 			if Settings["Display"]["Inventory slots animation"]:
 				for yy, xx in product(range(0, 3), range(0, 10)):
 					
-					cell_x = 10 + xx * 80
-					cell_y = 10 + yy * 80
+					cell_x = 10 + xx * (slot_size + 16)
+					cell_y = 10 + yy * (slot_size + 16)
 				
-					if cell_x <= mouse_x <= cell_x + 64 and cell_y <= mouse_y <= cell_y + 64:
+					if cell_x <= mouse_x <= cell_x + slot_size and cell_y <= mouse_y <= cell_y + slot_size:
 						if self.slot_animations[yy * 10 + xx][0]:
 							if self.slot_animations[yy * 10 + xx][1] < dt * 150:
 								self.slot_animations[yy * 10 + xx][1] += dt * 30
@@ -459,23 +454,23 @@ class Inventory:
 				else:
 					
 					if self.slot_animations[slot][0]:
-						try:win.blit(pygame.transform.scale(Inventory_slot, (64 - self.slot_animations[slot][2], 64 - self.slot_animations[slot][2])), (slot_x, slot_y))
-						except: win.blit(pygame.transform.scale(Inventory_slot, (64, 64)), (slot_x, slot_y))
+						try:win.blit(pygame.transform.scale(Inventory_slot, (slot_size - self.slot_animations[slot][2], slot_size - self.slot_animations[slot][2])), (slot_x, slot_y))
+						except: win.blit(Inventory_slot, (slot_x, slot_y))
 
 					else:
-						win.blit(pygame.transform.scale(Inventory_slot, (64, 64)), (slot_x, slot_y))
+						win.blit(Inventory_slot, (slot_x, slot_y))
 						
-				slot_x += 80
-				if slot_x == 810:
+				slot_x += slot_size + 16
+				if (slot + 1) % 10 == 0:
 					slot_x = 10
-					slot_y += 80
+					slot_y += slot_size + 16
 			
-			win.blit(Object_inventory_slot, (10, 250))
+			win.blit(Object_inventory_slot, (10, (slot_size + 16) * 3 + 10))
 			
 			if need_object is not None:
 				win.blit(self.resources[need_object].image, (10, 250))
 
-			win.blit(Tool_inventory_slot, (90, 250))
+			win.blit(Tool_inventory_slot, (slot_size + 26, (slot_size + 16) * 3 + 10))
 
 			item_to_get = self.check_recipies(need_object)
 			
@@ -515,13 +510,13 @@ class Inventory:
 
 			if self.special_slot_animations["Split items slot"][0] or self.Split_items:
 				try:
-					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Split_items2, (64 - self.special_slot_animations["Split items slot"][2], 64 - self.special_slot_animations["Split items slot"][2])), (810, 10))
-					else: win.blit(pygame.transform.scale(Split_items2, (64, 64)), (810, 10))
-				except: win.blit(pygame.transform.scale(Split_items2, (64, 64)), (810, 10))
+					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Split_items2, (slot_size - self.special_slot_animations["Split items slot"][2], slot_size - self.special_slot_animations["Split items slot"][2])), (810, 10))
+					else: win.blit(Split_items2, (810, 10))
+				except: win.blit(Split_items2, (810, 10))
 				self.game.tooltip.set(t("Split items"), priority=TooltipSystem.PRIORITY_UI)
 			
 			else:
-				win.blit(pygame.transform.scale(Split_items1, (64, 64)), (810, 10))
+				win.blit(Split_items1, (810, 10))
 			
 			# Сжатие инвентаря
 			
@@ -545,19 +540,19 @@ class Inventory:
 
 			if self.special_slot_animations["Compact inventory slot"][0]:
 				try:
-					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Compact_inventory2, (64 - self.special_slot_animations["Compact inventory slot"][2], 64 - self.special_slot_animations["Compact inventory slot"][2])), (810, 170))
-					else: win.blit(pygame.transform.scale(Compact_inventory2, (64, 64)), (810, 170))
-				except: win.blit(pygame.transform.scale(Compact_inventory2, (64, 64)), (810, 170))
+					if Settings["Display"]["Inventory slots animation"]: win.blit(pygame.transform.scale(Compact_inventory2, (slot_size - self.special_slot_animations["Compact inventory slot"][2], slot_size - self.special_slot_animations["Compact inventory slot"][2])), (10 + 10 * (slot_size + 16), 10 + (16 + slot_size) * 2))
+					else: win.blit(Compact_inventory2, (10 + 10 * (slot_size + 16), 10 + (16 + slot_size) * 2))
+				except: win.blit(Compact_inventory2, (10 + 10 * (slot_size + 16), 10 + (16 + slot_size) * 2))
 				self.game.tooltip.set(t("Compact inventory"), priority=TooltipSystem.PRIORITY_UI)
 			
 			else:
-				win.blit(pygame.transform.scale(Compact_inventory1, (64, 64)), (810, 170))
+				win.blit(Compact_inventory1, (10 + 10 * (slot_size + 16), 10 + (16 + slot_size) * 2))
 
 			self.draw_whole()
 			
 			if self.game.craft_list_open:
 
-				win.blit(Changed_craft_list_inventory_slot, (810, 90))
+				win.blit(Changed_craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
 				win_fill(rect=(970, 0, Width - 970, Height))
 					
 				for cell_y, recipe in enumerate(self.recipes):
@@ -608,12 +603,12 @@ class Inventory:
 					self.special_slot_animations["Craft list slot"][1] += dt * 30
 
 				if self.special_slot_animations["Craft list slot"][0] and Settings["Display"]["Inventory slots animation"]:
-					try:win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (64 - self.special_slot_animations["Craft list slot"][2], 64 - self.special_slot_animations["Craft list slot"][2])), (810, 90))
-					except: win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (64, 64)), (810, 90))
+					try:win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (slot_size - self.special_slot_animations["Craft list slot"][2], slot_size - self.special_slot_animations["Craft list slot"][2])), (10 + 10 * (slot_size + 16), 26 + slot_size))
+					except: win.blit(Changed_craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
 					self.game.tooltip.set(t("Craft list"), priority=TooltipSystem.PRIORITY_UI)
 			
 				else:
-					win.blit(pygame.transform.scale(Craft_list_inventory_slot, (64, 64)), (810, 90))
+					win.blit(Craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
 
 			if self.game.alt_pressed:
 				draw_key(" I ", 42, 344)
@@ -631,8 +626,8 @@ class Inventory:
 				self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
 
 			for slot_x in range(10):
-				if slot_x == self.changed_slot: win.blit(Changed_inventory_slot, (slot_x * 80 + 10, 10))
-				else: win.blit(Inventory_slot, (slot_x * 80 + 10, 10))
+				if slot_x == self.changed_slot: win.blit(Changed_inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
+				else: win.blit(Inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
 
 			self.draw_panel()
 			
@@ -661,10 +656,10 @@ class Inventory:
 					text_height += 84
 				
 				for yy, xx in product(range(0, 3), range(0, 10)):
-					cell_x = 10 + xx * 80
-					cell_y = 10 + yy * 80
-					if cell_x <= game.mouse_x <= cell_x + 64 and cell_y <= game.mouse_y <= cell_y + 64:
-						win_fill(rect=(cell_x, cell_y, 64, 64))
+					cell_x = 10 + xx * (slot_size + 16)
+					cell_y = 10 + yy * (slot_size + 16)
+					if cell_x <= game.mouse_x <= cell_x + slot_size and cell_y <= game.mouse_y <= cell_y + slot_size:
+						win_fill(rect=(cell_x, cell_y, slot_size, slot_size))
 						break
 
 				pygame.draw.rect(win, text_color, (game.mouse_x, game.mouse_y, Width // 3 + 40, text_height))
@@ -687,7 +682,7 @@ class Inventory:
 
 				pygame.draw.rect(win, text_color, (100, 100, Width - 200, Height - 200))
 				pygame.draw.rect(win, (0, 150, 0), (100, 100, Width - 200, Height - 200), 10)
-				win.blit(pygame.transform.scale2x(self.whole_inventory[self.changed_slot].image), (Width // 2 - 64, 130))
+				win.blit(pygame.transform.scale2x(self.whole_inventory[self.changed_slot].image), (Width // 2 - slot_size, 130))
 				pygame.draw.line(win, (0, 150, 0), (150, 308), (Width - 150, 308), 10)
 				win.blit(textInfo.render(t("Only wire"), True, (0, 150, 0)), (130, 348))
 				win.blit(textInfo.render(t("All mechanisms"), True, (0, 150, 0)), (Width // 2 - textInfo.size(t("All mechanisms"))[0] // 2, 348))
