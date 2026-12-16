@@ -560,7 +560,7 @@ def start_game():
 		inventory.draw_item_settings()
 
 		# if inventory.whole_inventory[inventory.changed_slot] is not None:
-		# 	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
+		#	text(t("Item name " + inventory.whole_inventory[inventory.changed_slot].name), 10, 320 if game.inventory_open else 80)
 		if inventory.whole_inventory[inventory.changed_slot] is not None:
 			item_title = t("Item name " + inventory.whole_inventory[inventory.changed_slot].name)
 			lines = [(item_title, text_color)]
@@ -743,5 +743,17 @@ def main():
 			show_error_window(e)
 
 if __name__ == "__main__":
-	main()
+	if Settings["User"]["Developer mode"]:
+		import cProfile, pstats
+		profiler = cProfile.Profile()
+		profiler.enable()
+		try:
+			main()
+		finally:
+			profiler.disable()
+			with open(path + "profile_log.txt", "w") as f:
+				stats = pstats.Stats(profiler, stream=f).sort_stats("tottime")
+				stats.print_stats(30)
+	else:
+		main()
 
