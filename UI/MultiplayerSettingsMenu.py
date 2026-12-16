@@ -32,8 +32,7 @@ class MultiplayerSettingsMenu():
 
 		create_world = False
 		release = False
-		max_bias = -ui_system._set_positions(0, "Multiplayer settings menu")
-		max_bias = (max_bias + Height - 103) * max_bias > Height - 103
+		ui_system.load_page("Multiplayer settings menu")
 
 		while True:
 			

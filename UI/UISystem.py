@@ -1,5 +1,5 @@
 import pygame
-from UI.ElementsUI import DropdownList, ToggleButton, InputField, ColorInputField, Button
+from UI.ElementsUI import DropdownList, ToggleButton, InputField, ColorInputField, Button, TouchScroller
 from Globals import win, Width, Height
 from Config import Settings, statistics, menu_color_light, menu_color_medium
 
@@ -9,6 +9,9 @@ class UISystem:
 
 		# Создаем все элементы интерфейса
 		self.create_elements()
+		self.bias = 0
+		self.max_bias = 0
+		self.scroller = TouchScroller()
 		
 	def create_elements(self):
 
@@ -93,7 +96,7 @@ class UISystem:
 					400, 0, "World scaling",
 					lambda: Settings["Display"]["World scaling"],
 					lambda v: Settings["Display"].__setitem__("World scaling", v)
-				),
+				)
 			],
 
 		"Languages":
@@ -251,21 +254,24 @@ class UISystem:
 			]
 		}
 
-	def _set_positions(self, bias, section, start_y=50):
+	def load_page(self, section):
+		self.max_bias = self.set_positions(section)
+		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
+
+	def set_positions(self, section, start_y=50):
 		
 		y = 0
 		for element in self.elements[section]:
 			y += 80
-			element.y = start_y + bias + y
-			element.rect.y = start_y + bias + y
+			element.y = start_y + self.bias + y
+			element.rect.y = start_y + self.bias + y
 			if hasattr(element, "right_rect"):
-				element.right_rect.y = start_y + bias + y
+				element.right_rect.y = start_y + self.bias + y
 			if hasattr(element, "rects"):
 				for rect in element.rects:
-					rect.y = start_y + bias + y
+					rect.y = start_y + self.bias + y
 			if hasattr(element, "handle_keyboard") and element.is_active:
 				element.update_text_pos()
-
 		return y
 		
 	def handle_events(self, events, mouse_x, mouse_y, release, section):
@@ -277,40 +283,39 @@ class UISystem:
 			if hasattr(element, "handle_keyboard"):
 				element.handle_keyboard(events)
 		
+		self.bias = self.scroller.handle_events(events, self.bias, self.max_bias)
+
 		for event in events:
 			
-			# Обработка кликов
 			if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-				for element in current_elements:
-					element.handle_click(mouse_x, mouse_y, release)
+				if self.scroller.can_click():
+					for element in current_elements:
+						element.handle_click(mouse_x, mouse_y, release)
 	
-	def draw(self, section, bias: int = 0, max_bias: int = 0, show_settings_lines: bool = True):
+	def draw(self, section, show_settings_lines: bool = True):
 
-		self.draw_labels()
-		
 		# Отрисовка элементов текущей страницы
 		for element in self.elements[section]:
 			element.draw()
 		if show_settings_lines:
-			self.show_settings_elements(bias, max_bias)
+			self.show_settings_elements()
+			self.show_scrollbar()
 
-	def draw_labels(self):
-		# Отрисовка текстовых меток для элементов TODO
-		pass
-
-	def show_settings_elements(self, bias, max_bias):
+	def show_settings_elements(self):
 		
 		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
 		pygame.draw.rect(win, menu_color_medium, (-8, 100, 373, Height), 8)
 		pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
 
+	def show_scrollbar(self):
+
 		visible_height = Height - 103
-		content_height = visible_height + abs(max_bias)
+		content_height = visible_height + abs(self.max_bias)
 		scrollbar_height = Height - 103
 
 		bar_height = max(scrollbar_height * (visible_height / content_height), 20)
 		max_scroll = content_height - visible_height
-		scroll_rel = abs(bias) / max_scroll if max_scroll > 0 else 0
+		scroll_rel = min(abs(self.bias) / max_scroll, 1.0) if max_scroll > 0 else 0
 		bar_y = 103 + scroll_rel * (scrollbar_height - bar_height)
 		
 		pygame.draw.rect(win, menu_color_medium, (Width - 10, bar_y, 10, bar_height))

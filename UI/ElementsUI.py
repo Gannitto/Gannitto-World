@@ -288,4 +288,53 @@ class Button(UIElement):
 			self.callback()
 			return True
 		return False
+import pygame
+
+class TouchScroller:
+	def __init__(self, drag_threshold=15):
+		self.is_touching = False
+		self.is_dragging = False
+		self.start_y = 0
+		self.last_y = 0
+		self.drag_threshold = drag_threshold  # Сколько пикселей нужно провести, чтобы считать это свайпом
+
+	def handle_events(self, events, bias, max_bias):
+		"""
+		Обновляет смещение (bias) при свайпе.
+		Возвращает новое значение bias.
+		"""
+
+		for event in events:
+			if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+				self.is_touching = True
+				self.is_dragging = False
+				self.start_y = event.pos[1]
+				self.last_y = event.pos[1]
+
+			elif event.type == pygame.MOUSEMOTION and self.is_touching:
+				current_y = event.pos[1]
+				dy = current_y - self.last_y
+
+				# Проверяем, превышен ли порог, чтобы отличить свайп от обычного нажатия
+				if not self.is_dragging and abs(current_y - self.start_y) > self.drag_threshold:
+					self.is_dragging = True
+
+				if self.is_dragging:
+					bias += dy
+					# Ограничиваем прокрутку границами (предполагается, что max_bias <= 0)
+					bias = max(max_bias, min(0, bias))
+					self.last_y = current_y
+
+			elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+				self.is_touching = False
+
+		return bias
+
+	def can_click(self):
+		"""
+		Возвращает True, если палец отпустили без свайпа (значит, это был клик).
+		"""
+		was_dragging = self.is_dragging
+		self.is_dragging = False
+		return not was_dragging
 
