@@ -519,6 +519,8 @@ def start_game():
 					))
 					update_ceilings_collapse(game, affected_ceilings)
 
+		game.visual_effects.show_effects(dt)
+
 		# Дальше идёт отображение интерфейса
 
 		if player.hovered_object is not None:
@@ -534,8 +536,9 @@ def start_game():
 				priority=TooltipSystem.PRIORITY_OBJECT
 			)
 
-		game.mobile_control.show_buttons(dt)
-		game.visual_effects.show_effects(dt)
+		result = game.mobile_control.show_buttons(dt)
+		if result:
+			return result
 
 		# Отображение инвентаря
 

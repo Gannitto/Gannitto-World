@@ -117,3 +117,10 @@ class GameState:
 			if self.visible_suggestions_start_index + self.max_suggestions_num <= self.suggestion_index:
 				self.visible_suggestions_start_index += 1
 
+	def open_chat(self, input_text=""):
+
+		self.chat_open = True
+		self.suggestion_index = 0
+		chat_y = 40 if Settings["Game"]["Telephone control"] else Height - 40
+		self.input_system.start_input("Chat", 20, chat_y, (255, 255, 255), input_text=input_text, tab_callback=self.handle_chat_tab, arrow_up_callback=self.handle_chat_arrow_up, arrow_down_callback=self.handle_chat_arrow_down)
+

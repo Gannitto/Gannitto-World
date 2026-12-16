@@ -161,6 +161,12 @@ Reference_slot2 = load(path + "Images/Slots/Reference slot 2.png", slot_size).co
 Open_inventory_slot = load(path + "Images/Slots/Open inventory slot.png", slot_size).convert_alpha()
 Open_inventory_slot2 = load(path + "Images/Slots/Open inventory slot 2.png", slot_size).convert_alpha()
 
+Chat_slot1 = load(path + "Images/Slots/Chat slot.png", slot_size).convert_alpha()
+Chat_slot2 = load(path + "Images/Slots/Chat slot 2.png", slot_size).convert_alpha()
+
+Tab_menu_slot1 = load(path + "Images/Slots/TAB menu slot.png", slot_size).convert_alpha()
+Tab_menu_slot2 = load(path + "Images/Slots/TAB menu slot 2.png", slot_size).convert_alpha()
+
 Inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
 Changed_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
 Craft_list_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
@@ -185,6 +191,10 @@ Reference_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
 Reference_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 Open_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
 Open_inventory_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
+Chat_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
+Chat_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
+Tab_menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
+Tab_menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 
 select_images = {
 	(512, 512): load(path + "Images/Select/512x512.png", 512),
