@@ -168,7 +168,31 @@ def start_game():
 
 	game.mod_loader.api.trigger("on_world_load")
 
+	import cProfile
+	import pstats
+	profiler = cProfile.Profile()
+	prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
+	prof_timer = time.time()
+
 	while True:
+		now = time.time()
+
+		# 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
+		if prof_state == "wait" and now - prof_timer >= 5.0:
+			print("################### Профайлинг начат. Ждём 10 сек")
+			profiler.enable()
+			prof_state = "running"
+			prof_timer = now
+
+		# 2. Записываем 10 секунд чистого геймплея и сохраняем отчет
+		elif prof_state == "running" and now - prof_timer >= 10.0:
+			print("################### Профайлинг завершён")
+			profiler.disable()
+			prof_state = "done"
+			with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
+				stats = pstats.Stats(profiler, stream=f)
+				stats.sort_stats("tottime")
+				stats.print_stats(50)
 
 		game.mouse_x, game.mouse_y = pygame.mouse.get_pos()
 		mouse_x = game.mouse_x
@@ -731,7 +755,7 @@ def main():
 	if Settings["Display"]["Show intro"]:
 		pass # TODO сделать интро
 
-	if Settings["User"]["Nickname"]:
+	if Settings["User"]["Developer mode"]:
 		loop()
 	else:
 		try:
@@ -743,16 +767,5 @@ def main():
 			show_error_window(e)
 
 if __name__ == "__main__":
-	if Settings["User"]["Developer mode"]:
-		import io, pstats, cProfile
-		profiler = cProfile.Profile()
-		profiler.enable()
-		s = io.StringIO()
-		stats = pstats.Stats(profiler, stream=s).sort_stats("tottime")
-		stats.print_stats(30)
-		game.profiler = profiler
-		print(s.getvalue())
-		main()
-	else:
-		main()
+	main()
 
