@@ -744,16 +744,15 @@ def main():
 
 if __name__ == "__main__":
 	if Settings["User"]["Developer mode"]:
-		import cProfile, pstats
+		import io, pstats, cProfile
 		profiler = cProfile.Profile()
 		profiler.enable()
-		try:
-			main()
-		finally:
-			profiler.disable()
-			with open(path + "profile_log.txt", "w") as f:
-				stats = pstats.Stats(profiler, stream=f).sort_stats("tottime")
-				stats.print_stats(30)
+		s = io.StringIO()
+		stats = pstats.Stats(profiler, stream=s).sort_stats("tottime")
+		stats.print_stats(30)
+		game.profiler = profiler
+		print(s.getvalue())
+		main()
 	else:
 		main()
 

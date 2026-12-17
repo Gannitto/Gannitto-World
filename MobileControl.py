@@ -38,6 +38,11 @@ class MobileControl:
 		win.blit(Open_inventory_slot2 if self.game.inventory_open else Open_inventory_slot, (10 + 10 * (slot_size + 16), 10))
 		if 10 + 10 * (slot_size + 16) <= self.game.mouse_x <= 10 + 11 * (slot_size + 16) and 10 <= self.game.mouse_y <= 10 + slot_size and self.game.release:
 			self.game.inventory_open = not self.game.inventory_open
+			if Settings["User"]["Developer mode"]:
+				if self.game.inventory_open:
+					self.game.profiler.enable()
+				else:
+					self.game.profiler.disable()
 
 		if Width - slot_size - 10 <= self.game.mouse_x <= Width - 10 and Height - slot_size - 10 <= self.game.mouse_y <= Height - 10 and self.game.release:
 			win.blit(Tab_menu_slot2, (Width - slot_size - 10, Height - slot_size - 10))
