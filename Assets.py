@@ -87,16 +87,6 @@ arrow_left2 = pygame.transform.rotate(arrow_up2, 90)
 arrow_right2 = pygame.transform.rotate(arrow_up2, -90)
 arrow_down2 = pygame.transform.rotate(arrow_up2, 180)
 
-big_arrow_up = load(path + "Images/Buttons/Arrow.png", slot_size * 2)
-big_arrow_left = pygame.transform.rotate(big_arrow_up, 90)
-big_arrow_right = pygame.transform.rotate(big_arrow_up, -90)
-big_arrow_down = pygame.transform.rotate(big_arrow_up, 180)
-
-big_arrow_up2 = load(path + "Images/Buttons/Arrow 2.png", slot_size * 2)
-big_arrow_left2 = pygame.transform.rotate(big_arrow_up2, 90)
-big_arrow_right2 = pygame.transform.rotate(big_arrow_up2, -90)
-big_arrow_down2 = pygame.transform.rotate(big_arrow_up2, 180)
-
 Heart = load(path + "Images/Heart.png", 32)
 web_texture = load(path + "Images/Objects/Piece of web.png", 128)
 explosion_texture = load(path + "Images/Objects/Explosion.png", 128)
