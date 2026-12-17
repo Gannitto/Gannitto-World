@@ -25,8 +25,10 @@ objects_templates = {
 
 }
 
-for image in select_images.values():
-	image.set_alpha(70)
+for key, image in select_images.items():
+	surf = image.convert_alpha()
+	surf.fill((255, 255, 255, 70), special_flags=pygame.BLEND_RGBA_MULT)
+	select_images[key] = surf
 
 def get_grid_position(game, w, h, x=None, y=None) -> tuple[int, int]:
 	"""Вычисляет центральную позицию объекта на мировой сетке на основе координат мыши."""
