@@ -195,6 +195,11 @@ class UISystem:
 					400, 0, "Cursor blink rate",
 					lambda: int(Settings["Game"]["Cursor blink rate"] * 1000),
 					lambda v: Settings["Game"].__setitem__("Cursor blink rate", int(v) / 1000)
+				),
+				ToggleButton(
+					400, 0, "Profiling",
+					lambda: Settings["Game"]["Profiling"],
+					lambda v: Settings["Game"].__setitem__("Profiling", v)
 				)
 			],
 		"Color": [

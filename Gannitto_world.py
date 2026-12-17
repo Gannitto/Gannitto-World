@@ -168,31 +168,35 @@ def start_game():
 
 	game.mod_loader.api.trigger("on_world_load")
 
-	# import cProfile
-	# import pstats
-	# profiler = cProfile.Profile()
-	# prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
-	# prof_timer = time.time()
+	if Settings["Game"]["Profiling"]:
+		import cProfile
+		import pstats
+		profiler = cProfile.Profile()
+		prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
+		prof_timer = time.time()
 
 	while True:
-		# now = time.time()
+		
+		if Settings["Game"]["Profiling"]:
 
-		# # 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
-		# if prof_state == "wait" and now - prof_timer >= 5.0:
-		# 	print("################### Профайлинг начат. Ждём 10 сек")
-		# 	profiler.enable()
-		# 	prof_state = "running"
-		# 	prof_timer = now
+			now = time.time()
 
-		# # 2. Записываем 10 секунд чистого геймплея и сохраняем отчет
-		# elif prof_state == "running" and now - prof_timer >= 10.0:
-		# 	print("################### Профайлинг завершён")
-		# 	profiler.disable()
-		# 	prof_state = "done"
-		# 	with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
-		# 		stats = pstats.Stats(profiler, stream=f)
-		# 		stats.sort_stats("tottime")
-		# 		stats.print_stats(50)
+			# 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
+			if prof_state == "wait" and now - prof_timer >= 5.0:
+				print("################### Профайлинг начат. Ждём 10 сек")
+				profiler.enable()
+				prof_state = "running"
+				prof_timer = now
+
+			# 2. Записываем 10 секунд чистого геймплея и сохраняем отчет
+			elif prof_state == "running" and now - prof_timer >= 10.0:
+				print("################### Профайлинг завершён")
+				profiler.disable()
+				prof_state = "done"
+				with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
+					stats = pstats.Stats(profiler, stream=f)
+					stats.sort_stats("tottime")
+					stats.print_stats(50)
 
 		game.mouse_x, game.mouse_y = pygame.mouse.get_pos()
 		mouse_x = game.mouse_x
@@ -479,16 +483,14 @@ def start_game():
 		else:
 			light_level = 180
 
-		# game.shadow_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
 		game.shadow_surface.fill((0, 0, 0, light_level))
 		# 2 слой - тени
 		# 3 слой - искусственное освещение
-		world.chunk_manager.show_light_and_dark(light_level, player, game.shadow_surface) #TODO оптимизировать
+		world.chunk_manager.show_light_and_dark(light_level, player, game.shadow_surface) #TODO оптимизировать и сделать мягкие тени
 
 		for ceiling in world.visible_ceilings.values():
 			ceiling.main(game)
 		
-
 		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
 
 			draw_select_image(64, 64, game, mouse_x, mouse_y)

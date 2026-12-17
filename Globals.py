@@ -46,7 +46,8 @@ default_settings = {
 			"Automatically pick up items": True,
 			"Mobile control": False,
 			"Mouse wheel sensitivity": 100,
-			"Cursor blink rate": 0.7
+			"Cursor blink rate": 0.7,
+			"Profiling": False
 			},
 		"Color": {
 			"Text color": (0, 180, 0),

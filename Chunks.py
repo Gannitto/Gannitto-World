@@ -529,6 +529,14 @@ class ChunkManager:
 	def show_light_and_dark(self, light_level, player, shadow_surface):
 
 		"""Отображает тени и освещение"""
+
+		has_shadows_or_lights = any(
+			self.chunks[pos].shadow_map or self.chunks[pos].light_map
+			for pos in self.loaded_chunks
+		)
+		if light_level <= 0 and not has_shadows_or_lights:
+			return
+
 		for chunk_pos in self.loaded_chunks:
 			chunk = self.chunks[chunk_pos]
 			shadow_map = chunk.shadow_map
