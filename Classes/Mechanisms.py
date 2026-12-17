@@ -1,8 +1,8 @@
 import pygame
 from Assets import wire_images, random_box_images
 from Cache import load
-from Globals import Width, Height, win, path
-from Config import textInfo
+from Globals import path
+from Config import textInfo, win, Width, Height
 
 class Wire:
 

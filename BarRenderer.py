@@ -1,7 +1,7 @@
 from Assets import Heart
 from Translator import t
-from Globals import Width, Height, win
 from TooltipSystem import TooltipSystem
+from Config import win, Width, Height
 
 class BarRenderer:
 

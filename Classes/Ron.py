@@ -3,8 +3,8 @@ import os
 import math
 from random import randint
 from Translator import t
-from Globals import path, Width, Height, win
-from Config import text_color, bigTextInfo
+from Globals import path
+from Config import text_color, bigTextInfo, win, Width, Height
 from Functions import shadow, draw_key, win_fill
 from Classes.Projectile import Projectile
 

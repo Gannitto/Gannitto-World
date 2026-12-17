@@ -4,8 +4,7 @@ import pygame
 import sys
 from Assets import tile_types
 from Functions import create_throw_particle, win_darken
-from Globals import win, Width, Height
-from Config import Settings, hot_keys
+from Config import Settings, hot_keys, win, Width, Height
 from Classes import Object, Particle
 
 class InputHandler:

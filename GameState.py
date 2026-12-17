@@ -1,6 +1,5 @@
 import pygame
-from Config import Settings, statistics
-from Globals import Width, Height
+from Config import Settings, statistics, Width, Height
 
 class GameState:
 
@@ -39,6 +38,7 @@ class GameState:
 		self.max_suggestions_num = 15
 		self.click_l = False
 		self.click_r = False
+		self.shadow_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
 
 		self.multiplayer = False
 		self.multiplayer_role = None

@@ -5,8 +5,8 @@ import Saver
 from Assets import load, arrow_down, arrow_left, arrow_right, arrow_up, Inventory_slot, Changed_inventory_slot
 from Functions import text, win_darken, win_lighten, languages, draw_key, animate_click, win_fill
 from UI.UISystem import UISystem
-from Globals import path, Width, Height, win, default_settings, default_hot_keys, clock
-from Config import menu_color_light, menu_color_medium, menu_color_dark, textInfo, bigTextInfo
+from Globals import path, default_settings, default_hot_keys, clock
+from Config import menu_color_light, menu_color_medium, menu_color_dark, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
 
 ui_system = UISystem()

@@ -1,6 +1,6 @@
 import random
 from Assets import drop_texture
-from Globals import Width, Height
+from Config import Width, Height
 from Classes import Particle
 
 class WeatherSystem():

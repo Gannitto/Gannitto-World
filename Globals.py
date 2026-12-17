@@ -30,7 +30,9 @@ default_settings = {
 			"UI scaling": 1,
 			"World scaling": 1,
 			"Small font size": 20,
-			"Big font size": 36
+			"Big font size": 36,
+			"Screen width": 0,
+			"Screen height": 0
 			},
 		"User": {
 			"Nickname": "Player",
@@ -77,9 +79,6 @@ default_settings = {
 			}
 		
 		}
-
-win = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-Width, Height = pygame.display.get_surface().get_size()
 
 default_hot_keys = {
 	

@@ -5,8 +5,8 @@ from NoiseGenerator import NoiseGenerator
 from Functions import win_fill
 from Saver import save_chunk, load_chunk, delete_chunk, chunk_exists
 from Assets import biomes, biome_textures
-from Globals import win, Width, Height, path
-from Config import Settings
+from Globals import path
+from Config import Settings, win, Width, Height
 
 chunk_size = 2048
 tile_size = 256

@@ -1,7 +1,7 @@
 import pygame
 import random
 from Assets import cave_texture
-from Globals import win, Width, Height
+from Config import win, Width, Height
 from Classes.Object import Object
 
 class Cave:

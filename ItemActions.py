@@ -1,7 +1,6 @@
 from Translator import t
 from Functions import text
-from Globals import Width, Height
-from Config import Settings
+from Config import Settings, Width, Height
 from Classes import Projectile, ExplodingProjectile
 
 class ItemActions:

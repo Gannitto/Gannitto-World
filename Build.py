@@ -2,7 +2,8 @@ import pygame
 from Assets import select_images, wall_types, door_types, floor_types, ceiling_types
 from Functions import check_collision, win_fill
 from Sound import play_sound
-from Globals import path, Width, Height, win
+from Globals import path
+from Config import win, Width, Height
 from Classes import Object, Sign, LightObject, Punch, Wall, Farmland, Wire, Lever, Motherboard, RandomBox, Floor, Ceiling
 
 objects_templates = {
@@ -27,10 +28,12 @@ objects_templates = {
 for image in select_images.values():
 	image.set_alpha(70)
 
-def get_grid_position(game, w, h) -> tuple[int, int]:
+def get_grid_position(game, w, h, x=None, y=None) -> tuple[int, int]:
 	"""Вычисляет центральную позицию объекта на мировой сетке на основе координат мыши."""
-	world_x = (game.player.x + game.mouse_x - Width // 2) // w * w + w // 2 
-	world_y = (game.player.y - game.mouse_y + Height // 2) // h * h + h // 2
+	x = x or game.mouse_x
+	y = y or game.mouse_y
+	world_x = (game.player.x + x - Width // 2) // w * w + w // 2 
+	world_y = (game.player.y - y + Height // 2) // h * h + h // 2
 	return world_x, world_y
 
 def draw_select_image(w, h, game):

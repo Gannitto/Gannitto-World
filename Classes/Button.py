@@ -1,7 +1,6 @@
 import pygame
 from Sound import play_sound
-from Globals import win
-from Config import menu_color_medium, menu_color_light, textInfo
+from Config import menu_color_medium, menu_color_light, textInfo, win
 
 class Button:
 

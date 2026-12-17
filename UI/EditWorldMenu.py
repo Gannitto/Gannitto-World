@@ -6,8 +6,8 @@ import Saver
 from Translator import t
 from Assets import load
 from Functions import win_darken, win_lighten, win_fill, draw_key
-from Globals import path, win, clock, Width, Height
-from Config import hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo
+from Globals import path, clock
+from Config import hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
 from UI.UISystem import UISystem
 

@@ -13,8 +13,8 @@ from itertools import product
 from PIL import Image
 from Translator import t
 from Sound import play_sound
-from Globals import Width, Height, path, win, clock
-from Config import Settings, text_color, bigTextInfo
+from Globals import path, clock
+from Config import Settings, text_color, bigTextInfo, win, Width, Height
 from Cache import load
 
 changed_language = "Russian"

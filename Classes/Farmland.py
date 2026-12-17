@@ -3,8 +3,7 @@ import random
 from Assets import farmland_image, wet_texture, plant_images, seed_types
 from Sound import play_sound
 from Functions import destroy_object
-from Globals import win
-from Config import Settings
+from Config import Settings, win
 from Classes.Object import Object
 from Classes.Particle import Particle
 from TooltipSystem import TooltipSystem

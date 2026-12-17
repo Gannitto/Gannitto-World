@@ -1,7 +1,6 @@
 import pygame
 from Assets import wall_images
-from Globals import win
-from Config import Settings
+from Config import Settings, win
 
 # Смещения и битовые веса соседей: (dx, dy, bit_weight)
 NEIGHBOR_BITS = (

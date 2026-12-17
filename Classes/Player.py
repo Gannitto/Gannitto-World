@@ -5,8 +5,8 @@ from Cache import load
 import PlayerAnimator
 from Translator import t
 from Functions import shadow, text, check_collision
-from Globals import path, Width, Height, win
-from Config import Settings
+from Globals import path
+from Config import Settings, win, Width, Height
 from Classes.Particle import Particle
 from Classes.Object import Object
 from PlayerAnimator import PlayerAnimator

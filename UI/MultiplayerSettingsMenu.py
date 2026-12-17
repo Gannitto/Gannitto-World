@@ -4,8 +4,8 @@ import os
 from Multiplayer import NetworkManager
 from Assets import load
 from Functions import win_darken, win_lighten, win_fill, draw_key, animate_click
-from Globals import Width, Height, path, clock, win
-from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo
+from Globals import path, clock
+from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button, Peer
 from UI.UISystem import UISystem
 

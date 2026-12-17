@@ -2,8 +2,8 @@ import pygame
 import time
 from typing import Callable, Any, Optional
 from Translator import t
-from Globals import win, path
-from Config import Settings, menu_color_medium, bigTextInfo
+from Globals import path
+from Config import Settings, menu_color_medium, bigTextInfo, win
 from InputSystem import input_system
 from Sound import play_sound
 
@@ -303,6 +303,8 @@ class TouchScroller:
 		Обновляет смещение (bias) при свайпе.
 		Возвращает новое значение bias.
 		"""
+		
+		need_to_update = False
 
 		for event in events:
 			if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -324,11 +326,12 @@ class TouchScroller:
 					# Ограничиваем прокрутку границами (предполагается, что max_bias <= 0)
 					bias = max(max_bias, min(0, bias))
 					self.last_y = current_y
+					need_to_update = True
 
 			elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
 				self.is_touching = False
 
-		return bias
+		return bias, need_to_update
 
 	def can_click(self):
 		"""

@@ -2,7 +2,7 @@ import pygame
 from collections import deque
 from Assets import tile_images, tile_colors
 from Functions import create_ceiling_particle, destroy_object
-from Globals import win
+from Config import win
 from Classes.Object import Object
 from Classes.Particle import Particle
 

@@ -2,8 +2,7 @@ import pygame
 from itertools import product
 from Chunks import ChunkManager
 from Assets import biome_textures
-from Config import Settings, menu_color_medium
-from Globals import Width, Height, win
+from Config import Settings, menu_color_medium, win, Width, Height
 
 class World:
 

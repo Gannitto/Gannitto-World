@@ -1,6 +1,5 @@
 import pygame
-from Globals import win
-from Config import Settings, text_color, textInfo
+from Config import Settings, text_color, textInfo, win
 
 def draw_panel(
 	x: int,

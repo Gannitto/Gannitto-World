@@ -27,8 +27,8 @@ from TooltipSystem import TooltipSystem
 from ModLoader import ModLoader
 from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
-from Globals import path, win, Width, Height, clock, colors
-from Config import Settings, hot_keys, text_color, slot_size, textInfo, bigTextInfo
+from Globals import path, clock, colors
+from Config import Settings, hot_keys, text_color, slot_size, textInfo, bigTextInfo, win, Width, Height
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
 from GameState import GameState
@@ -168,31 +168,31 @@ def start_game():
 
 	game.mod_loader.api.trigger("on_world_load")
 
-	import cProfile
-	import pstats
-	profiler = cProfile.Profile()
-	prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
-	prof_timer = time.time()
+	# import cProfile
+	# import pstats
+	# profiler = cProfile.Profile()
+	# prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
+	# prof_timer = time.time()
 
 	while True:
-		now = time.time()
+		# now = time.time()
 
-		# 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
-		if prof_state == "wait" and now - prof_timer >= 5.0:
-			print("################### Профайлинг начат. Ждём 10 сек")
-			profiler.enable()
-			prof_state = "running"
-			prof_timer = now
+		# # 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
+		# if prof_state == "wait" and now - prof_timer >= 5.0:
+		# 	print("################### Профайлинг начат. Ждём 10 сек")
+		# 	profiler.enable()
+		# 	prof_state = "running"
+		# 	prof_timer = now
 
-		# 2. Записываем 10 секунд чистого геймплея и сохраняем отчет
-		elif prof_state == "running" and now - prof_timer >= 10.0:
-			print("################### Профайлинг завершён")
-			profiler.disable()
-			prof_state = "done"
-			with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
-				stats = pstats.Stats(profiler, stream=f)
-				stats.sort_stats("tottime")
-				stats.print_stats(50)
+		# # 2. Записываем 10 секунд чистого геймплея и сохраняем отчет
+		# elif prof_state == "running" and now - prof_timer >= 10.0:
+		# 	print("################### Профайлинг завершён")
+		# 	profiler.disable()
+		# 	prof_state = "done"
+		# 	with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
+		# 		stats = pstats.Stats(profiler, stream=f)
+		# 		stats.sort_stats("tottime")
+		# 		stats.print_stats(50)
 
 		game.mouse_x, game.mouse_y = pygame.mouse.get_pos()
 		mouse_x = game.mouse_x
@@ -235,7 +235,7 @@ def start_game():
 		player.update_animation(dt)
 		# Обновление системы здоровья
 		player.update_health_and_death(game, mouse_x, mouse_y)
-		player.under_ceiling = get_grid_position(game, 64, 64) in world.visible_ceilings
+		player.under_ceiling = get_grid_position(game, 64, 64, Width // 2, Height // 2) in world.visible_ceilings
 
 		win.fill((0, 0, 0))
 
@@ -417,7 +417,7 @@ def start_game():
 			projectile.main(game)
 
 		for wall in world.visible_walls.values():
-			wall.main(game.release, mouse_x, mouse_y, game)
+			wall.main(game)
 		
 		if not Backrooms.InBackrooms and world.current_cave is None:
 
@@ -479,7 +479,7 @@ def start_game():
 		else:
 			light_level = 180
 
-		game.shadow_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
+		# game.shadow_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
 		game.shadow_surface.fill((0, 0, 0, light_level))
 		# 2 слой - тени
 		# 3 слой - искусственное освещение

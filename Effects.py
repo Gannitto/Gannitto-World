@@ -1,7 +1,6 @@
 import pygame
 import random
-from Globals import Width, Height, win
-from Config import text_color, textInfo, bigTextInfo
+from Config import text_color, textInfo, bigTextInfo, win, Width, Height
 
 class EffectsSystem:
 

@@ -1,5 +1,6 @@
 import pygame
-from Functions import win, win_fill, Width, Height
+from Functions import win_fill
+from Config import win, Width, Height
 
 # Пока что тут только эффект урона, но в будущем визуальные эффекты будут добавляться именно в этот модуль
 

@@ -5,8 +5,8 @@ import time
 import math
 from Cache import load
 from Assets import explosion_texture
-from Globals import Width, Height, path, win
-from Config import Settings
+from Globals import path
+from Config import Settings, win, Width, Height
 from Classes.Particle import Particle
 
 class Projectile:

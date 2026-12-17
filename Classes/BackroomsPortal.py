@@ -1,7 +1,6 @@
 import pygame
 from Assets import Backrooms_portal_images
-from Globals import Width, Height, win
-from Config import Settings
+from Config import Settings, win, Width, Height
 
 class BackroomsPortal:
 

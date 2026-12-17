@@ -1,6 +1,6 @@
 import pygame
 from Assets import tile_images, tile_colors
-from Globals import win
+from Config import win
 
 # (dx, dy, bit_weight) — шаг сетки 64 пикселя
 FLOOR_NEIGHBOR_BITS = (

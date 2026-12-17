@@ -1,4 +1,4 @@
-from Globals import Width, Height
+from Config import Width, Height
 
 # frame -> (item_dx, item_dy), относительно центра экрана
 ITEM_OFFSETS = {

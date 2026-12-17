@@ -4,8 +4,8 @@ import time
 from Cache import load
 from Assets import punch_images
 from Functions import crack_surface, destroy_object, text
-from Globals import Width, Height, path, win
-from Config import Settings
+from Globals import path
+from Config import Settings, win, Width, Height
 from Classes.Particle import Particle
 
 class Object:

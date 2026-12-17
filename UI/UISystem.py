@@ -1,7 +1,6 @@
 import pygame
 from UI.ElementsUI import DropdownList, ToggleButton, InputField, ColorInputField, Button, TouchScroller
-from Globals import win, Width, Height
-from Config import Settings, statistics, menu_color_light, menu_color_medium
+from Config import Settings, statistics, menu_color_light, menu_color_medium, win, Width, Height
 
 class UISystem:
 
@@ -106,6 +105,18 @@ class UISystem:
 					400, 0, "Big font size",
 					lambda: Settings["Display"]["Big font size"],
 					lambda v: Settings["Display"].__setitem__("Big font size", v)
+				),
+				InputField(
+					400, 0, "Screen width",
+					lambda: Settings["Display"]["Screen width"],
+					lambda v: Settings["Display"].__setitem__("Screen width", v),
+					max_len=4
+				),
+				InputField(
+					400, 0, "Screen height",
+					lambda: Settings["Display"]["Screen height"],
+					lambda v: Settings["Display"].__setitem__("Screen height", v),
+					max_len=4
 				)
 			],
 
@@ -173,7 +184,7 @@ class UISystem:
 				ToggleButton(
 					400, 0, "Mobile control",
 					lambda: Settings["Game"]["Mobile control"],
-					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("UI scaling", (v + 1)), Settings["Display"].__setitem__("Small font size", (36 if v else 20)), Settings["Display"].__setitem__("Big font size", (50 if v else 36)))
+					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("Screen width", (1280 if v else 0)), Settings["Display"].__setitem__("Screen height", (720 if v else 0)))
 				),
 				InputField(
 					400, 0, "Mouse wheel sensitivity",
@@ -297,7 +308,9 @@ class UISystem:
 			if hasattr(element, "handle_keyboard"):
 				element.handle_keyboard(events)
 		
-		self.bias = self.scroller.handle_events(events, self.bias, self.max_bias)
+		self.bias, need_to_update = self.scroller.handle_events(events, self.bias, self.max_bias)
+		if need_to_update:
+			self.set_positions(section)
 
 		for event in events:
 			

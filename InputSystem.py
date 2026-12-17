@@ -2,8 +2,7 @@ import pygame
 import time
 import pyperclip
 import re
-from Globals import win
-from Config import Settings, menu_color_medium
+from Config import Settings, menu_color_medium, win
 from Functions import text
 
 try:

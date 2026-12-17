@@ -2,8 +2,7 @@ import pygame
 import time
 from Cache import load
 from Assets import no_file_texture
-from Globals import win
-from Config import Settings
+from Config import Settings, win
 
 class Particle:
 

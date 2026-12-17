@@ -1,5 +1,5 @@
 from Assets import Portal_1, Portal_2
-from Globals import Width, Height, win
+from Config import Width, Height, win
 
 class Portal:
 

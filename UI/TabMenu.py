@@ -7,8 +7,8 @@ from Assets import (Craft_list_slot1, Craft_list_slot2, Game_menu_slot1, Game_me
 					Menu_slot1, Menu_slot2, Multiplayer_slot1, Multiplayer_slot2, 
 					Close_slot1, Close_slot2, Reference_slot1, Reference_slot2)
 from Functions import text, win_darken, animate_click, win_fill
-from Globals import win, Width, Height, clock
-from Config import Settings, hot_keys, slot_size
+from Globals import clock
+from Config import Settings, hot_keys, slot_size, win, Width, Height
 
 class TabMenu:
 	def __init__(self, game, save, music_channel):

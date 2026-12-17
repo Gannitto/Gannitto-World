@@ -5,8 +5,8 @@ from itertools import product
 from Cache import load
 from Assets import slime_types, slime_images, red_slime_images, web_texture, butterfly_images, spider_animation_images, spider_red_animation_images
 from Functions import check_collision, text
-from Globals import Width, Height, win, path
-from Config import Settings
+from Globals import path
+from Config import Settings, win, Width, Height
 from Classes.Particle import Particle
 from Classes.Object import Object
 
