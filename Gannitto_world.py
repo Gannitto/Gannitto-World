@@ -202,7 +202,13 @@ def start_game():
 		mouse_x = game.mouse_x
 		mouse_y = game.mouse_y
 		tooltip.reset()
-		game.click_l, _, game.click_r = pygame.mouse.get_pressed()
+		raw_l, _, raw_r = pygame.mouse.get_pressed()
+		if Settings["Game"]["Mobile control"] and game.mobile_rmb_mode and not game.check_windows():
+			game.click_l = False
+			game.click_r = raw_l
+		else:
+			game.click_l = raw_l
+			game.click_r = raw_r
 		Width, Height = pygame.display.get_surface().get_size()
 		game.release = False
 		game.release_r = False
@@ -493,7 +499,7 @@ def start_game():
 		
 		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Chisel":
 
-			draw_select_image(64, 64, game, mouse_x, mouse_y)
+			draw_select_image(64, 64, game)
 			pos = get_grid_position(game, 64, 64)
 			if pos in world.visible_ceilings:
 				chunk = world.chunk_manager.get_chunk_at(*pos)
@@ -520,7 +526,7 @@ def start_game():
 		if player.hovered_object is None and not game.check_windows() and inventory.whole_inventory[inventory.changed_slot] is not None and inventory.whole_inventory[inventory.changed_slot].name == "Stone hammer":
 
 			break_pos = (player.x + mouse_x - Width // 2) // 256 * 256 + 128, (player.y - mouse_y + Height // 2) // 256 * 256 + 128
-			draw_select_image(256, 256, game, mouse_x, mouse_y)
+			draw_select_image(256, 256, game)
 
 			if game.click_l:
 				if break_pos in world.visible_walls:

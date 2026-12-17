@@ -8,7 +8,7 @@ from Classes import Object, Sign, LightObject, Punch, Wall, Farmland, Wire, Leve
 
 objects_templates = {
 	"Table": Object("Table", 0, 0, "Images/Objects/Table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Table", 1, 1),), preferred_tool="Axe"),
-	"Dark wood table": Object("Bark wood table", 0, 0, "Images/Objects/Dark wood table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Dark wood table", 1, 1),), preferred_tool="Axe"),
+	"Dark wood table": Object("Dark wood table", 0, 0, "Images/Objects/Dark wood table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Dark wood table", 1, 1),), preferred_tool="Axe"),
 	"Birch wood table": Object("Birch wood table", 0, 0, "Images/Objects/Birch wood table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Birch wood table", 1, 1),), preferred_tool="Axe"),
 	"Spruce wood table": Object("Spruce wood table", 0, 0, "Images/Objects/Spruce wood table.png", (256, 256), is_solid=True, breakable=True, strength=100, drop_items=(("Spruce wood table", 1, 1),), preferred_tool="Axe"),
 	"Wall table": Object("Wall table", 0, 0, "Images/Objects/Wall table.png", (256, 256), special_flags=1, is_solid=True, breakable=True, strength=100, drop_items=(("Wall table", 1, 1),), preferred_tool="Axe"),
@@ -156,14 +156,13 @@ def check_build_objects(game):
 	if game.player.hovered_object:
 		return None
 		
-	click = pygame.mouse.get_pressed()[2]
 	name = item.name
 
 	# --- 1. ОБЪЕКТЫ ---
 	if name in objects_templates:
 		obj_template = objects_templates[name]
 		draw_select_image(obj_template.w, obj_template.h, game)
-		if click:
+		if game.click_r:
 			def spawn_obj(gx, gy, rect):
 				new_object = obj_template.copy()
 				new_object.x, new_object.y = gx, gy
@@ -179,7 +178,7 @@ def check_build_objects(game):
 	elif name in wall_types or name in door_types:
 		wall_pos = (game.player.x + game.mouse_x - Width // 2) // 256 * 256 + 128, (game.player.y - game.mouse_y + Height // 2) // 256 * 256 + 128
 		draw_select_image(256, 256, game)
-		if click and wall_pos not in game.world.visible_walls:
+		if game.click_r and wall_pos not in game.world.visible_walls:
 			def spawn_wall(gx, gy, rect):
 				is_door = name in door_types
 				new_wall = Wall(game.world, name, wall_pos[0], wall_pos[1], is_door)
@@ -199,7 +198,7 @@ def check_build_objects(game):
 	elif name == "Stone hoe":
 		farmland_pos = (game.player.x + game.mouse_x - Width // 2) // 128 * 128 + 128, (game.player.y - game.mouse_y + Height // 2) // 128 * 128
 		draw_select_image(128, 128, game)
-		if click and farmland_pos not in game.world.visible_farmlands:
+		if game.click_r and farmland_pos not in game.world.visible_farmlands:
 			def spawn_farmland(gx, gy, rect):
 				new_farm = Farmland(farmland_pos[0], farmland_pos[1], game.world)
 				game.world.chunk_manager.get_chunk_at(*farmland_pos).farmlands[farmland_pos] = new_farm
@@ -223,7 +222,7 @@ def check_build_objects(game):
 	elif name in ["Wire", "Lever", "Motherboard", "Random box"]:
 		# Для механизмов можно выставить сетку 64x64
 		draw_select_image(64, 64, game)
-		if click:
+		if game.click_r:
 			def spawn_mechanism(gx, gy, rect):
 				# Проверяем, нет ли уже механизма в этой точке
 				mechs = game.world.mechanisms if game.in_motherboard is None else game.in_motherboard.objects
@@ -257,7 +256,7 @@ def check_build_objects(game):
 		floor_pos = get_grid_position(game, 64, 64)
 		draw_select_image(64, 64, game)
 		
-		if click and floor_pos not in game.world.visible_floors:
+		if game.click_r and floor_pos not in game.world.visible_floors:
 			def spawn_floor(gx, gy, rect):
 				# Берём текстуру и цвет контура из конфига полов
 				new_floor = Floor(game.world, name, floor_pos[0], floor_pos[1])
@@ -285,7 +284,7 @@ def check_build_objects(game):
 		ceil_pos = get_grid_position(game, 64, 64)
 		draw_select_image(64, 64, game)
 
-		if click and ceil_pos not in game.world.visible_ceilings:
+		if game.click_r and ceil_pos not in game.world.visible_ceilings:
 			# Создаём тестовый экземпляр, чтобы проверить дистанцию до опоры
 			temp_ceil = Ceiling(game.world, name, ceil_pos[0], ceil_pos[1])
 			if temp_ceil.distance > 4:

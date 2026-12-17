@@ -74,10 +74,13 @@ class GameState:
 		self.world.mobs = []
 		self.effects.effects = []
 		self.world.particles = []
+		self.world.mechanisms = []
+		self.world.projectiles = []
 		self.chat = []
 		self.main_chat = []
 		self.chat_tick = 0
 		self.inventory.whole_inventory = [None] * 30
+		self.world.current_cave = None
 		self.world_name = None
 		self.inventory.changed_slot = 0
 

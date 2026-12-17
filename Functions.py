@@ -5,12 +5,14 @@ import time
 import pygame
 import random
 import math
+import traceback
 from pathlib import Path
 import pygame.surfarray as surfarray
 from subprocess import check_output
 import numpy as np
 from itertools import product
 from PIL import Image
+from ClipboardManager import copy
 from Translator import t
 from Sound import play_sound
 from Globals import path, clock
@@ -184,77 +186,102 @@ def draw_key(key: str, X: int, Y: int):
 
 fonts = {}
 
+text_cache = {}
+
 def text(
 		text: str,
 		text_x: int,
 		text_y: int,
-		color: tuple=text_color,
-		size: int=Settings["Display"]["Small font size"],
-		alignment: bool=False,
-		letter_spasing: int=10,
-		surface: pygame.Surface=win,
-		max_width: int=0,
-		max_height: int=0,
-		return_surface: bool=False,
-		space_between_strings: int=10
+		color: tuple = text_color,
+		size: int = Settings["Display"]["Small font size"],
+		alignment: bool = False,
+		letter_spasing: int = 10,
+		surface: pygame.Surface = win,
+		max_width: int = 0,
+		max_height: int = 0,
+		return_surface: bool = False,
+		space_between_strings: int = 10,
+		use_cache: bool = True
 		):
 	
-	"""
-	Выводит текст на экран
-	Аргументы:
-	text - Сам текст
-	text_x, text_y - Координаты текста
-	color - Цвет текста
-	size - Размер шрифта
-	alignment - Выравнивание текста по центру
-	letter_spasing - Размер пробела
-	surface - Поверхность, на которой будет текст
-	max_width - Максимальная длина текста
-	return_surface - Выводить ли текст на экран или методом return
-	"""
-	
-	pos = (text_x, text_y)
 	text = text.replace("\t\t", "")
-	X, Y = pos
-	
 	if max_width == 0:
 		max_width = surface.get_size()[0] - 10
 	if max_height == 0:
 		max_height = surface.get_size()[1] - 10
 
-	all_text_surface = pygame.Surface((max_width, max_height), pygame.SRCALPHA)
-	
-	if size in fonts:
-		font = fonts[size]
-	else:
+	# 1. Проверяем кэш
+	cache_key = (text, color, size, alignment, max_width, space_between_strings)
+	if use_cache and cache_key in text_cache:
+		cached_surf = text_cache[cache_key]
+		if return_surface:
+			return cached_surf
+		surface.blit(cached_surf, (text_x, text_y))
+		return cached_surf
+
+	# 2. Получаем шрифт
+	font = fonts.get(size)
+	if font is None:
 		font = pygame.font.Font(path + "Font.ttf", size)
 		fonts[size] = font
 
-	for line in (word.split(" ") for word in text.splitlines()):
-		
-		line_surface = pygame.Surface((max_width, size), pygame.SRCALPHA)
-		TextX = 0
+	space_width = font.size(" ")[0]
+	rendered_lines = []
+	total_height = 0
+	actual_max_width = 0
 
-		for word in line:
+	# 3. Считаем ширину без создания Surface и рендерим построчно
+	for raw_line in text.splitlines():
+		words = raw_line.split(" ")
+		current_line = []
+		current_width = 0
 
-			word_surface = font.render(word, True, color)
-			word_width, word_height = word_surface.get_size()
-			if TextX + word_width >= max_width:
-				surface.blit(line_surface, (X - TextX // 2 if alignment else X, Y))
-				line_surface = pygame.Surface((max_width, size), pygame.SRCALPHA)
-				TextX = 0
-				Y += word_height + space_between_strings
-			
-			line_surface.blit(word_surface, (TextX, 0))
-			TextX += word_width + letter_spasing
+		for word in words:
+			word_w = font.size(word)[0]
+			add_space = space_width if current_line else 0
 
-		if return_surface:
-			all_text_surface.blit(line_surface, (X - TextX // 2 if alignment else X, Y))
-		else:
-			surface.blit(line_surface, (X - TextX // 2 if alignment else X, Y))
-		Y += word_height + space_between_strings
+			if current_line and current_width + add_space + word_w >= max_width:
+				line_str = " ".join(current_line)
+				line_surf = font.render(line_str, True, color)
+				rendered_lines.append(line_surf)
+				actual_max_width = max(actual_max_width, line_surf.get_width())
+				total_height += line_surf.get_height() + space_between_strings
+				
+				current_line = [word]
+				current_width = word_w
+			else:
+				current_line.append(word)
+				current_width += add_space + word_w
 
-	return all_text_surface
+		if current_line:
+			line_str = " ".join(current_line)
+			line_surf = font.render(line_str, True, color)
+			rendered_lines.append(line_surf)
+			actual_max_width = max(actual_max_width, line_surf.get_width())
+			total_height += line_surf.get_height() + space_between_strings
+
+	# 4. Собираем итоговую поверхность строго по размеру текста (а не всего экрана)
+	surf_w = max(1, actual_max_width)
+	surf_h = max(1, total_height)
+	result_surface = pygame.Surface((surf_w, surf_h), pygame.SRCALPHA)
+
+	y_offset = 0
+	for line_surf in rendered_lines:
+		x_offset = (surf_w - line_surf.get_width()) // 2 if alignment else 0
+		result_surface.blit(line_surf, (x_offset, y_offset))
+		y_offset += line_surf.get_height() + space_between_strings
+
+	if use_cache:
+		# Ограничиваем размер кэша, чтобы не забивать оперативную память
+		if len(text_cache) > 500:
+			text_cache.clear()
+		text_cache[cache_key] = result_surface
+
+	if not return_surface:
+		draw_x = text_x - surf_w // 2 if alignment else text_x
+		surface.blit(result_surface, (draw_x, text_y))
+
+	return result_surface
 
 def get_text_height(
 		text: str,
@@ -301,10 +328,7 @@ def show_error_window(error_message: str):
 	error_message - Имя ошибки
 	"""
 
-	import pyperclip
-	import traceback
-
-	pyperclip.copy(traceback.format_exc())
+	copy(traceback.format_exc())
 
 	# Параметры окна
 	pygame.init()

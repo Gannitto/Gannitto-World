@@ -1,33 +1,38 @@
 import pygame
 import time
-import pyperclip
+from ClipboardManager import paste
 import re
 from Config import Settings, menu_color_medium, win
 from Functions import text
 
 try:
 	from jnius import autoclass
+	from android.runnable import run_on_ui_thread
 	PythonActivity = autoclass('org.kivy.android.PythonActivity')
 	Context = autoclass('android.content.Context')
 	InputMethodManager = autoclass('android.view.inputmethod.InputMethodManager')
 	ANDROID = True
-except Exception:
+
+	@run_on_ui_thread
+	def toggle_android_keyboard(show: bool):
+		if not ANDROID:
+			return
+		try:
+			activity = PythonActivity.mActivity
+			imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
+			# Используем currentFocus или decorView с правильным токеном
+			view = activity.getCurrentFocus() or activity.getWindow().getDecorView()
+			if show:
+				view.requestFocus()
+				imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+			else:
+				imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
+				view.clearFocus()
+		except Exception as e:
+			print("Keyboard toggle error:", e)
+
+except:
 	ANDROID = False
-
-def toggle_android_keyboard(show: bool):
-
-	if not ANDROID:
-		return
-	try:
-		activity = PythonActivity.mActivity
-		imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-		view = activity.getWindow().getDecorView()
-		if show:
-			imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
-		else:
-			imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
-	except Exception as e:
-		print("Keyboard toggle error:", e)
 
 # TODO исправить ввод текста на мобильной версии
 
@@ -385,7 +390,7 @@ class InputSystem:
 					self.show_cursor = True
 
 		elif key == pygame.K_v and ctrl_pressed:
-			clipboard_text = pyperclip.paste()
+			clipboard_text = paste()
 			if clipboard_text:
 				self._insert_text(clipboard_text)
 

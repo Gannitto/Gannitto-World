@@ -27,7 +27,6 @@ android.build_tools_version = 34.0.0
 android.accept_sdk_license = True
 
 # Внешний вид
-icon.filename = %(source.dir)s/Images/Icon.png
 presplash.filename = %(source.dir)s/Images/Presplash.png
 icon.adaptive_foreground.filename = %(source.dir)s/Images/Icon.png
 icon.adaptive_background.color = #63c74d
