@@ -20,10 +20,10 @@ try:
 		try:
 			activity = PythonActivity.mActivity
 			imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-			# Используем currentFocus или decorView с правильным токеном
 			view = activity.getCurrentFocus() or activity.getWindow().getDecorView()
 			if show:
 				view.requestFocus()
+				imm.restartInput(view)	# Сбрасывает старое состояние IME
 				imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
 			else:
 				imm.hideSoftInputFromWindow(view.getWindowToken(), 0)

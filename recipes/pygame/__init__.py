@@ -4,8 +4,7 @@ import os
 class PygameRecipe(BasePygameRecipe):
 	version = '2.6.1'
 	url = "".join([
-		"https://",
-		"https://github.com",
+		"https://github.com/",
 		"pygame/pygame/archive/refs/tags/{version}.tar.gz",
 	])
 	patches = []
