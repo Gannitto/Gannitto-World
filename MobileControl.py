@@ -1,5 +1,5 @@
 import pygame
-from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2, Chat_slot1, Chat_slot2, Tab_menu_slot1, Tab_menu_slot2
+from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2, Chat_slot1, Chat_slot2, Tab_menu_slot1, Tab_menu_slot2, RMB_mode_slot1, RMB_mode_slot2
 from Classes import Button
 from Config import Settings, hot_keys, slot_size, win, Width, Height
 
@@ -50,3 +50,6 @@ class MobileControl:
 		if Width - slot_size - 10 <= self.game.mouse_x <= Width - 10 and Height - slot_size * 2 - 26 <= self.game.mouse_y <= Height - slot_size - 26 and self.game.release:
 			self.game.open_chat()
 	
+		win.blit(RMB_mode_slot2 if self.game.mobile_rmb_mode else RMB_mode_slot1, (Width - slot_size - 10, Height - (slot_size + 16) * 3 - 10))
+		if Width - slot_size - 10 <= self.game.mouse_x <= Width - 10 and Height - (slot_size + 16) * 3 - 10 <= self.game.mouse_y <= Height - (slot_size + 16) * 2 - 10 and self.game.release:
+			self.game.mobile_rmb_mode = not self.game.mobile_rmb_mode

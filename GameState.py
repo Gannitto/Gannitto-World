@@ -39,6 +39,7 @@ class GameState:
 		self.click_l = False
 		self.click_r = False
 		self.shadow_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
+		self.mobile_rmb_mode = False
 
 		self.multiplayer = False
 		self.multiplayer_role = None
