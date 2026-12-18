@@ -31,7 +31,8 @@ try:
 		except Exception as e:
 			print("Keyboard toggle error:", e)
 
-except:
+except Exception as e:
+	print(e)
 	ANDROID = False
 
 # TODO исправить ввод текста на мобильной версии
@@ -93,7 +94,8 @@ class InputSystem:
 		self.arrow_down_callback = arrow_down_callback
 
 		pygame.key.start_text_input()
-		toggle_android_keyboard(True)
+		if ANDROID:
+			toggle_android_keyboard(True)
 		pygame.key.set_text_input_rect(pygame.Rect(text_x, text_y, max(text_max_width, 200), max(text_max_height, 50)))
 
 		# Прогоняем начальный текст через общую логику ограничений
@@ -131,7 +133,8 @@ class InputSystem:
 
 		if Settings["Game"]["Mobile control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
 			pygame.key.stop_text_input()
-			toggle_android_keyboard(False)
+			if ANDROID:
+				toggle_android_keyboard(False)
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
