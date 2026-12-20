@@ -1,3 +1,5 @@
+from os import MFD_HUGE_256MB
+
 import pygame
 from Globals import path
 from Config import Settings, slot_size, Width, Height
@@ -5,6 +7,14 @@ from Cache import load
 
 def load_textures(path_to_image: str, num: int, size: int, use_cache=True):
 	return [load(f"{path_to_image}{i}.png", size, use_cache=use_cache) for i in range(num)]
+
+def apply_ui_alpha(surf: pygame.Surface, alpha=Settings["Display"]["Inventory transparency"]) -> pygame.Surface:
+    if alpha >= 255:
+        return surf
+    alpha_surf = pygame.Surface(surf.get_size(), pygame.SRCALPHA)
+    alpha_surf.fill((255, 255, 255, alpha))
+    surf.blit(alpha_surf, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+    return surf
 
 wall_types = ("Wooden wall", "Dark wood wall", "Birch wood wall", "Spruce wood wall", "Brick wall", "Stone brick wall", "Wooden fence", "Dark wood fence", "Birch wood fence", "Spruce wood fence")
 door_types = ("Wooden door",)
@@ -124,82 +134,82 @@ for biome in biomes:
 
 Backrooms_portal_images = load_textures(path + "Images/Objects/Backrooms portal ", 10, 256)
 
-Inventory_slot = load(path + "Images/Slots/Inventory slot.png", slot_size).convert_alpha()
-Changed_inventory_slot = load(path + "Images/Slots/Inventory slot 2.png", slot_size).convert_alpha()
+Inventory_slot = load(path + "Images/Slots/Inventory slot.png", slot_size)
+Changed_inventory_slot = load(path + "Images/Slots/Inventory slot 2.png", slot_size)
 
-Craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot.png", slot_size).convert_alpha()
-Changed_craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot 2.png", slot_size).convert_alpha()
+Craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot.png", slot_size)
+Changed_craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot 2.png", slot_size)
 
-Object_inventory_slot = load(path + "Images/Slots/Object inventory slot 2.png", slot_size).convert_alpha()
+Object_inventory_slot = load(path + "Images/Slots/Object inventory slot 2.png", slot_size)
 
-Tool_inventory_slot = load(path + "Images/Slots/Tool inventory slot 2.png", slot_size).convert_alpha()
+Tool_inventory_slot = load(path + "Images/Slots/Tool inventory slot 2.png", slot_size)
 
-Split_items1 = load(path + "Images/Slots/Split items.png", slot_size).convert_alpha()
-Split_items2 = load(path + "Images/Slots/Split items 2.png", slot_size).convert_alpha()
+Split_items1 = load(path + "Images/Slots/Split items.png", slot_size)
+Split_items2 = load(path + "Images/Slots/Split items 2.png", slot_size)
 
-Compact_inventory1 = load(path + "Images/Slots/Compact inventory.png", slot_size).convert_alpha()
-Compact_inventory2 = load(path + "Images/Slots/Compact inventory 2.png", slot_size).convert_alpha()
+Compact_inventory1 = load(path + "Images/Slots/Compact inventory.png", slot_size)
+Compact_inventory2 = load(path + "Images/Slots/Compact inventory 2.png", slot_size)
 
-Craft_list_slot1 = load(path + "Images/Slots/Craft list slot.png", slot_size).convert_alpha()
-Craft_list_slot2 = load(path + "Images/Slots/Craft list slot 2.png", slot_size).convert_alpha()
+Craft_list_slot1 = load(path + "Images/Slots/Craft list slot.png", slot_size)
+Craft_list_slot2 = load(path + "Images/Slots/Craft list slot 2.png", slot_size)
 
-Game_menu_slot1 = load(path + "Images/Slots/Game menu slot.png", slot_size).convert_alpha()
-Game_menu_slot2 = load(path + "Images/Slots/Game menu slot 2.png", slot_size).convert_alpha()
+Game_menu_slot1 = load(path + "Images/Slots/Game menu slot.png", slot_size)
+Game_menu_slot2 = load(path + "Images/Slots/Game menu slot 2.png", slot_size)
 
-Menu_slot1 = load(path + "Images/Slots/Menu slot.png", slot_size).convert_alpha()
-Menu_slot2 = load(path + "Images/Slots/Menu slot 2.png", slot_size).convert_alpha()
+Menu_slot1 = load(path + "Images/Slots/Menu slot.png", slot_size)
+Menu_slot2 = load(path + "Images/Slots/Menu slot 2.png", slot_size)
 
-Multiplayer_slot1 = load(path + "Images/Slots/Multiplayer slot.png", slot_size).convert_alpha()
-Multiplayer_slot2 = load(path + "Images/Slots/Multiplayer slot 2.png", slot_size).convert_alpha()
+Multiplayer_slot1 = load(path + "Images/Slots/Multiplayer slot.png", slot_size)
+Multiplayer_slot2 = load(path + "Images/Slots/Multiplayer slot 2.png", slot_size)
 
-Close_slot1 = load(path + "Images/Slots/Close slot.png", slot_size).convert_alpha()
-Close_slot2 = load(path + "Images/Slots/Close slot 2.png", slot_size).convert_alpha()
+Close_slot1 = load(path + "Images/Slots/Close slot.png", slot_size)
+Close_slot2 = load(path + "Images/Slots/Close slot 2.png", slot_size)
 
-Reference_slot1 = load(path + "Images/Slots/Reference slot.png", slot_size).convert_alpha()
-Reference_slot2 = load(path + "Images/Slots/Reference slot 2.png", slot_size).convert_alpha()
+Reference_slot1 = load(path + "Images/Slots/Reference slot.png", slot_size)
+Reference_slot2 = load(path + "Images/Slots/Reference slot 2.png", slot_size)
 
-Open_inventory_slot = load(path + "Images/Slots/Open inventory slot.png", slot_size).convert_alpha()
-Open_inventory_slot2 = load(path + "Images/Slots/Open inventory slot 2.png", slot_size).convert_alpha()
+Open_inventory_slot = load(path + "Images/Slots/Open inventory slot.png", slot_size)
+Open_inventory_slot2 = load(path + "Images/Slots/Open inventory slot 2.png", slot_size)
 
-Chat_slot1 = load(path + "Images/Slots/Chat slot.png", slot_size).convert_alpha()
-Chat_slot2 = load(path + "Images/Slots/Chat slot 2.png", slot_size).convert_alpha()
+Chat_slot1 = load(path + "Images/Slots/Chat slot.png", slot_size)
+Chat_slot2 = load(path + "Images/Slots/Chat slot 2.png", slot_size)
 
-Radial_menu_slot1 = load(path + "Images/Slots/Radial menu slot.png", slot_size).convert_alpha()
-Radial_menu_slot2 = load(path + "Images/Slots/Radial menu slot 2.png", slot_size).convert_alpha()
+Radial_menu_slot1 = load(path + "Images/Slots/Radial menu slot.png", slot_size)
+Radial_menu_slot2 = load(path + "Images/Slots/Radial menu slot 2.png", slot_size)
 
-RMB_mode_slot1 = load(path + "Images/Slots/RMB mode slot.png", slot_size).convert_alpha()
-RMB_mode_slot2 = load(path + "Images/Slots/RMB mode slot 2.png", slot_size).convert_alpha()
+RMB_mode_slot1 = load(path + "Images/Slots/RMB mode slot.png", slot_size)
+RMB_mode_slot2 = load(path + "Images/Slots/RMB mode slot 2.png", slot_size)
 
-Inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Changed_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Craft_list_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Changed_craft_list_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Object_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Tool_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Split_items1.set_alpha(Settings["Display"]["Inventory transparency"])
-Split_items2.set_alpha(Settings["Display"]["Inventory transparency"])
-Compact_inventory1.set_alpha(Settings["Display"]["Inventory transparency"])
-Compact_inventory2.set_alpha(Settings["Display"]["Inventory transparency"])
-Craft_list_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Craft_list_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Game_menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Game_menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Multiplayer_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Multiplayer_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Close_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Close_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Reference_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Reference_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Open_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
-Open_inventory_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Chat_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Chat_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Radial_menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Radial_menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-RMB_mode_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-RMB_mode_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
+Inventory_slot = apply_ui_alpha(Inventory_slot)
+Changed_inventory_slot = apply_ui_alpha(Changed_inventory_slot)
+Craft_list_inventory_slot = apply_ui_alpha(Craft_list_inventory_slot)
+Changed_craft_list_inventory_slot = apply_ui_alpha(Changed_craft_list_inventory_slot)
+Object_inventory_slot = apply_ui_alpha(Object_inventory_slot)
+Tool_inventory_slot = apply_ui_alpha(Tool_inventory_slot)
+Split_items1 = apply_ui_alpha(Split_items1)
+Split_items2 = apply_ui_alpha(Split_items2)
+Compact_inventory1 = apply_ui_alpha(Compact_inventory1)
+Compact_inventory2 = apply_ui_alpha(Compact_inventory2)
+Craft_list_slot1 = apply_ui_alpha(Craft_list_slot1)
+Craft_list_slot2 = apply_ui_alpha(Craft_list_slot2)
+Game_menu_slot1 = apply_ui_alpha(Game_menu_slot1)
+Game_menu_slot2 = apply_ui_alpha(Game_menu_slot2)
+Menu_slot1 = apply_ui_alpha(Menu_slot1)
+Menu_slot2 = apply_ui_alpha(Menu_slot2)
+Multiplayer_slot1_slot = apply_ui_alpha(Multiplayer_slot1)
+Multiplayer_slot2 = apply_ui_alpha(Multiplayer_slot2)
+Close_slot1 = apply_ui_alpha(Close_slot1)
+Close_slot2 = apply_ui_alpha(Close_slot2)
+Reference_slot1 = apply_ui_alpha(Reference_slot1)
+Reference_slot2 = apply_ui_alpha(Reference_slot2)
+Open_inventory_slot = apply_ui_alpha(Open_inventory_slot)
+Open_inventory_slot2 = apply_ui_alpha(Open_inventory_slot2)
+Chat_slot1 = apply_ui_alpha(Chat_slot1)
+Chat_slot2 = apply_ui_alpha(Chat_slot2)
+Radial_menu_slot1 = apply_ui_alpha(Radial_menu_slot1)
+Radial_menu_slot2 = apply_ui_alpha(Radial_menu_slot2)
+RMB_mode_slot1 = apply_ui_alpha(RMB_mode_slot1)
+RMB_mode_slot2 = apply_ui_alpha(RMB_mode_slot2)
 
 select_images = {
 	(512, 512): load(path + "Images/Select/512x512.png", 512),
