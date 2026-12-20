@@ -11,6 +11,7 @@ class UISystem:
 		self.bias = 0
 		self.max_bias = 0
 		self.scroller = TouchScroller()
+		self.focused_index = 0
 		
 	def create_elements(self):
 
@@ -284,7 +285,12 @@ class UISystem:
 		self.bias = 0
 		self.max_bias = self.set_positions(section)
 		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
+		self._update_focus_flags(section)
 
+	def _update_focus_flags(self, section):
+		elements = self.elements[section]
+		for i, el in enumerate(elements):
+			el.is_focused = (i == self.focused_index)
 	def update_bias(self, y):
 
 		self.bias = max(min(self.bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
@@ -306,25 +312,42 @@ class UISystem:
 		return y
 		
 	def handle_events(self, events, mouse_x, mouse_y, release, section):
-
-		"""Обработка событий"""
-
 		current_elements = self.elements[section]
+		if not current_elements:
+			return
+
+		# Проверяем, не вводит ли пользователь сейчас текст
+		is_typing = any(getattr(el, "is_active", False) and not isinstance(el, DropdownList) for el in current_elements)
+
 		for element in current_elements:
 			if hasattr(element, "handle_keyboard"):
 				element.handle_keyboard(events)
-		
-		self.bias, need_to_update = self.scroller.handle_events(events, self.bias, self.max_bias)
-		if need_to_update:
-			self.set_positions(section)
 
-		for event in events:
-			
-			if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-				if self.scroller.can_click():
-					for element in current_elements:
-						element.handle_click(mouse_x, mouse_y, release)
-	
+		# Навигация с клавиатуры, если не идет ввод текста
+		if not is_typing:
+			for event in events:
+				if event.type == pygame.KEYDOWN:
+					if event.key in (pygame.K_DOWN, pygame.K_s):
+						self.focused_index = (self.focused_index + 1) % len(current_elements)
+						self._update_focus_flags(section)
+						self._ensure_visible(section)
+					elif event.key in (pygame.K_UP, pygame.K_w):
+						self.focused_index = (self.focused_index - 1) % len(current_elements)
+						self._update_focus_flags(section)
+						self._ensure_visible(section)
+					elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
+						current_elements[self.focused_index].activate()
+
+	def _ensure_visible(self, section):
+		"""Автоматически скроллит список, если выбранный элемент ушел за экран"""
+		el = self.elements[section][self.focused_index]
+		if el.y + el.height > Height - 40:
+			self.bias -= (el.y + el.height) - (Height - 40)
+		elif el.y < 120:
+			self.bias += 120 - el.y
+		self.bias = max(self.max_bias, min(0, self.bias))
+		self.set_positions(section)
+
 	def draw(self, section, show_settings_lines: bool = True):
 
 		# Отрисовка элементов текущей страницы

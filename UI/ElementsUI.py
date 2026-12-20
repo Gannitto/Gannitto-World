@@ -3,7 +3,7 @@ import time
 from typing import Callable, Any, Optional
 from Translator import t
 from Globals import path
-from Config import Settings, menu_color_medium, bigTextInfo, win
+from Config import Settings, menu_color_medium, menu_color_dark, bigTextInfo, win
 from InputSystem import input_system
 from Sound import play_sound
 
@@ -29,6 +29,18 @@ class UIElement:
 		"""Отрисовывает элемент"""
 		pass
 
+	def activate(self):
+		"""Симулирует клик по центру элемента при нажатии Enter/Space"""
+		cx, cy = self.rect.center
+		self.handle_click(cx, cy, release=True)
+
+	def draw_focus(self):
+		"""Рисует рамку выделения вокруг активного элемента"""
+		if self.is_focused:
+			# Рисуем подсветку чуть шире основного прямоугольника
+			focus_rect = self.rect.inflate(10, 10)
+			pygame.draw.rect(win, menu_color_dark, focus_rect, 3)
+
 class ToggleButton(UIElement):
 	"""Переключатель (вкл/выкл)"""
 	def __init__(self, x: int, y: int, label: str, get_value: Callable, set_value: Callable, 
@@ -51,6 +63,7 @@ class ToggleButton(UIElement):
 		value = " ✓" if self.get_value() else " x"
 		text_surface = self.font.render(value, True, self.color)
 		win.blit(text_surface, (self.x + self.label_width + 10, self.y + 10))
+		self.draw_focus()
 	
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 		if super().handle_click(mouse_x, mouse_y, release):
@@ -91,6 +104,7 @@ class InputField(UIElement):
 		if self.unit != "":
 			percent = self.font.render(self.unit, True, self.color)
 			win.blit(percent, (self.x + self.label_width + self.width + 5, self.y + 10))
+		self.draw_focus()
 	
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 		if super().handle_click(mouse_x, mouse_y, release):
@@ -172,6 +186,7 @@ class DropdownList(UIElement):
 		if self.unit != "":
 			percent = self.font.render(self.unit, True, self.color)
 			win.blit(percent, (self.x + self.label_width + self.width + 5, self.y + 10))
+		self.draw_focus()
 	
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 
@@ -226,6 +241,7 @@ class ColorInputField(UIElement):
 			if not self.is_active or num != self.active_input_num:
 				text_surface = self.font.render(str(self.get_value(num)), True, self.color)
 				win.blit(text_surface, (self.x + self.label_width + 10 + (self.width + 10) * num, self.y + 10))
+		self.draw_focus()
 	
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 
@@ -282,6 +298,7 @@ class Button(UIElement):
 		text_surface = self.font.render(t(self.label), True, self.color)
 		text_rect = text_surface.get_rect(center=self.rect.center)
 		win.blit(text_surface, text_rect)
+		self.draw_focus()
 	
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 		if super().handle_click(mouse_x, mouse_y, release):
