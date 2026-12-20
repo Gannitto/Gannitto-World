@@ -10,7 +10,7 @@ from Functions import text, win_darken, animate_click, win_fill
 from Globals import clock
 from Config import Settings, hot_keys, slot_size, win, Width, Height
 
-class TabMenu:
+class RadialMenu:
 	def __init__(self, game, save, music_channel):
 		self.game = game
 		self.save = save
@@ -60,7 +60,7 @@ class TabMenu:
 		self.game.does_lighten = False
 		return self.game.settings_menu.help
 
-	def tab_menu(self):
+	def radial_menu(self):
 		radius = 0		   # Расстояние от центра экрана
 		display_speed = 7  # Скорость изменения радиуса
 		is_opening = True  # Флаг фазы открытия

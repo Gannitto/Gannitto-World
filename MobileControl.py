@@ -1,5 +1,5 @@
 import pygame
-from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2, Chat_slot1, Chat_slot2, Tab_menu_slot1, Tab_menu_slot2, RMB_mode_slot1, RMB_mode_slot2
+from Assets import arrow_down, arrow_left, arrow_right, arrow_up, arrow_down2, arrow_left2, arrow_right2, arrow_up2, Open_inventory_slot, Open_inventory_slot2, Chat_slot1, Chat_slot2, Radial_menu_slot1, Radial_menu_slot2, RMB_mode_slot1, RMB_mode_slot2
 from Classes import Button
 from Config import Settings, hot_keys, slot_size, win, Width, Height
 
@@ -39,12 +39,12 @@ class MobileControl:
 			self.game.inventory_open = not self.game.inventory_open
 
 		if Width - slot_size - 10 <= self.game.mouse_x <= Width - 10 and Height - slot_size - 10 <= self.game.mouse_y <= Height - 10 and self.game.release:
-			win.blit(Tab_menu_slot2, (Width - slot_size - 10, Height - slot_size - 10))
-			result = self.game.tab_menu.tab_menu()
+			win.blit(Radial_menu_slot2, (Width - slot_size - 10, Height - slot_size - 10))
+			result = self.game.radial_menu.radial_menu()
 			if result:
 				return result
 		else:
-			win.blit(Tab_menu_slot1, (Width - slot_size - 10, Height - slot_size - 10))
+			win.blit(Radial_menu_slot1, (Width - slot_size - 10, Height - slot_size - 10))
 
 		win.blit(Chat_slot2 if self.game.chat_open else Chat_slot1, (Width - slot_size - 10, Height - slot_size * 2 - 26))
 		if Width - slot_size - 10 <= self.game.mouse_x <= Width - 10 and Height - slot_size * 2 - 26 <= self.game.mouse_y <= Height - slot_size - 26 and self.game.release:

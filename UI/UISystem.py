@@ -281,6 +281,7 @@ class UISystem:
 		}
 
 	def load_page(self, section):
+		self.bias = 0
 		self.max_bias = self.set_positions(section)
 		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
 

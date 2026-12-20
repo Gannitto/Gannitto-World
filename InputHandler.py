@@ -55,7 +55,7 @@ class InputHandler:
 						if self.game.inventory.whole_inventory[self.game.inventory.changed_slot] is not None and self.game.inventory.whole_inventory[self.game.inventory.changed_slot].name in tile_types:
 							self.game.player.build_floor = not self.game.player.build_floor
 					if event.key == hot_keys["TAB menu"]:
-						result = self.game.tab_menu.tab_menu()
+						result = self.game.radial_menu.radial_menu()
 						if result:
 							return result
 		

@@ -29,7 +29,7 @@ from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
 from Globals import path, clock, colors
 from Config import Settings, hot_keys, text_color, slot_size, textInfo, bigTextInfo, win, Width, Height
-from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, TabMenu, draw_panel
+from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, RadialMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
 from GameState import GameState
 
@@ -139,7 +139,7 @@ game.command_system = CommandSystem(game)
 command_system = game.command_system
 game.item_actions = ItemActions(game)
 item_actions = game.item_actions
-game.tab_menu = TabMenu(game, save, music_channel)
+game.radial_menu = RadialMenu(game, save, music_channel)
 game.effects = EffectsSystem(game)
 game.Backrooms = Backrooms
 game.input_system = input_system

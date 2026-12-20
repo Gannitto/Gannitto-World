@@ -213,10 +213,10 @@ def text(
 	# 1. Проверяем кэш
 	cache_key = (text, color, size, alignment, max_width, space_between_strings)
 	if use_cache and cache_key in text_cache:
-		cached_surf = text_cache[cache_key]
+		cached_surf, offset_x, offset_y = text_cache[cache_key]
 		if return_surface:
 			return cached_surf
-		surface.blit(cached_surf, (text_x, text_y))
+		surface.blit(cached_surf, (text_x + offset_x, text_y + offset_y))
 		return cached_surf
 
 	# 2. Получаем шрифт
@@ -275,11 +275,12 @@ def text(
 		# Ограничиваем размер кэша, чтобы не забивать оперативную память
 		if len(text_cache) > 500:
 			text_cache.clear()
-		text_cache[cache_key] = result_surface
+		text_cache[cache_key] = (result_surface, -surf_w // 2 if alignment else 0, -surf_h // 2 if alignment else 0)
 
 	if not return_surface:
 		draw_x = text_x - surf_w // 2 if alignment else text_x
-		surface.blit(result_surface, (draw_x, text_y))
+		draw_y = text_y - surf_h // 2 if alignment else text_y
+		surface.blit(result_surface, (draw_x, draw_y))
 
 	return result_surface
 

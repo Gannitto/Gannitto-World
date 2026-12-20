@@ -164,8 +164,8 @@ Open_inventory_slot2 = load(path + "Images/Slots/Open inventory slot 2.png", slo
 Chat_slot1 = load(path + "Images/Slots/Chat slot.png", slot_size).convert_alpha()
 Chat_slot2 = load(path + "Images/Slots/Chat slot 2.png", slot_size).convert_alpha()
 
-Tab_menu_slot1 = load(path + "Images/Slots/TAB menu slot.png", slot_size).convert_alpha()
-Tab_menu_slot2 = load(path + "Images/Slots/TAB menu slot 2.png", slot_size).convert_alpha()
+Radial_menu_slot1 = load(path + "Images/Slots/Radial menu slot.png", slot_size).convert_alpha()
+Radial_menu_slot2 = load(path + "Images/Slots/Radial menu slot 2.png", slot_size).convert_alpha()
 
 RMB_mode_slot1 = load(path + "Images/Slots/RMB mode slot.png", slot_size).convert_alpha()
 RMB_mode_slot2 = load(path + "Images/Slots/RMB mode slot 2.png", slot_size).convert_alpha()
@@ -196,8 +196,8 @@ Open_inventory_slot.set_alpha(Settings["Display"]["Inventory transparency"])
 Open_inventory_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 Chat_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
 Chat_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
-Tab_menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
-Tab_menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
+Radial_menu_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
+Radial_menu_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 RMB_mode_slot1.set_alpha(Settings["Display"]["Inventory transparency"])
 RMB_mode_slot2.set_alpha(Settings["Display"]["Inventory transparency"])
 
