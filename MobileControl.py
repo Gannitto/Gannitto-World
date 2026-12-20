@@ -6,9 +6,19 @@ from Config import Settings, hot_keys, slot_size, win, Width, Height
 class MobileControl:
 	def __init__(self, game):
 		self.game = game
-		self.ui_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
 		self._last_ui_state = None
 		self.init_buttons()
+		# 1. Компактная поверхность только под крестовину (420x420 вместо всего экрана!)
+		self.dpad_rect = pygame.Rect(10, Height - 414, 286 + arrow_right.get_width() - 10, 414)
+		self.dpad_surface = pygame.Surface(self.dpad_rect.size, pygame.SRCALPHA)
+		self._last_dpad_state = None
+
+		# 2. Компактная поверхность только под 3 правые кнопки
+		right_w = slot_size + 20
+		right_h = (slot_size + 16) * 3 + 10
+		self.right_rect = pygame.Rect(Width - right_w, Height - right_h, right_w, right_h)
+		self.right_surface = pygame.Surface(self.right_rect.size, pygame.SRCALPHA)
+		self._last_right_state = None
 
 	def init_buttons(self):
 
@@ -41,6 +51,22 @@ class MobileControl:
 		self.ui_surface.blit(Chat_slot2 if self.game.chat_open else Chat_slot1, (Width - slot_size - 10, Height - slot_size * 2 - 26))
 		self.ui_surface.blit(RMB_mode_slot2 if self.game.mobile_rmb_mode else RMB_mode_slot1, (Width - slot_size - 10, Height - (slot_size + 16) * 3 - 10))
 
+	def _rebuild_dpad(self, up_p, left_p, down_p, right_p):
+		self.dpad_surface.fill((0, 0, 0, 0))
+		# Координаты локальные внутри dpad_surface (смещение -10 по X, -(Height - 414) по Y)
+		ox, oy = self.dpad_rect.x, self.dpad_rect.y
+		self.dpad_surface.blit(arrow_up2 if up_p else arrow_up, (148 - ox, Height - 414 - oy))
+		self.dpad_surface.blit(arrow_left2 if left_p else arrow_left, (10 - ox, Height - 276 - oy))
+		self.dpad_surface.blit(arrow_down2 if down_p else arrow_down, (148 - ox, Height - 138 - oy))
+		self.dpad_surface.blit(arrow_right2 if right_p else arrow_right, (286 - ox, Height - 276 - oy))
+
+	def _rebuild_right(self):
+		self.right_surface.fill((0, 0, 0, 0))
+		ox, oy = self.right_rect.x, self.right_rect.y
+		self.right_surface.blit(Radial_menu_slot1, (Width - slot_size - 10 - ox, Height - slot_size - 10 - oy))
+		self.right_surface.blit(Chat_slot2 if self.game.chat_open else Chat_slot1, (Width - slot_size - 10 - ox, Height - slot_size * 2 - 26 - oy))
+		self.right_surface.blit(RMB_mode_slot2 if self.game.mobile_rmb_mode else RMB_mode_slot1, (Width - slot_size - 10 - ox, Height - (slot_size + 16) * 3 - 10 - oy))
+
 	def show_buttons(self, dt):
 		if not Settings["Game"]["Mobile control"]:
 			return
@@ -48,7 +74,6 @@ class MobileControl:
 		mx, my = self.game.mouse_x, self.game.mouse_y
 		pressed = self.game.click_l
 
-		# Проверка нажатий крестовины без лишних blit внутри Button.main
 		up_p = pressed and (148 <= mx <= 148 + arrow_up.get_width()) and (Height - 414 <= my <= Height - 414 + arrow_up.get_height())
 		left_p = pressed and (10 <= mx <= 10 + arrow_left.get_width()) and (Height - 276 <= my <= Height - 276 + arrow_left.get_height())
 		down_p = pressed and (148 <= mx <= 148 + arrow_down.get_width()) and (Height - 138 <= my <= Height - 138 + arrow_down.get_height())
@@ -59,15 +84,24 @@ class MobileControl:
 		if down_p: self.move_player(dy=-1)
 		if right_p: self.move_player(dx=1)
 
-		# Перерисовываем UI только если изменилось состояние хотя бы одной кнопки
-		current_state = (up_p, left_p, down_p, right_p, self.game.inventory_open, self.game.chat_open, self.game.mobile_rmb_mode)
-		if current_state != self._last_ui_state:
-			self._rebuild_ui_surface(up_p, left_p, down_p, right_p)
-			self._last_ui_state = current_state
+		# Обновляем и рисуем только маленький прямоугольник крестовины
+		dpad_state = (up_p, left_p, down_p, right_p)
+		if dpad_state != self._last_dpad_state:
+			self._rebuild_dpad(*dpad_state)
+			self._last_dpad_state = dpad_state
+		win.blit(self.dpad_surface, self.dpad_rect.topleft)
 
-		win.blit(self.ui_surface, (0, 0))
+		# Обновляем и рисуем только правую полоску кнопок
+		right_state = (self.game.chat_open, self.game.mobile_rmb_mode)
+		if right_state != self._last_right_state:
+			self._rebuild_right()
+			self._last_right_state = right_state
+		win.blit(self.right_surface, self.right_rect.topleft)
 
-		# Обработка кликов (release)
+		# Кнопка инвентаря (один маленький спрайт)
+		win.blit(Open_inventory_slot2 if self.game.inventory_open else Open_inventory_slot, (10 + 10 * (slot_size + 16), 10))
+
+		# Обработка кликов
 		if self.game.release:
 			if 10 + 10 * (slot_size + 16) <= mx <= 10 + 11 * (slot_size + 16) and 10 <= my <= 10 + slot_size:
 				self.game.inventory_open = not self.game.inventory_open
