@@ -1,6 +1,6 @@
 import pygame
 from UI.Panel import draw_panel
-from Config import Settings, text_color, textInfo, bigTextInfo, win
+from Config import Settings, text_color, textInfo, bigTextInfo, win, slot_size
 
 class TooltipSystem:
 	# Константы приоритетов: чем выше число, тем важнее подсказка
@@ -55,7 +55,7 @@ class TooltipSystem:
 
 		draw_panel(
 			x=Width - 10,
-			y=10,
+			y=10 if self.game.player.god_mode else 20 + slot_size // 2,
 			lines=lines,
 			anchor="topright",
 			align="right"

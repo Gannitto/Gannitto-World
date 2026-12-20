@@ -236,7 +236,7 @@ class EditWorldMenu():
 					win.blit(bigTextInfo.render(t("Copy world"), True, menu_color_dark), (50, 600))
 					if release:
 						import shutil
-						shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, path + "Worlds/" + self.game.world_name + t(" - copy"))
+						shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, path + "Saves/Worlds/" + self.game.world_name + t(" - copy"))
 						del shutil
 						win_darken(win)
 						if create_world:

@@ -87,7 +87,7 @@ arrow_left2 = pygame.transform.rotate(arrow_up2, 90)
 arrow_right2 = pygame.transform.rotate(arrow_up2, -90)
 arrow_down2 = pygame.transform.rotate(arrow_up2, 180)
 
-Heart = load(path + "Images/Heart.png", 32)
+Heart = load(path + "Images/Heart.png", slot_size // 2)
 web_texture = load(path + "Images/Objects/Piece of web.png", 128)
 explosion_texture = load(path + "Images/Objects/Explosion.png", 128)
 cave_texture = load(path + "Images/Objects/Cave.png", 128)
