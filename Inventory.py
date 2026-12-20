@@ -155,7 +155,29 @@ class Inventory:
 		self.changed_slot = 0
 		self.slot_animations = [[False, 15] for _ in range(30)]   # Используется для анимации при наведении на слот
 		self.special_slot_animations = {"Craft list slot": [False, 0.6], "Game menu slot": [False, 0.6], "Menu slot": [False, 0.6], "Multiplayer slot": [False, 0.6], "Reference slot": [False, 0.6], "Close slot": [False, 0.6], "Split items slot": [False, 0.6], "Compact inventory slot": [False, 0.6]}   # Используется для анимации при наведении на слот, который выполняет какое-либо действие
-	
+# В __init__ класса Inventory добавьте:
+		self.amount_surfaces = {}
+		self.panel_surface = pygame.Surface((10 * (slot_size + 16), slot_size + 20), pygame.SRCALPHA)
+		self.panel_dirty = True
+		self._last_panel_state = None
+
+	def get_amount_surface(self, amount: int):
+		if amount not in self.amount_surfaces:
+			self.amount_surfaces[amount] = textInfo.render(str(amount), True, (0, 150, 0))
+		return self.amount_surfaces[amount]
+	def _rebuild_panel_surface(self):
+		self.panel_surface.fill((0, 0, 0, 0))
+		for slot_x in range(10):
+			x = slot_x * (slot_size + 16) + 10
+			slot_img = Changed_inventory_slot if slot_x == self.changed_slot else Inventory_slot
+			self.panel_surface.blit(slot_img, (x, 10))
+			
+			cell = self.whole_inventory[slot_x]
+			if cell is not None:
+				self.panel_surface.blit(cell.image, (x, 10))
+				if cell.amount > 1:
+					self.panel_surface.blit(self.get_amount_surface(cell.amount), (x + 10, 52))
+
 	def add_item(self, name, item_type, item):
 		self.resources[name] = Resource(name=name, item_type=item_type, **item)
 
@@ -265,7 +287,7 @@ class Inventory:
 			if cell is not None:
 				win.blit(cell.image, (cell_x, cell_y))
 				if cell.amount > 1:
-					win.blit(textInfo.render(str(cell.amount), True, (0, 150, 0)), (cell_x + 10, cell_y + 42))
+					win.blit(self.get_amount_surface(cell.amount), (cell_x + 10, cell_y + 42))
 			cell_x += slot_size + 16
 			if (slot + 1) % 10 == 0:
 				cell_x = 10
@@ -281,7 +303,7 @@ class Inventory:
 			else:
 				win.blit(cell, (cell_x, (slot_size + 16) * 3 + 10))
 				if self.craft_amounts_list != [None] * 7 and self.craft_amounts_list[i] > 1:
-					win.blit(textInfo.render(str(self.craft_amounts_list[i]), True, (0, 150, 0)), (cell_x + 10, 292))
+					win.blit(self.get_amount_surface(self.craft_amounts_list[i]), (cell_x + 10, 292))
 				cell_x += slot_size + 16
 				win.blit(Inventory_slot, (cell_x, (slot_size + 16) * 3 + 10))
 	
@@ -294,7 +316,7 @@ class Inventory:
 			if cell is not None:
 				win.blit(cell.image, (cell_x, cell_y))
 				if cell.amount > 1:
-					win.blit(textInfo.render(str(cell.amount), True, (0, 150, 0)), (cell_x + 10, cell_y + 42))
+					win.blit(self.get_amount_surface(cell.amount), (cell_x + 10, cell_y + 42))
 			cell_x += slot_size + 16
 	
 	def set_start_cell(self):
@@ -565,7 +587,7 @@ class Inventory:
 							cell_x += 1
 							win.blit(Inventory_slot, (Width - (slot_size + 16) * 12 + 4 + cell_x * (slot_size + 16), 10 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
 							win.blit(self.resources[ii].image, (Width - (slot_size + 16) * 12 + 4 + cell_x * (slot_size + 16), 10 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
-							win.blit(textInfo.render(str(recipe.ingredients_amounts[cell_x]), True, (0, 150, 0)), (Width - (slot_size + 16) * 12 + 14 + cell_x * (slot_size + 16), 52 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
+							win.blit(self.get_amount_surface(recipe.ingredients_amounts[cell_x]), (Width - (slot_size + 16) * 12 + 14 + cell_x * (slot_size + 16), 52 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
 					if recipe.need_object is not None:
 						cell_x = 8
 						win.blit(Changed_inventory_slot, (Width - (slot_size + 16) * 12 + 24 + cell_x * (slot_size + 16), 10 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
@@ -577,7 +599,7 @@ class Inventory:
 					cell_x = 10
 					win.blit(Changed_inventory_slot, (Width - (slot_size + 16) * 12 + 24 + cell_x * (slot_size + 16), 10 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
 					win.blit(self.resources[recipe.result].image, (Width - (slot_size + 16) * 12 + 24 + cell_x * (slot_size + 16), 10 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
-					win.blit(textInfo.render(str(recipe.result_amount), True, (0, 150, 0)), (Width - (slot_size + 16) * 12 + 34 + cell_x * (slot_size + 16), 52 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
+					win.blit(self.get_amount_surface(recipe.result_amount), (Width - (slot_size + 16) * 12 + 34 + cell_x * (slot_size + 16), 52 + self.game.craft_list_offset + cell_y * (slot_size + 16)))
 
 				if 10 + (slot_size + 16) * 10 <= mouse_x <= (slot_size + 16) * 11 - 6 and slot_size + 26 <= mouse_y <= slot_size * 2 + 26 and self.game.release:
 					self.game.craft_list_open = False
@@ -621,25 +643,44 @@ class Inventory:
 				else:
 					win.blit(Inventory_slot, (900, 10))
 		else:
-			
-			if 10 < mouse_x < 794 and 10 < mouse_y < 74:
-				self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
+			current_state = (
+				self.changed_slot,
+				tuple((c.name, c.amount) if c else None for c in self.whole_inventory[:10])
+			)
+			if current_state != self._last_panel_state:
+				self._rebuild_panel_surface()
+				self._last_panel_state = current_state
 
-			for slot_x in range(10):
-				if slot_x == self.changed_slot: win.blit(Changed_inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
-				else: win.blit(Inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
+			# Вместо 20+ вызовов blit каждый кадр — всего ОДИН blit:
+			win.blit(self.panel_surface, (0, 0))
 
-			self.draw_panel()
-			
 			if self.game.alt_pressed:
 				draw_key(" I ", 42, 104)
-			
+
 			if Settings["Game"]["Mobile control"] and self.game.release:
-				for xx in range(0, 10):
-					cell_x = 10 + xx * (slot_size + 16)
-					if cell_x <= mouse_x <= cell_x + slot_size and 10 <= mouse_y <= 10 + slot_size:
+				if 10 <= mouse_y <= 10 + slot_size and 10 <= mouse_x <= 10 + 10 * (slot_size + 16):
+					xx = (mouse_x - 10) // (slot_size + 16)
+					if 0 <= xx < 10 and (mouse_x - 10) % (slot_size + 16) <= slot_size:
 						self.changed_slot = xx
 						return
+			# if 10 < mouse_x < 794 and 10 < mouse_y < 74:
+			# 	self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
+
+			# for slot_x in range(10):
+			# 	if slot_x == self.changed_slot: win.blit(Changed_inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
+			# 	else: win.blit(Inventory_slot, (slot_x * (slot_size + 16) + 10, 10))
+
+			# self.draw_panel()
+			
+			# if self.game.alt_pressed:
+			# 	draw_key(" I ", 42, 104)
+			
+			# if Settings["Game"]["Mobile control"] and self.game.release:
+			# 	for xx in range(0, 10):
+			# 		cell_x = 10 + xx * (slot_size + 16)
+			# 		if cell_x <= mouse_x <= cell_x + slot_size and 10 <= mouse_y <= 10 + slot_size:
+			# 			self.changed_slot = xx
+			# 			return
 
 	def show_description(self):
 
@@ -675,7 +716,7 @@ class Inventory:
 				
 				if self.whole_inventory[self.start_cell].type == "Food":
 					win.blit(Heart, (self.game.mouse_x + 20, self.game.mouse_y + text_height - 84))
-					win.blit(textInfo.render(str(self.whole_inventory[self.start_cell].special_info), True, text_color), (self.game.mouse_x + 52 - textInfo.size(str(self.whole_inventory[self.start_cell].special_info))[0] // 2, self.game.mouse_y + text_height - 59))
+					win.blit(self.get_amount_surface(self.whole_inventory[self.start_cell].special_info), (self.game.mouse_x + 52 - textInfo.size(str(self.whole_inventory[self.start_cell].special_info))[0] // 2, self.game.mouse_y + text_height - 59))
 				
 				win.blit(self.whole_inventory[self.start_cell].image, (self.game.mouse_x - 32, self.game.mouse_y - 32))
 		

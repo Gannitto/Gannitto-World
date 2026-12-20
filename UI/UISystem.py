@@ -189,7 +189,7 @@ class UISystem:
 				ToggleButton(
 					400, 0, "Mobile control",
 					lambda: Settings["Game"]["Mobile control"],
-					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("Screen width", (1280 if v else 0)), Settings["Display"].__setitem__("Screen height", (720 if v else 0)), Settings["Display"].__setitem__("UI scaling", (2 if v else 1)), Settings["Display"].__setitem__("Small font size", (36 if v else 18)), Settings["Display"].__setitem__("Big font size", (50 if v else 36)))
+					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("Screen width", (1280 if v else 0)), Settings["Display"].__setitem__("Screen height", (720 if v else 0)), Settings["Display"].__setitem__("UI scaling", (2 if v else 1)), Settings["Display"].__setitem__("Small font size", (36 if v else 18)), Settings["Display"].__setitem__("Big font size", (50 if v else 36)), Settings["Display"].__setitem__("Inventory slots animation", (not v)))
 				),
 				InputField(
 					400, 0, "Mouse wheel sensitivity",
