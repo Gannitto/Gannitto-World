@@ -182,7 +182,7 @@ def start_game():
 			now = time.time()
 
 			# 1. Ждем 5 секунд после загрузки мира, пока всё прогрузится
-			if prof_state == "wait" and now - prof_timer >= 5.0 and game.inventory_open:
+			if prof_state == "wait" and now - prof_timer >= 5.0:
 				print("################### Профайлинг начат. Ждём 10 сек")
 				profiler.enable()
 				prof_state = "running"
