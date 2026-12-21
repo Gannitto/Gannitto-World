@@ -86,7 +86,7 @@ class Object:
 
 		if not game.check_windows() and player.hovered_object is None and self.get_hovered(game):
 			player.hovered_object = self
-			if self.breakable and pygame.mouse.get_pressed()[0]:
+			if self.breakable and game.click_l:
 
 				player.breaking_object = self
 				if not player.started_break and game.multiplayer:
@@ -190,7 +190,7 @@ class Sign(Object):
 
 		if not game.check_windows() and player.hovered_object is None and self.get_hovered(game):
 			player.hovered_object = self
-			if self.breakable and pygame.mouse.get_pressed()[0]:
+			if self.breakable and game.click_l:
 
 				player.breaking_object = self
 				if not player.started_break and game.multiplayer:
@@ -200,7 +200,7 @@ class Sign(Object):
 				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
 					pass
 
-		if self.get_hovered(game) and pygame.mouse.get_pressed()[2]:
+		if self.get_hovered(game) and game.click_r:
 			self.open_input_window(game)
 
 		if player.x - Width // 2 - self.w // 2 <= self.x <= player.x + Width // 2 + self.w // 2 and player.y - Height // 2 - self.h // 2 <= self.y <= player.y + Height // 2 + self.h // 2:
@@ -289,7 +289,7 @@ class Punch(Object):
 
 		if not game.check_windows() and player.hovered_object is None and self.get_hovered(game):
 			player.hovered_object = self
-			if self.breakable and pygame.mouse.get_pressed()[0]:
+			if self.breakable and game.click_l:
 
 				player.breaking_object = self
 				if not player.started_break and game.multiplayer:
@@ -298,7 +298,7 @@ class Punch(Object):
 				player.breaking_object_info = (self.x, self.y, self.name)
 				if self.damage(game, dt * 100 * self.get_mining_speed(game)):
 					pass
-			if pygame.mouse.get_pressed()[2] and game.inventory.whole_inventory[game.inventory.changed_slot] is not None and game.inventory.whole_inventory[game.inventory.changed_slot].plant:
+			if game.click_r and game.inventory.whole_inventory[game.inventory.changed_slot] is not None and game.inventory.whole_inventory[game.inventory.changed_slot].plant:
 				self.occupancy = min(self.max_occupancy, self.occupancy + 1)
 				self.update_image()
 				if self.occupancy >= self.max_occupancy:

@@ -205,7 +205,12 @@ class UISystem:
 					400, 0, "Profiling",
 					lambda: Settings["Game"]["Profiling"],
 					lambda v: Settings["Game"].__setitem__("Profiling", v)
-				)
+				),
+				ToggleButton(
+					400, 0, "Swap mouse buttons",
+					lambda: Settings["Game"]["Swap mouse buttons"],
+					lambda v: Settings["Game"].__setitem__("Swap mouse buttons", v)
+				),
 			],
 		"Color": [
 				

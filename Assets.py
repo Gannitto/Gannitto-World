@@ -1,5 +1,3 @@
-from os import MFD_HUGE_256MB
-
 import pygame
 from Globals import path
 from Config import Settings, slot_size, Width, Height

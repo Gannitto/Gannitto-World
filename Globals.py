@@ -47,7 +47,8 @@ default_settings = {
 			"Mobile control": False,
 			"Mouse wheel sensitivity": 100,
 			"Cursor blink rate": 0.7,
-			"Profiling": False
+			"Profiling": False,
+			"Swap mouse buttons": False
 			},
 		"Color": {
 			"Text color": (0, 180, 0),

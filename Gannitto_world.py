@@ -209,6 +209,7 @@ def start_game():
 		else:
 			game.click_l = raw_l
 			game.click_r = raw_r
+
 		Width, Height = pygame.display.get_surface().get_size()
 		game.release = False
 		game.release_r = False
@@ -223,6 +224,9 @@ def start_game():
 		events = pygame.event.get()
 		game.mobile_control.check_events(events)
 		result = game.input_handler.handle_events(events)
+		if Settings["Game"]["Swap mouse buttons"]:
+			game.click_l, game.click_r = game.click_r, game.click_l
+			game.release, game.release_r = game.release_r, game.release
 		if result:
 			return result
 
@@ -304,8 +308,8 @@ def start_game():
 
 				for cave in world.visible_caves:
 
-					cave.main()
-					get_in = cave.get_in()
+					cave.main(game)
+					get_in = cave.get_in(game)
 					if get_in is not None:
 						world.current_cave = get_in
 						player.x = 0
@@ -316,7 +320,7 @@ def start_game():
 				win.fill((50, 50, 50))
 				
 				pygame.draw.rect(win, (100, 100, 100), (world.current_cave.own_width // 2 * -1 - player.x + Width // 2, player.y - world.current_cave.own_height // 2 + Height // 2, world.current_cave.own_width, world.current_cave.own_height))
-				world.current_cave.render()
+				world.current_cave.render(game)
 				win.blit(cave_texture, (0 - player.x + Width // 2 - world.current_cave.w // 2, player.y - 0 + Height // 2 - world.current_cave.h // 2))
 
 				for object in world.current_cave.objects:
