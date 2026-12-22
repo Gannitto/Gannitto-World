@@ -79,7 +79,7 @@ def shadow(
 	pygame.image.save(result_surface, cache_file)
 	return result_surface
 
-default_fill_surface = pygame.Surface((Width, Height), pygame.SRCALPHA)
+default_fill_surface = pygame.Surface((Width, Height), pygame.SRCALPHA).convert()
 default_fill_surface.fill((0, 0, 0))
 default_fill_surface.set_alpha(90)
 color_surfs = {
@@ -102,13 +102,14 @@ def win_fill(fill_color=(0, 0, 0), alpha: int=90, rect: tuple=(0, 0, Width, Heig
 
 	if fill_color == (0, 0, 0) and alpha == 90 and rect == (0, 0, Width, Height):
 		win.blit(default_fill_surface, (0, 0))
-	else:
-		if fill_color not in color_surfs:
-			color_surfs[fill_color] = pygame.Surface((Width, Height))
-			color_surfs[fill_color].fill(fill_color)
+		return
 
-		color_surfs[fill_color].set_alpha(alpha)
-		win.blit(color_surfs[fill_color], rect[0:2], rect)
+	if fill_color not in color_surfs:
+		color_surfs[fill_color] = pygame.Surface((Width, Height)).convert()
+		color_surfs[fill_color].fill(fill_color)
+
+	color_surfs[fill_color].set_alpha(alpha)
+	win.blit(color_surfs[fill_color], rect[0:2], rect)
 
 def win_darken(win: pygame.Surface, screen: pygame.Surface=None, duration: float=0.3):
 	"""

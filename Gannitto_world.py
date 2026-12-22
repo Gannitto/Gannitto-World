@@ -650,7 +650,8 @@ def start_game():
 		if game.chat_open:
 			win_fill()
 			chat_y = 30 if Settings["Game"]["Mobile control"] else Height - 50
-			win_fill(rect=(10, chat_y, Width - 20, 40))
+			# win_fill(rect=(10, chat_y, Width - 20, 40))
+			draw_panel(10, chat_y, [""], min_width=Width - 20)
 			if input_system.inputting and input_system.input_name == "Chat":
 				suggestions = command_system.get_autocomplete(input_system.input_text)
 			if not input_system.inputting:
@@ -699,7 +700,7 @@ def start_game():
 		# Отрисовка истории сообщений
 		active_chat = game.main_chat if game.chat_open else game.chat
 		if active_chat:
-			chat_lines = [(msg, text_color) for msg in active_chat]
+			chat_lines = [(msg, (255, 255, 255)) for msg in active_chat]
 			draw_panel(
 				x=10,
 				y=chat_history_bottom_y,
