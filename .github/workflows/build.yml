@@ -43,6 +43,7 @@ jobs:
             --collect-all upnpclient `
             --collect-all vnoise `
             --collect-all numpy `
+            --collect-all pyperclip `
             Gannitto_world.py
 
       - name: Create Saves directories
@@ -107,6 +108,7 @@ jobs:
             --copy-metadata vnoise \
             --collect-all upnpclient \
             --collect-all vnoise \
+            --collect-all pyperclip \
             Gannitto_world.py
 
       - name: Create Saves directories
