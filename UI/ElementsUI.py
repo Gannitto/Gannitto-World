@@ -4,6 +4,7 @@ from typing import Callable, Any, Optional
 from Translator import t
 from Globals import path
 from Config import Settings, menu_color_medium, menu_color_dark, bigTextInfo, win
+from Functions import vibrate
 from InputSystem import input_system
 from Sound import play_sound
 
@@ -69,6 +70,7 @@ class ToggleButton(UIElement):
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 		if super().handle_click(mouse_x, mouse_y, release):
 			play_sound("Button click")
+			vibrate()
 			self.set_value(not self.get_value())
 			return True
 		return False
@@ -111,6 +113,7 @@ class InputField(UIElement):
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 		if super().handle_click(mouse_x, mouse_y, release):
 			play_sound("Button click")
+			vibrate()
 			self.is_active = not self.is_active
 			if self.is_active:
 				self.input_text = str(self.get_value())
@@ -197,6 +200,7 @@ class DropdownList(UIElement):
 		if (self.rect.collidepoint(mouse_x, mouse_y) or self.right_rect.collidepoint(mouse_x, mouse_y)) and release:
 			play_sound("Button click")
 			self.is_active = not self.is_active
+			vibrate()
 			return True
 
 		if self.is_active:
@@ -204,6 +208,7 @@ class DropdownList(UIElement):
 				if pygame.Rect(self.x, self.y + 66 + num * 66, self.width + self.label_width + 66, 71).collidepoint((mouse_x, mouse_y)):
 					play_sound("Button click")
 					self.set_value(self.options[num])
+					vibrate()
 					self.is_active = False
 					break
 
@@ -253,6 +258,7 @@ class ColorInputField(UIElement):
 		for num, rect in enumerate(self.rects):
 			if rect.collidepoint(mouse_x, mouse_y) and release:
 				play_sound("Button click")
+				vibrate()
 				self.is_active = not self.is_active
 				self.active_input_num = num
 				if self.is_active:

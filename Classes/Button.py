@@ -1,5 +1,6 @@
 import pygame
 from Sound import play_sound
+from Functions import vibrate
 from Config import menu_color_medium, menu_color_light, textInfo, win
 
 class Button:
@@ -134,6 +135,7 @@ class Button:
 		if self.get_pressed():
 			if self.sound:
 				play_sound("Button click")
+			vibrate()
 			self.is_released = True
 
 			if self.action is not None:

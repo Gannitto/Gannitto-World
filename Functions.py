@@ -26,6 +26,29 @@ def languages(Russian: str, English: str, Kazakh: str) -> str:
 	if changed_language == "English": return English
 	if changed_language == "Kazakh": return Kazakh
 
+# Попытка подключить библиотеку для Android/iOS
+try:
+	from plyer import vibrator
+	HAS_VIBRATOR = True
+except ImportError:
+	HAS_VIBRATOR = False
+
+def vibrate(duration_ms: int = 25):
+	"""
+	Вызывает короткую вибрацию на мобильных устройствах.
+	duration_ms — длительность в миллисекундах (20-35 мс идеально для клика).
+	"""
+	# Проверяем, включено ли мобильное управление в настройках игры
+	if not Settings["Game"].get("Mobile control", False):
+		return
+
+	if HAS_VIBRATOR:
+		try:
+			# plyer принимает время в секундах
+			vibrator.vibrate(duration_ms / 1000.0)
+		except Exception:
+			pass
+
 def shadow(
 		surface: pygame.Surface,
 		name: str,
@@ -542,23 +565,23 @@ def check_collision(rect: pygame.Rect, game, only_solid=True, check_walls=True, 
 	return False
 
 def get_build_number():
-    build_file = path + "Build.txt"
-    
-    # Берётся количество коммитов как номер сборки
-    try:
-        build_num = int(check_output(("git", "rev-list", "--count", "HEAD"), text=True).strip())
-        with open(build_file, "w", encoding="utf-8") as f:
-            f.write(str(build_num))
-        return build_num
-    except Exception:
-        pass
+	build_file = path + "Build.txt"
+	
+	# Берётся количество коммитов как номер сборки
+	try:
+		build_num = int(check_output(("git", "rev-list", "--count", "HEAD"), text=True).strip())
+		with open(build_file, "w", encoding="utf-8") as f:
+			f.write(str(build_num))
+		return build_num
+	except Exception:
+		pass
 
-    # Если git недоступен, берётся из файла
-    try:
-        with open(build_file, "r", encoding="utf-8") as f:
-            return int(f.read().strip())
-    except Exception:
-        return None
+	# Если git недоступен, берётся из файла
+	try:
+		with open(build_file, "r", encoding="utf-8") as f:
+			return int(f.read().strip())
+	except Exception:
+		return None
 
 def take_screenshot(game):
 	pygame.image.save(win, str(Path.home()) + "/Your Screenshot " + time.asctime().replace(":", " ") + ".png")
