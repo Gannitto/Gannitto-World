@@ -46,6 +46,7 @@ class WorldsMenu():
 			release = False
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			for event in events:
 
 				if event.type == pygame.QUIT:
@@ -111,7 +112,7 @@ class WorldsMenu():
 							return self.game.multiplayer_settings_menu.multiplayer_settings_menu
 						else:
 							self.game.world_name = name_of_world
-							return self.game.start_game
+							return self.game.game_loop
 			
 			pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
 			pygame.draw.line(win, menu_color_medium, (0, 103), (Width, 103), 8)
@@ -156,6 +157,7 @@ class WorldsMenu():
 			release = False
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			for event in events:
 
 				if event.type == pygame.QUIT:

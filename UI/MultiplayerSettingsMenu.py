@@ -13,12 +13,9 @@ ui_system = UISystem()
 
 class MultiplayerSettingsMenu():
 
-	def __init__(self, game, world, command_system, start_game):
+	def __init__(self, game):
 
 		self.game = game
-		self.world = world
-		self.command_system = command_system
-		self.start_game = start_game
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -41,6 +38,7 @@ class MultiplayerSettingsMenu():
 			keys = pygame.key.get_pressed()
 			release = False
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			dt = clock.tick(self.game.max_fps) / 1000.0
 
 			for event in events:
@@ -88,7 +86,7 @@ class MultiplayerSettingsMenu():
 			self.start_game_button.main()
 
 			if self.start_game_button.is_released:
-				self.game.net = NetworkManager(Peer, self.command_system.chat_message, self.world.chunk_manager.view_distance)
+				self.game.net = NetworkManager(Peer, self.game.command_system.chat_message, self.game.world.chunk_manager.view_distance)
 				if self.game.multiplayer_role == "Host":
 					if Settings["Multiplayer"]["Соединение через интернет"]:
 						self.game.net.start_host(Settings["Multiplayer"]["Порт"], Settings["Multiplayer"]["Внешний порт"])
@@ -97,7 +95,7 @@ class MultiplayerSettingsMenu():
 				else:
 					if not os.path.exists(path + "Saves/Cache/Multiplayer"):
 						os.mkdir(path + "Saves/Cache/Multiplayer")
-					self.world.chunk_manager.save_directory = path + "Saves/Cache/Multiplayer/"
+					self.game.world.chunk_manager.save_directory = path + "Saves/Cache/Multiplayer/"
 					if Settings["Multiplayer"]["Соединение через интернет"]:
 						self.game.net.connect_to_host(Settings["Multiplayer"]["IP хоста"], Settings["Multiplayer"]["Порт хоста"])
 					else:
@@ -105,7 +103,9 @@ class MultiplayerSettingsMenu():
 					# connecting = True
 					# while connecting:
 					#	mouse_x, mouse_y = pygame.mouse.get_pos()
-					#	for event in pygame.event.get():
+					#	events = pygame.event.get()
+					#	self.game.mobile_control.handle_events(events)
+					#	for event in events:
 					#		if event.type == pygame.QUIT:
 					#			win_darken(win)
 					#			sys.exit()
@@ -116,7 +116,7 @@ class MultiplayerSettingsMenu():
 					#	animate_click(dt, mouse_x, mouse_y)
 					#	pygame.display.update()
 					#	clock.tick(self.game.max_fps)
-				return self.start_game
+				return self.game.game_loop
 
 			if self.game.alt_pressed: draw_key("ESC", 44, 108)
 			animate_click(dt, mouse_x, mouse_y)

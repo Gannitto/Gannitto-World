@@ -11,9 +11,8 @@ from Globals import clock
 from Config import Settings, hot_keys, slot_size, win, Width, Height
 
 class RadialMenu:
-	def __init__(self, game, save, music_channel):
+	def __init__(self, game, music_channel):
 		self.game = game
-		self.save = save
 		self.music_channel = music_channel
 		
 		# Группируем данные кнопок: (Имя в анимациях, Текст, Итоговый угол/индекс, Иконка1, Иконка2, Действие)
@@ -34,7 +33,7 @@ class RadialMenu:
 		return "close_menu"
 
 	def _action_game_menu(self):
-		self.save(False)
+		self.game.save(False)
 		if self.game.multiplayer:
 			self.game.net.disconnect()
 		win_darken(win)
@@ -56,7 +55,7 @@ class RadialMenu:
 		self.music_channel.stop()
 		self.game.clear_world_data()
 		self.game.statistics[1] += (time.time() - self.game.start_time) / 3600
-		self.save()
+		self.game.save()
 		self.game.does_lighten = False
 		return self.game.settings_menu.help
 
@@ -75,7 +74,7 @@ class RadialMenu:
 
 			for event in pygame.event.get():
 				if event.type == pygame.QUIT:
-					self.save()
+					self.game.save()
 					sys.exit()
 				if event.type == pygame.MOUSEBUTTONUP:
 					release = True

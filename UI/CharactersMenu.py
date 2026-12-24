@@ -9,10 +9,8 @@ from Classes import Button
 
 class CharactersMenu():
 
-	def __init__(self, game, player, save):
+	def __init__(self, game):
 		self.game = game
-		self.player = player
-		self.save = save
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -37,14 +35,14 @@ class CharactersMenu():
 		
 		characters_list = [
 			Character("Hiro", "123", [
-				self.player.animations["Down"][0],
-				self.player.animations["Down-left"][0],
-				self.player.animations["Left"][0],
-				self.player.animations["Up-left"][0],
-				self.player.animations["Up"][0],
-				self.player.animations["Up-right"][0],
-				self.player.animations["Right"][0],
-				self.player.animations["Down-right"][0],
+				self.game.player.animations["Down"][0],
+				self.game.player.animations["Down-left"][0],
+				self.game.player.animations["Left"][0],
+				self.game.player.animations["Up-left"][0],
+				self.game.player.animations["Up"][0],
+				self.game.player.animations["Up-right"][0],
+				self.game.player.animations["Right"][0],
+				self.game.player.animations["Down-right"][0],
 			])
 		]
 
@@ -55,10 +53,12 @@ class CharactersMenu():
 
 			mouse_x, mouse_y = pygame.mouse.get_pos()
 			dt = clock.tick(self.game.max_fps) / 1000.0
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 
-			for event in pygame.event.get():
+			for event in events:
 				if event.type == pygame.QUIT:
-					self.save()
+					self.game.save()
 					sys.exit()
 				if event.type == pygame.KEYUP:
 					if event.key == hot_keys["Show keys"]:
@@ -137,9 +137,12 @@ class CharactersMenu():
 			mouse_x, mouse_y = pygame.mouse.get_pos()
 			dt = clock.tick(self.game.max_fps) / 1000.0
 
-			for event in pygame.event.get():
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
+
+			for event in events:
 				if event.type == pygame.QUIT:
-					self.save()
+					self.game.save()
 					sys.exit()
 				if event.type == pygame.KEYUP:
 					if event.key == hot_keys["Close"]:

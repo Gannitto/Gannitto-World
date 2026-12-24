@@ -49,7 +49,6 @@ pygame.init()
 	Отрисовка погоды
 	Отображение частиц
 	Механика освещения
-	Механика анимации слотов
 	Отображение инвентаря
 	Отображение полосы здоровья
 	Механика мультиплеера
@@ -121,6 +120,7 @@ pygame.display.set_caption("Gannitto World")
 
 game = GameState()
 
+game.save = save
 game.player = Player()
 player = game.player
 game.world_to_screen = lambda X, Y, W, H, player=player: (X - player.x + Width // 2 - W // 2, player.y - Y + Height // 2 - H // 2)
@@ -139,12 +139,12 @@ game.command_system = CommandSystem(game)
 command_system = game.command_system
 game.item_actions = ItemActions(game)
 item_actions = game.item_actions
-game.radial_menu = RadialMenu(game, save, music_channel)
+game.radial_menu = RadialMenu(game, music_channel)
 game.effects = EffectsSystem(game)
 game.Backrooms = Backrooms
 game.input_system = input_system
-game.world_loader = WorldLoader(game, save)
-game.input_handler = InputHandler(game, save, music_channel)
+game.world_loader = WorldLoader(game)
+game.input_handler = InputHandler(game, music_channel)
 game.bar_renderer = BarRenderer(game)
 game.tooltip = TooltipSystem(game)
 tooltip = game.tooltip
@@ -155,7 +155,7 @@ game.visual_effects = VisualEffects(game)
 
 # Основной цикл игры
 
-def start_game():
+def game_loop():
 	
 	game.start_time = time.time()
 	Width, Height = pygame.display.get_surface().get_size()
@@ -222,7 +222,7 @@ def start_game():
 		if game.multiplayer:
 			game.events.clear()
 		events = pygame.event.get()
-		game.mobile_control.check_events(events)
+		game.mobile_control.handle_events(events)
 		result = game.input_handler.handle_events(events)
 		if Settings["Game"]["Swap mouse buttons"]:
 			game.click_l, game.click_r = game.click_r, game.click_l
@@ -733,13 +733,15 @@ def start_game():
 
 		pygame.display.update()
 
-game.start_game = start_game
-game.settings_menu = SettingsMenu(game, save, music_channel, set_sound_volume, Settings, hot_keys)
-game.characters_menu = CharactersMenu(game, player, save)
+# Загрузка менюшек
+
+game.game_loop = game_loop
+game.settings_menu = SettingsMenu(game, music_channel, set_sound_volume, Settings, hot_keys)
+game.characters_menu = CharactersMenu(game)
 game.edit_world_menu = EditWorldMenu(game, Settings)
-game.multiplayer_settings_menu = MultiplayerSettingsMenu(game, world, command_system, start_game)
+game.multiplayer_settings_menu = MultiplayerSettingsMenu(game)
 game.worlds_menu = WorldsMenu(game, input_system)
-game.main_menu = MainMenu(game, save)
+game.main_menu = MainMenu(game)
 
 def loop():
 	game.does_lighten = False

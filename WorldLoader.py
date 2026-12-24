@@ -6,9 +6,8 @@ from Classes import Object
 
 class WorldLoader:
 
-	def __init__(self, game, save):
+	def __init__(self, game):
 		self.game = game
-		self.save = save
 
 	def load_world(self):
 		self.game.world.chunk_manager.save_directory = path + "Saves/Worlds/" + self.game.world_name + "/Chunks/"
@@ -36,5 +35,5 @@ class WorldLoader:
 			os.mkdir(path + "Saves/Worlds/" + self.game.world_name)
 			os.mkdir(path + "Saves/Worlds/" + self.game.world_name + "/Images")
 
-			self.save(False, True)
+			self.game.save(False, True)
 			

@@ -8,9 +8,8 @@ from Config import Settings, hot_keys, win, Width, Height
 from Classes import Object, Particle
 
 class InputHandler:
-	def __init__(self, game, save, music_channel):
+	def __init__(self, game, music_channel):
 		self.game = game
-		self.save = save
 		self.music_channel = music_channel
 
 	def handle_events(self, events):
@@ -20,7 +19,7 @@ class InputHandler:
 			if event.type == pygame.QUIT:
 				if self.game.multiplayer:
 					self.game.net.disconnect()
-				self.save()
+				self.game.save()
 				sys.exit()
 
 			elif event.type == pygame.MOUSEBUTTONUP:
@@ -71,7 +70,7 @@ class InputHandler:
 					if event.key == hot_keys["Close"]:
 						if self.game.close_sub_menus():
 							self.music_channel.stop()
-							self.save()
+							self.game.save()
 							self.game.clear_world_data()
 							if self.game.multiplayer:
 								self.game.net.disconnect()
@@ -85,7 +84,7 @@ class InputHandler:
 
 					if event.key == hot_keys["Help"]:
 						self.music_channel.stop()
-						self.save()
+						self.game.save()
 						self.game.clear_world_data()
 						self.game.does_lighten = False
 						return self.game.settings_menu.Help

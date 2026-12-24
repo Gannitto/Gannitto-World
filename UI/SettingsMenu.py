@@ -13,13 +13,12 @@ ui_system = UISystem()
 
 class SettingsMenu():
 
-	def __init__(self, game, save, music_channel, set_sound_volume, Settings, hot_keys):
+	def __init__(self, game, music_channel, set_sound_volume, Settings, hot_keys):
 
 		self.game = game
 		self.game.does_lighten = False
 		self.page = 1
 		self.init_buttons()
-		self.save = save 
 		self.music_channel = music_channel
 		self.set_sound_volume = set_sound_volume
 		self.Settings = Settings
@@ -68,7 +67,7 @@ class SettingsMenu():
 			for event in pygame.event.get():
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				if event.type == pygame.KEYUP:
 					if event.key == self.hot_keys["Show keys"]:
@@ -192,12 +191,13 @@ class SettingsMenu():
 			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
 			release = False
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -275,12 +275,13 @@ class SettingsMenu():
 			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
 			release = False
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -360,11 +361,12 @@ class SettingsMenu():
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -444,11 +446,12 @@ class SettingsMenu():
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -533,11 +536,12 @@ class SettingsMenu():
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -733,7 +737,7 @@ class SettingsMenu():
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
 					Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
-					self.save()
+					self.game.save()
 					sys.exit()
 				if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
 					release = True
@@ -883,11 +887,12 @@ class SettingsMenu():
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -967,11 +972,12 @@ class SettingsMenu():
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			
 			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					self.save()
+					self.game.save()
 					sys.exit()
 				
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:

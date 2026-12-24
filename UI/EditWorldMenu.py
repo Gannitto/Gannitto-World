@@ -56,6 +56,7 @@ class EditWorldMenu():
 			keys = pygame.key.get_pressed()
 			release = False
 			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 
 			for event in events:
 
@@ -177,7 +178,7 @@ class EditWorldMenu():
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
 						win_darken(win)
 						self.game.does_lighten = False
-						return self.game.start_game
+						return self.game.game_loop
 			else:
 				
 				win.blit(bigTextInfo.render(t("Delete world"), True, menu_color_medium), (50, 660))
@@ -195,8 +196,9 @@ class EditWorldMenu():
 						no_button = Button(Width // 2 + 150, Height // 2, bigTextInfo.render(t("No"), True, menu_color_medium), bigTextInfo.render(t("No"), True, menu_color_dark), alignment=True)
 
 						while True:
-						
-							for event in pygame.event.get():
+							events = pygame.event.get()
+							self.game.mobile_control.handle_events(events)
+							for event in events:
 								if event.type == pygame.QUIT:
 									win_darken(win)
 									sys.exit()
@@ -240,7 +242,7 @@ class EditWorldMenu():
 						del shutil
 						win_darken(win)
 						if create_world:
-							return self.game.start_game
+							return self.game.game_loop
 						else:
 							return self.game.worlds_menu.worlds_menu
 							

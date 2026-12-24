@@ -11,9 +11,8 @@ from Classes import Button
 
 class MainMenu():
 
-	def __init__(self, game, save):
+	def __init__(self, game):
 		self.game = game
-		self.save = save
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -35,11 +34,14 @@ class MainMenu():
 			click = pygame.mouse.get_pressed()
 			release = False
 			dt = clock.tick(self.game.max_fps) / 1000.0
+			
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 
-			for event in pygame.event.get():
+			for event in events:
 
 				if event.type == pygame.QUIT:
-					self.save()
+					self.game.save()
 					sys.exit()
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
 					release = True

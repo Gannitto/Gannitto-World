@@ -31,7 +31,7 @@ class MobileControl:
 		self.game.player.dx = dx
 		self.game.player.dy = dy
 
-	def check_events(self, events):
+	def handle_events(self, events):
 		for event in events:
 			if event.type in (pygame.KEYDOWN, pygame.KEYUP) and event.key == pygame.K_AC_BACK:
 				event.key = hot_keys["Close"]

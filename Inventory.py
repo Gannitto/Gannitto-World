@@ -12,6 +12,7 @@ from Translator import t
 
 pygame.init()
 types = ("Just an item", "Tool", "Food", "Drink", "Mechanism", "Flower", "Seed", "Build")
+item_images = {}
 
 class Resource:
 
@@ -24,7 +25,7 @@ class Resource:
 		self.amount = 0
 		self.settings = []
 		self.image_path = image_path or path + "Images/Items/" + name + ".png"
-		self.image = load(self.image_path, slot_size)
+		self.image = load(self.image_path, 64)
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 		self.special_info = special_info
 		self.max_stack = max_stack
@@ -42,7 +43,7 @@ class Resource:
 	def __setstate__(self, state):
 
 		self.__dict__.update(state)
-		self.image = load(self.image_path, slot_size)
+		self.image = load(self.image_path, 64)
 		self.flipped_image = pygame.transform.flip(self.image, True, False)
 
 class Recipe:
@@ -161,6 +162,15 @@ class Inventory:
 		self.panel_dirty = True
 		self._last_panel_state = None
 
+	def _get_cell_image(self, cell):
+
+		image = cell.image
+		if slot_size != 64:
+			if cell.name not in item_images:
+				item_images[cell.name] = pygame.transform.scale(cell.image, (slot_size, slot_size))
+			image = item_images[cell.name]
+		return image
+	
 	def get_amount_surface(self, amount: int):
 		if amount not in self.amount_surfaces:
 			self.amount_surfaces[amount] = textInfo.render(str(amount), True, (0, 150, 0))
@@ -174,7 +184,7 @@ class Inventory:
 			
 			cell = self.whole_inventory[slot_x]
 			if cell is not None:
-				self.panel_surface.blit(cell.image, (x, 10))
+				self.panel_surface.blit(self._get_cell_image(cell), (x, 10))
 				if cell.amount > 1:
 					self.panel_surface.blit(self.get_amount_surface(cell.amount), (x + 10, 52))
 
@@ -285,7 +295,7 @@ class Inventory:
 		cell_x = cell_y = 10
 		for slot, cell in enumerate(self.whole_inventory):
 			if cell is not None:
-				win.blit(cell.image, (cell_x, cell_y))
+				win.blit(self._get_cell_image(cell), (cell_x, cell_y))
 				if cell.amount > 1:
 					win.blit(self.get_amount_surface(cell.amount), (cell_x + 10, cell_y + 42))
 			cell_x += slot_size + 16
@@ -314,7 +324,7 @@ class Inventory:
 		cell_x = cell_y = 10
 		for cell in self.whole_inventory[:10]:
 			if cell is not None:
-				win.blit(cell.image, (cell_x, cell_y))
+				win.blit(self._get_cell_image(cell), (cell_x, cell_y))
 				if cell.amount > 1:
 					win.blit(self.get_amount_surface(cell.amount), (cell_x + 10, cell_y + 42))
 			cell_x += slot_size + 16
@@ -395,7 +405,7 @@ class Inventory:
 				temp = self.craft_items_list[self.end_cell]
 				self.craft_items_list[self.end_cell] = self.whole_inventory[self.start_cell].name
 				self.craft_amounts_list[self.end_cell] = self.whole_inventory[self.start_cell].amount
-				self.craft_images_list[self.end_cell] = self.whole_inventory[self.start_cell].image
+				self.craft_images_list[self.end_cell] = self._get_cell_image(self.whole_inventory[self.start_cell])
 				self.whole_inventory[self.start_cell] = None
 				
 				if temp is not None:
@@ -490,7 +500,7 @@ class Inventory:
 			win.blit(Object_inventory_slot, (10, (slot_size + 16) * 3 + 10))
 			
 			if need_object is not None:
-				win.blit(self.resources[need_object].image, (10, 250))
+				win.blit(self._get_cell_image(self.resources[need_object]), (10, 250))
 
 			win.blit(Tool_inventory_slot, (slot_size + 26, (slot_size + 16) * 3 + 10))
 
@@ -499,12 +509,12 @@ class Inventory:
 			if item_to_get is not None:
 
 				win.blit(Changed_inventory_slot, (730, 250))
-				win.blit(self.resources[item_to_get[0]].image, (730, 250))
+				win.blit(self._get_cell_image(self.resources[item_to_get[0]]), (730, 250))
 
 				if item_to_get[2] is not None:
-					win.blit(self.resources[item_to_get[2]].image, (10, 250))
+					win.blit(self._get_cell_image(self.resources[item_to_get[2]]), (10, 250))
 				if item_to_get[3] is not None:
-					win.blit(self.resources[item_to_get[3]].image, (90, 250))
+					win.blit(self._get_cell_image(self.resources[item_to_get[3]]), (90, 250))
 				if 730 <= mouse_x <= 810 and 250 <= mouse_y <= 330 and self.game.release:
 					self.increate(item_to_get[0], item_to_get[1])
 					self.craft_items_list = [None] * 7
@@ -718,7 +728,7 @@ class Inventory:
 					win.blit(Heart, (self.game.mouse_x + 20, self.game.mouse_y + text_height - 84))
 					win.blit(self.get_amount_surface(self.whole_inventory[self.start_cell].special_info), (self.game.mouse_x + 52 - textInfo.size(str(self.whole_inventory[self.start_cell].special_info))[0] // 2, self.game.mouse_y + text_height - 59))
 				
-				win.blit(self.whole_inventory[self.start_cell].image, (self.game.mouse_x - 32, self.game.mouse_y - 32))
+				win.blit(self._get_cell_image(self.whole_inventory[self.start_cell]), (self.game.mouse_x - 32, self.game.mouse_y - 32))
 		
 	def draw_item_settings(self):
 
@@ -730,7 +740,7 @@ class Inventory:
 
 				pygame.draw.rect(win, text_color, (100, 100, Width - 200, Height - 200))
 				pygame.draw.rect(win, (0, 150, 0), (100, 100, Width - 200, Height - 200), 10)
-				win.blit(pygame.transform.scale2x(self.whole_inventory[self.changed_slot].image), (Width // 2 - slot_size, 130))
+				win.blit(self._get_cell_image(self.whole_inventory[self.changed_slot]), (Width // 2 - slot_size, 130))
 				pygame.draw.line(win, (0, 150, 0), (150, 308), (Width - 150, 308), 10)
 				win.blit(textInfo.render(t("Only wire"), True, (0, 150, 0)), (130, 348))
 				win.blit(textInfo.render(t("All mechanisms"), True, (0, 150, 0)), (Width // 2 - textInfo.size(t("All mechanisms"))[0] // 2, 348))
