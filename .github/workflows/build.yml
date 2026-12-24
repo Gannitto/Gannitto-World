@@ -39,11 +39,11 @@ jobs:
             --add-data "Items.json;." `
             --add-data "Build.txt;." `
             --hidden-import=pkg_resources `
+            --hidden-import=pyperclip `
             --copy-metadata vnoise `
             --collect-all upnpclient `
             --collect-all vnoise `
             --collect-all numpy `
-            --collect-all pyperclip `
             Gannitto_world.py
 
       - name: Create Saves directories
@@ -105,10 +105,10 @@ jobs:
             --add-data "Font.ttf:." \
             --add-data "Items.json:." \
             --hidden-import=pkg_resources \
+            --hidden-import=pyperclip \
             --copy-metadata vnoise \
             --collect-all upnpclient \
             --collect-all vnoise \
-            --collect-all pyperclip \
             Gannitto_world.py
 
       - name: Create Saves directories
@@ -170,6 +170,7 @@ jobs:
             --add-data "Items.json:." \
             --add-data "Build.txt:." \
             --hidden-import=pkg_resources \
+            --hidden-import=pyperclip \
             --copy-metadata vnoise \
             --collect-all upnpclient \
             --collect-all vnoise \
