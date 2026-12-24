@@ -542,11 +542,23 @@ def check_collision(rect: pygame.Rect, game, only_solid=True, check_walls=True, 
 	return False
 
 def get_build_number():
-	try:
-		build_num = int(check_output(("git", "rev-list", "--count", "HEAD"), text=True).strip())
-	except:
-		build_num = None
-	return build_num
+    build_file = path + "Build.txt"
+    
+    # Берётся количество коммитов как номер сборки
+    try:
+        build_num = int(check_output(("git", "rev-list", "--count", "HEAD"), text=True).strip())
+        with open(build_file, "w", encoding="utf-8") as f:
+            f.write(str(build_num))
+        return build_num
+    except Exception:
+        pass
+
+    # Если git недоступен, берётся из файла
+    try:
+        with open(build_file, "r", encoding="utf-8") as f:
+            return int(f.read().strip())
+    except Exception:
+        return None
 
 def take_screenshot(game):
 	pygame.image.save(win, str(Path.home()) + "/Your Screenshot " + time.asctime().replace(":", " ") + ".png")
