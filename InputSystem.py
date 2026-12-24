@@ -6,30 +6,42 @@ from Config import Settings, menu_color_medium, win
 from Functions import text
 
 try:
-	from jnius import autoclass
-	from android.runnable import run_on_ui_thread
-	PythonActivity = autoclass('org.kivy.android.PythonActivity')
-	Context = autoclass('android.content.Context')
-	InputMethodManager = autoclass('android.view.inputmethod.InputMethodManager')
+	from jnius import autoclass, PythonJavaClass, java_method
+	PythonActivity = autoclass("org.kivy.android.PythonActivity")
+	Context = autoclass("android.content.Context")
+	InputMethodManager = autoclass("android.view.inputmethod.InputMethodManager")
 	ANDROID = True
 
-	@run_on_ui_thread
+	class Runnable(PythonJavaClass):
+		__javainterfaces__ = ["java/lang/Runnable"]
+
+		def __init__(self, func):
+			super().__init__()
+			self.func = func
+
+		@java_method("()V")
+		def run(self):
+			self.func()
+
 	def toggle_android_keyboard(show: bool):
 		if not ANDROID:
 			return
-		try:
-			activity = PythonActivity.mActivity
-			imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-			view = activity.getCurrentFocus() or activity.getWindow().getDecorView()
-			if show:
-				view.requestFocus()
-				imm.restartInput(view)	# Сбрасывает старое состояние IME
-				imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
-			else:
-				imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
-				view.clearFocus()
-		except Exception as e:
-			print("Keyboard toggle error:", e)
+		def _toggle():
+			try:
+				activity = PythonActivity.mActivity
+				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
+				view = activity.getCurrentFocus() or activity.getWindow().getDecorView()
+				if show:
+					view.requestFocus()
+					imm.restartInput(view)
+					imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+				else:
+					imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
+					view.clearFocus()
+			except Exception as e:
+				print("Keyboard toggle error:", e)
+
+		PythonActivity.mActivity.runOnUiThread(Runnable(_toggle))
 
 except Exception as e:
 	print(e)
