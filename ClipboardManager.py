@@ -24,16 +24,7 @@ if IS_ANDROID:
 		return raw.decode("utf-8", errors="ignore").rstrip("\x00")
 
 else:
-	_current_dir = os.path.dirname(os.path.abspath(__file__))
-	_orig_path = list(sys.path)
-	_self_module = sys.modules.pop("pyperclip", None)
-	try:
-		sys.path = [p for p in sys.path if os.path.abspath(p or ".") != _current_dir]
-		import pyperclip as _real_pyperclip
-		copy = _real_pyperclip.copy
-		paste = _real_pyperclip.paste
-	finally:
-		sys.path = _orig_path
-		if _self_module is not None:
-			sys.modules["pyperclip"] = _self_module
+	import pyperclip as _real_pyperclip
+	copy = _real_pyperclip.copy
+	paste = _real_pyperclip.paste
 
