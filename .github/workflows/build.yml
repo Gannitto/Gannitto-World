@@ -94,20 +94,20 @@ jobs:
 
       - name: Build with PyInstaller
         run: |
-					pyinstaller --clean --noconfirm --onedir --windowed \
-						--name "GannittoWorld" \
-						--icon="icon.ico" \
-						--add-data "Images:Images" \
-						--add-data "Locales:Locales" \
-						--add-data "Sounds:Sounds" \
-						--add-data "Soundtracks:Soundtracks" \
-						--add-data "Font.ttf:." \
-						--add-data "Items.json:." \
-						--hidden-import=pkg_resources \
-						--copy-metadata vnoise \
-						--collect-all upnpclient \
-						--collect-all vnoise \
-						Gannitto_world.py
+          pyinstaller --clean --noconfirm --onedir --windowed \
+            --name "GannittoWorld" \
+            --icon="icon.ico" \
+            --add-data "Images:Images" \
+            --add-data "Locales:Locales" \
+            --add-data "Sounds:Sounds" \
+            --add-data "Soundtracks:Soundtracks" \
+            --add-data "Font.ttf:." \
+            --add-data "Items.json:." \
+            --hidden-import=pkg_resources \
+            --copy-metadata vnoise \
+            --collect-all upnpclient \
+            --collect-all vnoise \
+            Gannitto_world.py
 
       - name: Create Saves directories
         run: |
