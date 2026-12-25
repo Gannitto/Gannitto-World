@@ -135,9 +135,6 @@ Backrooms_portal_images = load_textures(path + "Images/Objects/Backrooms portal 
 Inventory_slot = load(path + "Images/Slots/Inventory slot.png", slot_size)
 Changed_inventory_slot = load(path + "Images/Slots/Inventory slot 2.png", slot_size)
 
-Craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot.png", slot_size)
-Changed_craft_list_inventory_slot = load(path + "Images/Slots/Craft list slot 2.png", slot_size)
-
 Object_inventory_slot = load(path + "Images/Slots/Object inventory slot 2.png", slot_size)
 
 Tool_inventory_slot = load(path + "Images/Slots/Tool inventory slot 2.png", slot_size)
@@ -160,6 +157,9 @@ Menu_slot2 = load(path + "Images/Slots/Menu slot 2.png", slot_size)
 Multiplayer_slot1 = load(path + "Images/Slots/Multiplayer slot.png", slot_size)
 Multiplayer_slot2 = load(path + "Images/Slots/Multiplayer slot 2.png", slot_size)
 
+Build_mode_slot1 = load(path + "Images/Slots/Build mode slot.png", slot_size)
+Build_mode_slot2 = load(path + "Images/Slots/Build mode slot 2.png", slot_size)
+
 Close_slot1 = load(path + "Images/Slots/Close slot.png", slot_size)
 Close_slot2 = load(path + "Images/Slots/Close slot 2.png", slot_size)
 
@@ -180,8 +180,6 @@ RMB_mode_slot2 = load(path + "Images/Slots/RMB mode slot 2.png", slot_size)
 
 Inventory_slot = apply_ui_alpha(Inventory_slot)
 Changed_inventory_slot = apply_ui_alpha(Changed_inventory_slot)
-Craft_list_inventory_slot = apply_ui_alpha(Craft_list_inventory_slot)
-Changed_craft_list_inventory_slot = apply_ui_alpha(Changed_craft_list_inventory_slot)
 Object_inventory_slot = apply_ui_alpha(Object_inventory_slot)
 Tool_inventory_slot = apply_ui_alpha(Tool_inventory_slot)
 Split_items1 = apply_ui_alpha(Split_items1)
@@ -196,6 +194,8 @@ Menu_slot1 = apply_ui_alpha(Menu_slot1)
 Menu_slot2 = apply_ui_alpha(Menu_slot2)
 Multiplayer_slot1_slot = apply_ui_alpha(Multiplayer_slot1)
 Multiplayer_slot2 = apply_ui_alpha(Multiplayer_slot2)
+Build_mode_slot1 = apply_ui_alpha(Build_mode_slot1)
+Build_mode_slot2 = apply_ui_alpha(Build_mode_slot2)
 Close_slot1 = apply_ui_alpha(Close_slot1)
 Close_slot2 = apply_ui_alpha(Close_slot2)
 Reference_slot1 = apply_ui_alpha(Reference_slot1)

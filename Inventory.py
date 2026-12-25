@@ -3,7 +3,7 @@ import os
 import json
 import math
 from itertools import product
-from Assets import load, Inventory_slot, Changed_inventory_slot, Object_inventory_slot, Tool_inventory_slot, Split_items1, Split_items2, Compact_inventory1, Compact_inventory2, Craft_list_inventory_slot, Changed_craft_list_inventory_slot, Heart
+from Assets import load, Inventory_slot, Changed_inventory_slot, Object_inventory_slot, Tool_inventory_slot, Split_items1, Split_items2, Compact_inventory1, Compact_inventory2, Craft_list_slot1, Craft_list_slot2, Heart
 from Functions import win_fill, draw_key, text, get_text_height
 from Globals import path
 from Config import Settings, text_color, slot_size, textInfo, bigTextInfo, win, Width, Height
@@ -584,7 +584,7 @@ class Inventory:
 			
 			if self.game.craft_list_open:
 
-				win.blit(Changed_craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
+				win.blit(Craft_list_slot2, (10 + 10 * (slot_size + 16), 26 + slot_size))
 				win_fill(rect=(Width - (slot_size + 16) * 12 - 6, 0, (slot_size + 16) * 12 + 10, Height))
 					
 				for cell_y, recipe in enumerate(self.recipes):
@@ -635,12 +635,12 @@ class Inventory:
 					self.special_slot_animations["Craft list slot"][1] += dt * 30
 
 				if self.special_slot_animations["Craft list slot"][0] and Settings["Display"]["Inventory slots animation"]:
-					try:win.blit(pygame.transform.scale(Changed_craft_list_inventory_slot, (slot_size - self.special_slot_animations["Craft list slot"][2], slot_size - self.special_slot_animations["Craft list slot"][2])), (10 + 10 * (slot_size + 16), 26 + slot_size))
-					except: win.blit(Changed_craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
+					try:win.blit(pygame.transform.scale(Craft_list_slot2, (slot_size - self.special_slot_animations["Craft list slot"][2], slot_size - self.special_slot_animations["Craft list slot"][2])), (10 + 10 * (slot_size + 16), 26 + slot_size))
+					except: win.blit(Craft_list_slot2, (10 + 10 * (slot_size + 16), 26 + slot_size))
 					self.game.tooltip.set(t("Craft list"), priority=TooltipSystem.PRIORITY_UI)
 			
 				else:
-					win.blit(Craft_list_inventory_slot, (10 + 10 * (slot_size + 16), 26 + slot_size))
+					win.blit(Craft_list_slot1, (10 + 10 * (slot_size + 16), 26 + slot_size))
 
 			if self.game.alt_pressed:
 				draw_key(" I ", 42, 344)

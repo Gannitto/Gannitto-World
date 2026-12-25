@@ -3,9 +3,10 @@ import math
 import sys
 import time
 from Translator import t
-from Assets import (Craft_list_slot1, Craft_list_slot2, Game_menu_slot1, Game_menu_slot2, 
-					Menu_slot1, Menu_slot2, Multiplayer_slot1, Multiplayer_slot2, 
-					Close_slot1, Close_slot2, Reference_slot1, Reference_slot2)
+from Assets import (Craft_list_slot1, Craft_list_slot2, Game_menu_slot1, Game_menu_slot2,
+					Menu_slot1, Menu_slot2, Multiplayer_slot1, Multiplayer_slot2,
+					Build_mode_slot1, Build_mode_slot2, Close_slot1, Close_slot2,
+					Reference_slot1, Reference_slot2)
 from Functions import text, win_darken, animate_click, win_fill
 from Globals import clock
 from Config import Settings, hot_keys, slot_size, win, Width, Height
@@ -15,15 +16,15 @@ class RadialMenu:
 		self.game = game
 		self.music_channel = music_channel
 		
-		# Группируем данные кнопок: (Имя в анимациях, Текст, Итоговый угол/индекс, Иконка1, Иконка2, Действие)
-		# Углы распределяем равномерно от 0 до 5 (шаг 60 градусов)
+		# Имя в анимациях, Текст, Иконка1, Иконка2, Действие
 		self.buttons_config = [
-			("Craft list slot", "Craft list", 0, Craft_list_slot1, Craft_list_slot2, self._action_craft),
-			("Game menu slot", "Game menu", 1, Game_menu_slot1, Game_menu_slot2, self._action_game_menu),
-			("Menu slot", "Extra info menu", 2, Menu_slot1, Menu_slot2, self._action_menu),
-			("Multiplayer slot", "Multiplayer menu", 3, Multiplayer_slot1, Multiplayer_slot2, self._action_multiplayer),
-			("Close slot", "Close", 4, Close_slot1, Close_slot2, self._action_close),
-			("Reference slot", "Reference", 5, Reference_slot1, Reference_slot2, self._action_reference)
+			("Craft list slot", "Craft list", Craft_list_slot1, Craft_list_slot2, self._action_craft),
+			("Game menu slot", "Game menu", Game_menu_slot1, Game_menu_slot2, self._action_game_menu),
+			("Menu slot", "Extra info menu", Menu_slot1, Menu_slot2, self._action_menu),
+			("Multiplayer slot", "Multiplayer menu", Multiplayer_slot1, Multiplayer_slot2, self._action_multiplayer),
+			("Build mode slot", "Change build mode", Build_mode_slot1, Build_mode_slot2, self._action_build_mode),
+			("Close slot", "Close", Close_slot1, Close_slot2, self._action_close),
+			("Reference slot", "Reference", Reference_slot1, Reference_slot2, self._action_reference)
 		]
 
 	# Блок функций-действий для кнопок
@@ -43,9 +44,12 @@ class RadialMenu:
 	def _action_menu(self):
 		self.game.menu_open = not self.game.menu_open
 		return "close_menu"
-
+	
 	def _action_multiplayer(self):
-		self.game.multiplayer_menu_open = True
+		return "close_menu"
+
+	def _action_build_mode(self):
+		self.game.player.build_floor = not self.game.player.build_floor
 		return "close_menu"
 
 	def _action_close(self):
@@ -101,19 +105,19 @@ class RadialMenu:
 
 			win.blit(win_copy, (0, 0))
 
-			# Центр экрана
 			center_x, center_y = Width // 2, Height // 2
+			total_buttons = len(self.buttons_config)
+			start_angle = -math.pi / 2 
 
 			# Общий цикл для отрисовки и обработки кнопок
-			for slot_name, text_key, angle_idx, img1, img2, action in self.buttons_config:
-				# Вычисляем угол для текущей кнопки (в радианах)
-				angle = (2 * math.pi * angle_idx) / 6
+			for idx, (slot_name, text_key, img1, img2, action) in enumerate(self.buttons_config):
+
+				angle = start_angle + (2 * math.pi * idx) / total_buttons
 				
 				# Координаты центра текущей кнопки
 				btn_x = center_x + math.cos(angle) * radius
 				btn_y = center_y + math.sin(angle) * radius
-
-				# Проверка наведения мыши (хитбокс 64x64 вокруг btn_x, btn_y)
+				# Проверка наведения мыши
 				is_hovered = (btn_x - slot_size // 2 < mouse_x < btn_x + slot_size // 2) and (btn_y - slot_size // 2 < mouse_y < btn_y + slot_size // 2)
 
 				# Управление состояниями анимации слота
@@ -127,9 +131,7 @@ class RadialMenu:
 					else:
 						anim_data = [True, 0, 10]
 					
-					# Проверяем условия клика / релиза (для Craft list нужен release, для остальных click[0])
-					trigger = release if slot_name == "Craft list slot" else click[0]
-					if trigger:
+					if release:
 						result = action()
 						if result == "close_menu":
 							is_closing = True
