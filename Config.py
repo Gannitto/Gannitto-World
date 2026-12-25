@@ -47,8 +47,8 @@ menu_color_dark = Settings["Color"]["Menu color dark"]
 
 slot_size = 64 * Settings["Display"]["UI scaling"]
 
-textInfo = pygame.font.Font(path + "Font.ttf", Settings["Display"]["Small font size"])
-bigTextInfo = pygame.font.Font(path + "Font.ttf", Settings["Display"]["Big font size"])
+textInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", Settings["Display"]["Small font size"])
+bigTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", Settings["Display"]["Big font size"])
 win = pygame.display.set_mode((Settings["Display"]["Screen width"], Settings["Display"]["Screen height"]), pygame.FULLSCREEN)
 Width, Height = pygame.display.get_surface().get_size()
 

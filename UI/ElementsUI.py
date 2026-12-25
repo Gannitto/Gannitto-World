@@ -61,9 +61,9 @@ class ToggleButton(UIElement):
 		pygame.draw.rect(win, self.color, self.rect, 5)
 		
 		# Отрисовка значения (✓ или x)
-		value = " ✓" if self.get_value() else " x"
+		value = "✓" if self.get_value() else "x"
 		text_surface = self.font.render(value, True, self.color)
-		win.blit(text_surface, (self.x + self.label_width + 10, self.y + 10))
+		win.blit(text_surface, (self.x + self.label_width + 25, self.y + 10))
 		if show_focus:
 			self.draw_focus()
 	

@@ -23,9 +23,9 @@ class MainMenu():
 	def main_menu(self):
 		build_num = get_build_number()
 		if build_num:
-			version = f"🄯 Gannitto World Version Beta 1.0 (Build {str(build_num)})"
+			version = f"ª Gannitto World Version Beta 1.0 (Build {str(build_num)})"
 		else:
-			version = "🄯 Gannitto World Version Beta 1.0"
+			version = "ª Gannitto World Version Beta 1.0"
 		more_menu_open = False
 
 		while True:

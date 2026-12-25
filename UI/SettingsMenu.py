@@ -797,7 +797,7 @@ class SettingsMenu():
 			self.color_button.main()
 			if self.color_button.is_released: return self.Color
 
-			littleTextInfo = pygame.font.Font(path + "Font.ttf", 8)
+			littleTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", 8)
 			key_color = menu_color_medium
 			X = 385
 			Y = 123

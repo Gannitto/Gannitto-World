@@ -35,7 +35,7 @@ jobs:
             --add-data "Locales;Locales" `
             --add-data "Sounds;Sounds" `
             --add-data "Soundtracks;Soundtracks" `
-            --add-data "Font.ttf;." `
+            --add-data "GannittoWorld-Regular.ttf;." `
             --add-data "Items.json;." `
             --add-data "Build.txt;." `
             --hidden-import=pkg_resources `
@@ -102,7 +102,7 @@ jobs:
             --add-data "Locales:Locales" \
             --add-data "Sounds:Sounds" \
             --add-data "Soundtracks:Soundtracks" \
-            --add-data "Font.ttf:." \
+            --add-data "GannittoWorld-Regular.ttf:." \
             --add-data "Items.json:." \
             --hidden-import=pkg_resources \
             --hidden-import=pyperclip \
@@ -166,7 +166,7 @@ jobs:
             --add-data "Locales:Locales" \
             --add-data "Sounds:Sounds" \
             --add-data "Soundtracks:Soundtracks" \
-            --add-data "Font.ttf:." \
+            --add-data "GannittoWorld-Regular.ttf:." \
             --add-data "Items.json:." \
             --add-data "Build.txt:." \
             --hidden-import=pkg_resources \

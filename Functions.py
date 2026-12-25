@@ -246,7 +246,7 @@ def text(
 	# 2. Получаем шрифт
 	font = fonts.get(size)
 	if font is None:
-		font = pygame.font.Font(path + "Font.ttf", size)
+		font = pygame.font.Font(path + "GannittoWorld-Regular.ttf", size)
 		fonts[size] = font
 
 	space_width = font.size(" ")[0]
@@ -330,7 +330,7 @@ def get_text_height(
 	if size in fonts:
 		font = fonts[size]
 	else:
-		font = pygame.font.Font(path + "Font.ttf", size)
+		font = pygame.font.Font(path + "GannittoWorld-Regular.ttf", size)
 		fonts[size] = font
 	text_height = 0
 
