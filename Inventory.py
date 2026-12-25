@@ -173,7 +173,7 @@ class Inventory:
 	
 	def get_amount_surface(self, amount: int):
 		if amount not in self.amount_surfaces:
-			self.amount_surfaces[amount] = textInfo.render(str(amount), True, (0, 150, 0))
+			self.amount_surfaces[amount] = textInfo.render(str(amount), True, Settings["Color"]["Dark text color"])
 		return self.amount_surfaces[amount]
 	def _rebuild_panel_surface(self):
 		self.panel_surface.fill((0, 0, 0, 0))
@@ -721,8 +721,8 @@ class Inventory:
 						break
 
 				pygame.draw.rect(win, text_color, (self.game.mouse_x, self.game.mouse_y, Width // 3 + 40, text_height))
-				pygame.draw.rect(win, (0, 150, 0), (self.game.mouse_x, self.game.mouse_y, Width // 3 + 40, text_height), 3)
-				text(item_text, self.game.mouse_x + 20, self.game.mouse_y + 20, color=(0, 150, 0), max_width=Width // 3)
+				pygame.draw.rect(win, Settings["Color"]["Dark text color"], (self.game.mouse_x, self.game.mouse_y, Width // 3 + 40, text_height), 3)
+				text(item_text, self.game.mouse_x + 20, self.game.mouse_y + 20, color=Settings["Color"]["Dark text color"], max_width=Width // 3)
 				
 				if self.whole_inventory[self.start_cell].type == "Food":
 					win.blit(Heart, (self.game.mouse_x + 20, self.game.mouse_y + text_height - 84))
@@ -739,25 +739,25 @@ class Inventory:
 				win_fill()
 
 				pygame.draw.rect(win, text_color, (100, 100, Width - 200, Height - 200))
-				pygame.draw.rect(win, (0, 150, 0), (100, 100, Width - 200, Height - 200), 10)
+				pygame.draw.rect(win, Settings["Color"]["Dark text color"], (100, 100, Width - 200, Height - 200), 10)
 				win.blit(self._get_cell_image(self.whole_inventory[self.changed_slot]), (Width // 2 - slot_size, 130))
-				pygame.draw.line(win, (0, 150, 0), (150, 308), (Width - 150, 308), 10)
-				win.blit(textInfo.render(t("Only wire"), True, (0, 150, 0)), (130, 348))
-				win.blit(textInfo.render(t("All mechanisms"), True, (0, 150, 0)), (Width // 2 - textInfo.size(t("All mechanisms"))[0] // 2, 348))
-				win.blit(textInfo.render(t("All mechanisms except wire"), True, (0, 150, 0)), (Width - 150 - textInfo.size(t("All mechanisms except wire"))[0], 378))
+				pygame.draw.line(win, Settings["Color"]["Dark text color"], (150, 308), (Width - 150, 308), 10)
+				win.blit(textInfo.render(t("Only wire"), True, Settings["Color"]["Dark text color"]), (130, 348))
+				win.blit(textInfo.render(t("All mechanisms"), True, Settings["Color"]["Dark text color"]), (Width // 2 - textInfo.size(t("All mechanisms"))[0] // 2, 348))
+				win.blit(textInfo.render(t("All mechanisms except wire"), True, Settings["Color"]["Dark text color"]), (Width - 150 - textInfo.size(t("All mechanisms except wire"))[0], 378))
 
 				if self.whole_inventory[self.changed_slot].settings == ["Only wire"]:
-					pygame.draw.rect(win, (0, 150, 0), (120, 278, 60, 60), 30)
-					pygame.draw.circle(win, (0, 150, 0), (Width // 2, 308), 30)
-					pygame.draw.circle(win, (0, 150, 0), (Width - 150, 308), 30)
+					pygame.draw.rect(win, Settings["Color"]["Dark text color"], (120, 278, 60, 60), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (Width // 2, 308), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (Width - 150, 308), 30)
 				if self.whole_inventory[self.changed_slot].settings == []:
-					pygame.draw.circle(win, (0, 150, 0), (150, 308), 30)
-					pygame.draw.rect(win, (0, 150, 0), (Width // 2 - 30, 278, 60, 60), 30)
-					pygame.draw.circle(win, (0, 150, 0), (Width - 150, 308), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (150, 308), 30)
+					pygame.draw.rect(win, Settings["Color"]["Dark text color"], (Width // 2 - 30, 278, 60, 60), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (Width - 150, 308), 30)
 				if self.whole_inventory[self.changed_slot].settings == ["All mechanisms, but wire"]:
-					pygame.draw.circle(win, (0, 150, 0), (150, 308), 30)
-					pygame.draw.circle(win, (0, 150, 0), (Width // 2, 308), 30)
-					pygame.draw.rect(win, (0, 150, 0), (Width - 180, 278, 60, 60), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (150, 308), 30)
+					pygame.draw.circle(win, Settings["Color"]["Dark text color"], (Width // 2, 308), 30)
+					pygame.draw.rect(win, Settings["Color"]["Dark text color"], (Width - 180, 278, 60, 60), 30)
 
 				if 120 <= self.game.mouse_x <= 180 and 278 <= self.game.mouse_y <= 338 and self.game.release:
 					self.whole_inventory[self.changed_slot].settings = ["Only wire"]
@@ -766,7 +766,7 @@ class Inventory:
 				if Width - 180 <= self.game.mouse_x <= Width - 120 and 278 <= self.game.mouse_y <= 338 and self.game.release:
 					self.whole_inventory[self.changed_slot].settings = ["All mechanisms, but wire"]
 				
-				win.blit(bigTextInfo.render("x", True, (0, 150, 0)), (Width - 160, 130))
+				win.blit(bigTextInfo.render("x", True, Settings["Color"]["Dark text color"]), (Width - 160, 130))
 				
 				if self.game.alt_pressed:
 					draw_key("ESC", Width - 160, 170)

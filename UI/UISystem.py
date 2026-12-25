@@ -220,6 +220,11 @@ class UISystem:
 					lambda v, i: Settings["Color"].__setitem__("Text color", tuple(list(Settings["Color"]["Text color"][:i]) + [min(v, 255)] + list(Settings["Color"]["Text color"][i + 1:])))
 				),
 				ColorInputField(
+					400, 0, "Dark text color",
+					lambda i: Settings["Color"]["Dark text color"][i],
+					lambda v, i: Settings["Color"].__setitem__("Dark text color", tuple(list(Settings["Color"]["Dark text color"][:i]) + [min(v, 255)] + list(Settings["Color"]["Dark text color"][i + 1:])))
+				),
+				ColorInputField(
 					400, 0, "Menu color light",
 					lambda i: Settings["Color"]["Menu color light"][i],
 					lambda v, i: Settings["Color"].__setitem__("Menu color light", tuple(list(Settings["Color"]["Menu color light"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color light"][i + 1:])))
