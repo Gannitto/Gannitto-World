@@ -31,33 +31,27 @@ class SettingsMenu():
 
 	def init_buttons(self):
 
-		self.back_button = Button(-20, -20, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128))
+		self.back_button = Button(-20, -20, name="Back", scale=128)
+		
+		self.buttons = {}
+		self.sections = ("Help", "Display", "Languages", "User", "Sound", "Statistics", "Keys", "Game", "Color")
+		for num, button in enumerate(self.sections):
+			self.buttons[button] = Button(10, 117 + 75 * num, text=t("Button name " + button))
+		
+		self.page_back_button = Button(361, Height - 138, action=self.page_back, name="Back", scale=128)
+		self.page_next_button = Button(Width - 138, Height - 138, action=self.next_page, name="Back", scale=128)
+		self.reset_settings_button = Button(Width - 30 - bigTextInfo.size(t("Reset settings"))[0], 10, text=t("Reset settings"))
 
-		self.help_button = Button(10, 117, load(path + "Images/Buttons/Help.png", 132, 64), load(path + "Images/Buttons/Help 2.png", 132, 64))
-		self.display_button = Button(10, 192, load(path + "Images/Buttons/Display.png", 222, 64), load(path + "Images/Buttons/Display 2.png", 222, 64))
-		self.languages_button = Button(10, 267, load(path + "Images/Buttons/Languages.png", 272, 64), load(path + "Images/Buttons/Languages 2.png", 272, 64))
-		self.user_button = Button(10, 342, load(path + "Images/Buttons/User.png", 132, 64), load(path + "Images/Buttons/User 2.png", 132, 64))
-		self.sound_button = Button(10, 417, load(path + "Images/Buttons/Sound.png", 160, 64), load(path + "Images/Buttons/Sound 2.png", 160, 64))
-		self.statistics_button = Button(10, 492, load(path + "Images/Buttons/Statistics.png", 300, 64), load(path + "Images/Buttons/Statistics 2.png", 300, 64))
-		self.keys_button = Button(10, 567, load(path + "Images/Buttons/Keys.png", 132, 64), load(path + "Images/Buttons/Keys 2.png", 132, 64))
-		self.game_button = Button(10, 642, load(path + "Images/Buttons/Game.png", 132, 64), load(path + "Images/Buttons/Game 2.png", 132, 64))
-		self.color_button = Button(10, 717, load(path + "Images/Buttons/Color.png", 160, 64), load(path + "Images/Buttons/Color 2.png", 160, 64))
-		
-		self.page_back_button = Button(361, Height - 138, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128), action=self.page_back)
-		self.page_next_button = Button(Width - 138, Height - 138, pygame.transform.flip(load(path + "Images/Buttons/Back.png", 128), True, False), pygame.transform.flip(load(path + "Images/Buttons/Back 2.png", 128), True, False), action=self.next_page)
-	
 	def show_reset_settings(self):
-		
-		if Width - 30 - bigTextInfo.size(t("Reset settings"))[0] < self.game.mouse_x < Width - 30 and 30 < self.game.mouse_y < 60:
-			win.blit(bigTextInfo.render(t("Reset settings"), True, menu_color_dark), (Width - 30 - bigTextInfo.size(t("Reset settings"))[0], 30))
-			if pygame.mouse.get_pressed()[0]:
-				self.Settings = default_settings
-		else:
-			win.blit(bigTextInfo.render(t("Reset settings"), True, menu_color_medium), (Width - 30 - bigTextInfo.size(t("Reset settings"))[0], 30))
+		self.reset_settings_button.main()
+		if self.reset_settings_button.is_released:
+			self.Settings = default_settings
 		if self.Settings["User"]["Developer mode"]: # Временно
 			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 
 	def Help(self):
+		
+		ui_system.load_page("Help")
 
 		while True:
 
@@ -80,8 +74,10 @@ class SettingsMenu():
 						return self.game.main_menu.main_menu
 
 			win.fill(menu_color_light)
-			pygame.draw.rect(win, menu_color_medium, (-8, 100, 373, Height), 8)
-			pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
+
+			result = ui_system.draw("Help", menu=self)
+			if result: return result
+
 			self.back_button.main()
 			self.show_reset_settings()
 			
@@ -94,25 +90,6 @@ class SettingsMenu():
 			self.page_back_button.main()
 			self.page_next_button.main()
 			self.page = min(self.page, 2)
-
-			win.blit(bigTextInfo.render(str(self.page), True, menu_color_medium), ((Width - 415) // 2 + 391, Height - 96))
-			win.blit(load(path + "Images/Buttons/Help 2.png", 132, 64), (10, 117))
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			if self.page == 1:
 				
@@ -220,7 +197,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
-			ui_system.draw("Display")
+			result = ui_system.draw("Display", menu=self)
+			if result: return result
 
 			self.back_button.main()
 			self.show_reset_settings()
@@ -231,24 +209,6 @@ class SettingsMenu():
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
 
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			win.blit(load(path + "Images/Buttons/Display 2.png", 222, 64), (10, 192))
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
-			
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
@@ -304,7 +264,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Languages")
-			ui_system.draw("Languages")
+			result = ui_system.draw("Languages", menu=self)
+			if result: return result
 
 			self.back_button.main()
 			self.show_reset_settings()
@@ -315,24 +276,6 @@ class SettingsMenu():
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
 
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			win.blit(load(path + "Images/Buttons/Languages 2.png", 272, 64), (10, 267))
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
-			
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
@@ -389,7 +332,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "User")
-			ui_system.draw("User")
+			result = ui_system.draw("User", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -399,24 +343,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			win.blit(load(path + "Images/Buttons/User 2.png", 132, 64), (10, 342))
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
@@ -479,7 +405,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
-			ui_system.draw("Sound")
+			result = ui_system.draw("Sound", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -489,24 +416,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			win.blit(load(path + "Images/Buttons/Sound 2.png", 160, 64), (10, 417))
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
@@ -563,7 +472,8 @@ class SettingsMenu():
 			win.fill(menu_color_light)
 			
 			# Обработка UI
-			ui_system.draw("Statistics")
+			result = ui_system.draw("Statistics", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -573,24 +483,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			win.blit(load(path + "Images/Buttons/Statistics 2.png", 300, 64), (10, 492))
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
@@ -608,6 +500,8 @@ class SettingsMenu():
 			pygame.display.update()
 
 	def Keys(self):
+
+		ui_system.load_page("Keys")
 
 		changed_key = ""
 		looked_key = None
@@ -732,7 +626,10 @@ class SettingsMenu():
 			release = False
 			dt = clock.tick(self.game.max_fps) / 1000.0
 			
-			for event in pygame.event.get():
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
+
+			for event in events:
 
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
@@ -766,8 +663,10 @@ class SettingsMenu():
 					return self.game.main_menu.main_menu
 				
 			win.fill(menu_color_light)
-			pygame.draw.rect(win, menu_color_medium, (-8, 100, 373, Height), 8)
-			pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
+
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Keys")
+			result = ui_system.draw("Keys", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -777,25 +676,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			win.blit(load(path + "Images/Buttons/Keys 2.png", 132, 64), (10, 567))
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			littleTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", 8)
 			key_color = menu_color_medium
@@ -915,7 +795,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Game")
-			ui_system.draw("Game")
+			result = ui_system.draw("Game", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -925,24 +806,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			win.blit(load(path + "Images/Buttons/Game 2.png", 132, 64), (10, 642))
-			self.color_button.main()
-			if self.color_button.is_released: return self.Color
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
@@ -1000,7 +863,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Color")
-			ui_system.draw("Color")
+			result = ui_system.draw("Color", menu=self)
+			if result: return result
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -1010,24 +874,6 @@ class SettingsMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.help_button.main()
-			if self.help_button.is_released: return self.Help
-			self.display_button.main()
-			if self.display_button.is_released: return self.Display
-			self.languages_button.main()
-			if self.languages_button.is_released: return self.Languages
-			self.user_button.main()
-			if self.user_button.is_released: return self.User
-			self.sound_button.main()
-			if self.sound_button.is_released: return self.Sound
-			self.statistics_button.main()
-			if self.statistics_button.is_released: return self.Statistics
-			self.keys_button.main()
-			if self.keys_button.is_released: return self.Keys
-			self.game_button.main()
-			if self.game_button.is_released: return self.Game
-			win.blit(load(path + "Images/Buttons/Color 2.png", 160, 64), (10, 717))
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)

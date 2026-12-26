@@ -20,10 +20,10 @@ class MultiplayerSettingsMenu():
 
 	def init_buttons(self):
 
-		self.back_button = Button(-20, -20, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128))
-		self.host_button = Button(Width // 4, 50, textInfo.render("Хост (в твой мир заходят игроки)", True, menu_color_medium), textInfo.render("Хост (в твой мир заходят игроки)", True, menu_color_dark), alignment=True)
-		self.client_button = Button(Width * 3 // 4, 50, textInfo.render("Клиент (ты заходишь в мир хоста)", True, menu_color_medium), textInfo.render("Клиент (ты заходишь в мир хоста)", True, menu_color_dark), alignment=True)
-		self.start_game_button = Button(Width - 10 - bigTextInfo.size("Начать игру")[0], 150, bigTextInfo.render("Начать игру", True, menu_color_medium), bigTextInfo.render("Начать игру", True, menu_color_dark), alignment=True)
+		self.back_button = Button(-20, -20, name="Back", scale=128)
+		self.host_button = Button(Width // 4, 50, alignment=True, text="Хост (в твой мир заходят игроки)")
+		self.client_button = Button(Width * 3 // 4, 50, alignment=True, text="Клиент (ты заходишь в мир хоста)")
+		self.start_game_button = Button(Width - 10 - bigTextInfo.size("Начать игру")[0], 150, alignment=True, text="Начать игру")
 
 	def multiplayer_settings_menu(self):
 
@@ -74,12 +74,16 @@ class MultiplayerSettingsMenu():
 				return self.game.worlds_menu.worlds_menu
 
 			if self.game.multiplayer_role == "Client":
+				self.host_button.on = True
 				self.host_button.main()
+				self.client_button.on = False
+				self.client_button.main()
 				if self.host_button.is_released:
 					self.game.multiplayer_role = "Host"
-				win.blit(textInfo.render("Клиент (ты заходишь в мир хоста)", True, menu_color_dark), (Width * 3 // 4 - textInfo.size("Клиент (ты заходишь в мир хоста)")[0] // 2, 50 - textInfo.size("Клиент (ты заходишь в мир хоста)")[1] // 2))
 			else:
-				win.blit(textInfo.render("Хост (в твой мир заходят игроки)", True, menu_color_dark), (Width // 4 - textInfo.size("Хост (в твой мир заходят игроки)")[0] // 2, 50 - textInfo.size("Хост (в твой мир заходят игроки)")[1] // 2))
+				self.host_button.on = False
+				self.host_button.main()
+				self.client_button.on = True
 				self.client_button.main()
 				if self.client_button.is_released:
 					self.game.multiplayer_role = "Client"

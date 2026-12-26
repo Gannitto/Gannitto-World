@@ -21,6 +21,7 @@ class UISystem:
 
 		self.elements = {
 
+			"Help": [],
 			"Display": [
 				
 				InputField(
@@ -180,6 +181,7 @@ class UISystem:
 					lambda v: ...
 				)
 				],
+		"Keys": [],
 		"Game": [
 				ToggleButton(
 					400, 0, "Automatically pick up items",
@@ -235,6 +237,10 @@ class UISystem:
 					lambda v, i: Settings["Color"].__setitem__("Menu color medium", tuple(list(Settings["Color"]["Menu color medium"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color medium"][i + 1:])))
 				),
 				ColorInputField(
+					400, 0, "Menu color dingy",
+					lambda i: Settings["Color"]["Menu color dingy"][i],
+					lambda v, i: Settings["Color"].__setitem__("Menu color dingy", tuple(list(Settings["Color"]["Menu color dingy"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color dingy"][i + 1:])))),
+				ColorInputField(
 					400, 0, "Menu color dark",
 					lambda i: Settings["Color"]["Menu color dark"][i],
 					lambda v, i: Settings["Color"].__setitem__("Menu color dark", tuple(list(Settings["Color"]["Menu color dark"][:i]) + [min(v, 255)] + list(Settings["Color"]["Menu color dark"][i + 1:])))),
@@ -244,6 +250,8 @@ class UISystem:
 					lambda v, i: Settings["Color"].__setitem__("Hint color", tuple(list(Settings["Color"]["Hint color"][:i]) + [min(v, 255)] + list(Settings["Color"]["Hint color"][i + 1:])))
 				)
 			],
+		"Characters": [],
+		"Pets": [],
 		"World settings": [
 				InputField(
 					50, 60, "World name",
@@ -371,7 +379,7 @@ class UISystem:
 		self.bias = max(self.max_bias, min(0, self.bias))
 		self.set_positions(section)
 
-	def draw(self, section, show_settings_lines: bool = True):
+	def draw(self, section, show_settings_lines: bool = True, menu=None):
 		
 		if self.show_focus and (time.time() - self.last_focus_time >= self.focus_timeout):
 			self.show_focus = False
@@ -380,14 +388,22 @@ class UISystem:
 		for element in self.elements[section]:
 			element.draw(show_focus=self.show_focus)
 		if show_settings_lines:
-			self.show_settings_elements()
 			self.show_scrollbar()
+			result = self.show_settings_elements(menu, section)
+			if result: return result
 
-	def show_settings_elements(self):
+	def show_settings_elements(self, menu, section):
 		
 		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
 		pygame.draw.rect(win, menu_color_medium, (-8, 100, 373, Height), 8)
 		pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
+
+		for name, button in menu.buttons.items():
+			button.on = name != section
+			button.main()
+			if button.is_released:
+				button.is_released = False
+				return getattr(menu, name)
 
 	def show_scrollbar(self):
 

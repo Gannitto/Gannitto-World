@@ -3,9 +3,12 @@ import sys
 from Assets import load
 from Translator import t
 from Functions import win_lighten, win_darken, draw_key, animate_click, win_fill
+from UI.UISystem import UISystem
 from Globals import path, clock
 from Config import Settings, hot_keys, menu_color_medium, menu_color_light, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
+
+ui_system = UISystem()
 
 class CharactersMenu():
 
@@ -15,15 +18,16 @@ class CharactersMenu():
 
 	def init_buttons(self):
 
-		self.back_button = Button(-20, -20, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128))
-		self.character_button = Button(10, 120, load(path + "Images/Buttons/Character.png", 272, 64), load(path + "Images/Buttons/Character 2.png", 272, 64))
-		self.pets_button = Button(10, 192, load(path + "Images/Buttons/Pets.png", 132, 64), load(path + "Images/Buttons/Pets 2.png", 132, 64))
-		self.page_back_button = Button(361, Height - 138, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128))
-		self.page_next_button = Button(Width - 138, Height - 138, pygame.transform.flip(load(path + "Images/Buttons/Back.png", 128), True, False), pygame.transform.flip(load(path + "Images/Buttons/Back 2.png", 128), True, False))
+		self.back_button = Button(-20, -20, name="Back", scale=128)
+		self.buttons = {}
+		self.sections = ("Characters", "Pets")
+		for num, button in enumerate(self.sections):
+			self.buttons[button] = Button(10, 117 + 75 * num, text=button)
 		
-	def characters(self):
+	def Characters(self):
 
 		page = 1
+		ui_system.load_page("Characters")
 		
 		class Character():
 
@@ -53,6 +57,7 @@ class CharactersMenu():
 
 			mouse_x, mouse_y = pygame.mouse.get_pos()
 			dt = clock.tick(self.game.max_fps) / 1000.0
+			release = False
 			events = pygame.event.get()
 			self.game.mobile_control.handle_events(events)
 
@@ -60,6 +65,8 @@ class CharactersMenu():
 				if event.type == pygame.QUIT:
 					self.game.save()
 					sys.exit()
+				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+					release = True
 				if event.type == pygame.KEYUP:
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
@@ -75,10 +82,14 @@ class CharactersMenu():
 						page -= 1
 					if event.key == pygame.K_RIGHT and page < 3:
 						page += 1
-			win.fill(menu_color_light)
 
-			pygame.draw.rect(win, menu_color_medium, (-8, 100, 315, Height), 8)
-			pygame.draw.rect(win, menu_color_medium, (315, 100, Width - 325, 100), 8)
+			win.fill(menu_color_light)
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Characters")
+			result = ui_system.draw("Characters", menu=self)
+			if result: return result
+
+			# pygame.draw.rect(win, menu_color_medium, (-8, 100, 315, Height), 8)
+			# pygame.draw.rect(win, menu_color_medium, (315, 100, Width - 325, 100), 8)
 			pygame.draw.rect(win, menu_color_medium, (316 + changed_character_num * 300, 210, 256, 256), 8)
 			pygame.draw.rect(win, menu_color_medium, (316, 476, 256, Height - 604), 8)
 			pygame.draw.rect(win, menu_color_medium, ((Width - 415) // 2 + 230, 476, 256, Height - 604), 8)
@@ -95,17 +106,7 @@ class CharactersMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-			win.blit(load(path + "Images/Buttons/Character 2.png", 278, 64), (10, 120))
-			self.pets_button.main()
-			if self.pets_button.is_released: return self.pets
 			
-			self.page_back_button.main()
-			if self.page_back_button.is_released and page > 1: page -= 1
-			self.page_next_button.main()
-			
-			if self.page_next_button.is_released and page < 3: page += 1
-			win.blit(bigTextInfo.render(str(page), True, menu_color_medium), ((Width - 415) // 2 + 340, Height - 96))
-
 			for index, character in enumerate(characters_list):
 				
 				character.image_num += 1
@@ -130,12 +131,15 @@ class CharactersMenu():
 
 			pygame.display.update()
 	
-	def pets(self):
+	def Pets(self):
+
+		ui_system.load_page("Pets")
 
 		while True:
 			
 			mouse_x, mouse_y = pygame.mouse.get_pos()
 			dt = clock.tick(self.game.max_fps) / 1000.0
+			release = False
 
 			events = pygame.event.get()
 			self.game.mobile_control.handle_events(events)
@@ -144,6 +148,8 @@ class CharactersMenu():
 				if event.type == pygame.QUIT:
 					self.game.save()
 					sys.exit()
+				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+					release = True
 				if event.type == pygame.KEYUP:
 					if event.key == hot_keys["Close"]:
 						win_darken(win)
@@ -152,8 +158,9 @@ class CharactersMenu():
 
 			win.fill(menu_color_light)
 
-			pygame.draw.rect(win, menu_color_medium, (-8, 100, 315, Height), 8)
-			pygame.draw.rect(win, menu_color_medium, (315, 100, Width - 325, 100), 8)
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Pets")
+			result = ui_system.draw("Pets", menu=self)
+			if result: return result
 
 			self.back_button.main()
 
@@ -161,11 +168,6 @@ class CharactersMenu():
 				win_darken(win)
 				self.game.does_lighten = False
 				return self.game.main_menu.main_menu
-
-			self.character_button.main()
-			if self.character_button.is_released: return self.characters
-
-			win.blit(load(path + "Images/Buttons/Pets 2.png", 132, 64), (10, 192))
 
 			animate_click(dt, mouse_x, mouse_y)
 

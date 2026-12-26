@@ -22,10 +22,12 @@ class EditWorldMenu():
 
 	def init_buttons(self):
 
-		self.easy_but = Button(50, 200, load(path + "Images/Buttons/Easy.png", 132, 64), load(path + "Images/Buttons/Easy 2.png", 132, 64))
-		self.norm_but = Button(50, 270, load(path + "Images/Buttons/Norm.png", 132, 64), load(path + "Images/Buttons/Norm 2.png", 132, 64))
-		self.hard_but = Button(50, 340, load(path + "Images/Buttons/Hard.png", 132, 64), load(path + "Images/Buttons/Hard 2.png", 132, 64))
-		self.skull_but = Button(50, 410, load(path + "Images/Buttons/Skull.png", 132, 64), load(path + "Images/Buttons/Skull 2.png", 132, 64))
+		self.buttons = {
+				"easy": Button(50, 200, text="Easy"),
+				"norm": Button(50, 270, text="Norm"),
+				"hard": Button(50, 340, text="Hard"),
+				"skull": Button(50, 410, load(path + "Images/Buttons/Skull.png", 132, 64), load(path + "Images/Buttons/Skull 2.png", 132, 64))
+		}
 
 	def edit_world_menu(self):
 
@@ -124,39 +126,15 @@ class EditWorldMenu():
 					return self.game.worlds_menu.worlds_menu
 
 			win.blit(bigTextInfo.render(t("Game difficulty:"), True, menu_color_medium), (50, 150))
-
-			self.easy_but.main()
-			if self.easy_but.is_released:
-				self.game.difficulty = "easy"
 			
-			self.norm_but.main()
-			if self.norm_but.is_released:
-				self.game.difficulty = "norm"
-			
-			self.hard_but.main()
-			if self.hard_but.is_released:
-				self.game.difficulty = "hard"
-			
-			self.skull_but.main()
-			if self.skull_but.is_released:
-				self.game.difficulty = "skull"
+			for name, button in self.buttons.items():
+				button.on = self.game.difficulty != name
+				button.main()
+				if button.is_released:
+					self.game.difficulty = name
 
 			win.blit(load(path + "Images/Modes/" + self.game.difficulty + ".png", 548, 274), (232, 200))
 			
-			match self.game.difficulty:
-				
-				case "easy":
-					win.blit(load(path + "Images/Buttons/Easy 2.png", 132, 64), (50, 200))
-					
-				case "norm":
-					win.blit(load(path + "Images/Buttons/Norm 2.png", 132, 64), (50, 270))
-					
-				case "hard":
-					win.blit(load(path + "Images/Buttons/Hard 2.png", 132, 64), (50, 340))
-					
-				case "skull":
-					win.blit(load(path + "Images/Buttons/Skull 2.png", 132, 64), (50, 410))
-
 			if create_world:
 				
 			

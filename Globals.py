@@ -55,6 +55,7 @@ default_settings = {
 			"Dark text color": (0, 100, 0),
 			"Menu color light": (192, 203, 220),
 			"Menu color medium": (139, 155, 180),
+			"Menu color dingy": (90, 105, 136),
 			"Menu color dark": (58, 68, 102),
 			"Hint color": (150, 220, 150)
 			},

@@ -17,11 +17,11 @@ class WorldsMenu():
 
 	def init_buttons(self):
 
-		self.create_new_world_button = Button(Width // 2, 130, textInfo.render(t("Create world"), True, menu_color_medium), textInfo.render(t("Create world"), True, menu_color_dark), alignment=True)
-		self.enter_another_game_button = Button(Width // 2, 130, textInfo.render("Подключиться в мир хоста", True, menu_color_medium), textInfo.render("Подключиться в мир хоста", True, menu_color_dark), alignment=True)
-		self.single_player_button = Button(Width // 4, 50, textInfo.render(t("Single play"), True, menu_color_medium), textInfo.render(t("Single play"), True, menu_color_dark), alignment=True)
-		self.multiplayer_button = Button(Width * 3 // 4, 50, textInfo.render(t("Multiplayer"), True, menu_color_medium), textInfo.render(t("Multiplayer"), True, menu_color_dark), alignment=True)
-		self.back_button = Button(-20, -20, load(path + "Images/Buttons/Back.png", 128), load(path + "Images/Buttons/Back 2.png", 128, 128))
+		self.create_new_world_button = Button(Width // 2, 150, alignment=True, text=t("Create world"))
+		self.connect_to_host_button = Button(Width // 2, 150, alignment=True, text=t("Connect to host"))
+		self.single_player_button = Button(Width // 4, 50, alignment=True, text=t("Single player"))
+		self.multiplayer_button = Button(Width * 3 // 4, 50, alignment=True, text=t("Multiplayer"))
+		self.back_button = Button(-20, -20, name="Back", scale=128)
 
 	def update_folders(self):
 		self.inside_folders = []	
@@ -119,16 +119,22 @@ class WorldsMenu():
 			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 103), 8)
 			self.back_button.main()
 			if self.game.multiplayer:
+				self.single_player_button.on = True
 				self.single_player_button.main()
+				self.multiplayer_button.on = False
+				self.multiplayer_button.main()
 				if self.single_player_button.is_released:
 					self.game.multiplayer = False
-				win.blit(textInfo.render(t("Multiplayer"), True, menu_color_dark), (Width * 3 // 4 - textInfo.size(t("Multiplayer"))[0] // 2, 50 - textInfo.size(t("Multiplayer"))[1] // 2))
-				self.enter_another_game_button.main()
-				if self.enter_another_game_button.is_released:
+				self.connect_to_host_button.main()
+				if self.connect_to_host_button.is_released:
 					self.game.multiplayer_role = "Client"
+					win_darken(win)
+					self.game.does_lighten = False
 					return self.game.multiplayer_settings_menu.multiplayer_settings_menu
 			else:
-				win.blit(textInfo.render(t("Single play"), True, menu_color_dark), (Width // 4 - textInfo.size(t("Single play"))[0] // 2, 50 - textInfo.size(t("Single play"))[1] // 2))
+				self.single_player_button.on = False
+				self.single_player_button.main()
+				self.multiplayer_button.on = True
 				self.multiplayer_button.main()
 				if self.multiplayer_button.is_released:
 					self.game.multiplayer = True

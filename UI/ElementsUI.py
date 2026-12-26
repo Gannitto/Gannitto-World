@@ -117,7 +117,7 @@ class InputField(UIElement):
 			self.is_active = not self.is_active
 			if self.is_active:
 				self.input_text = str(self.get_value())
-				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=36, only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
+				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
 			else:
 				input_system.stop_input()
 				self.input_text = input_system.last_text
@@ -263,7 +263,7 @@ class ColorInputField(UIElement):
 				self.active_input_num = num
 				if self.is_active:
 					self.input_text[self.active_input_num] = str(self.get_value(self.active_input_num))
-					input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10 + (self.width + 10) * self.active_input_num, self.y + 10, text_size=36, only_numbers=False, max_len=3, input_text=str(self.get_value(self.active_input_num)))
+					input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10 + (self.width + 10) * self.active_input_num, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers=False, max_len=3, input_text=str(self.get_value(self.active_input_num)))
 				else:
 					input_system.stop_input()
 					self.input_text[self.active_input_num] = input_system.last_text

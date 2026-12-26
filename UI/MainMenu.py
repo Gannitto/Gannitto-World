@@ -16,9 +16,10 @@ class MainMenu():
 		self.init_buttons()
 
 	def init_buttons(self):
-		self.play_button = Button(Width / 2, Height / 2 - 150, pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Play.png"), (264, 128)), pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Play 2.png"), (264, 128)), alignment=True, info="Подсказка: вы можете нажать enter, чтобы сразу начать игру.")
-		self.settings_button = Button(Width / 2, Height / 2, pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Settings.png"), (488, 128)), pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Settings 2.png"), (488, 128)), alignment=True)
-		self.change_a_character_button = Button(Width / 2, Height / 2 + 150, pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Change a character.png"), (960, 128)), pygame.transform.scale(pygame.image.load(path + "Images/Buttons/Change a character 2.png"), (960, 128)), alignment=True)
+
+		self.play_button = Button(Width / 2, Height / 2 - 150, alignment=True, info="Подсказка: вы можете нажать enter, чтобы сразу начать игру.", text=t("Button name Play"), scale=8)
+		self.settings_button = Button(Width / 2, Height / 2, alignment=True, text=t("Button name Settings"), scale=8)
+		self.change_a_character_button = Button(Width / 2, Height / 2 + 150, alignment=True, text=t("Button name Character selection"), scale=8)
 
 	def main_menu(self):
 		build_num = get_build_number()
@@ -69,7 +70,7 @@ class MainMenu():
 				if self.change_a_character_button.is_released:
 					win_darken(win)
 					self.game.does_lighten = False
-					return self.game.characters_menu.characters
+					return self.game.characters_menu.Characters
 			
 			text(version, 5, Height - 30, (255, 255, 255))
 
