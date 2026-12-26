@@ -30,7 +30,7 @@ default_settings = {
 			"UI scaling": 1,
 			"World scaling": 1,
 			"Small font size": 20,
-			"Big font size": 36,
+			"Big font size": 40,
 			"Screen width": 0,
 			"Screen height": 0
 			},
