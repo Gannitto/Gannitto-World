@@ -27,7 +27,7 @@ class CharactersMenu():
 	def Characters(self):
 
 		page = 1
-		ui_system.load_page("Characters")
+		ui_system.load_page(self, "Characters")
 		
 		class Character():
 
@@ -133,7 +133,7 @@ class CharactersMenu():
 	
 	def Pets(self):
 
-		ui_system.load_page("Pets")
+		ui_system.load_page(self, "Pets")
 
 		while True:
 			

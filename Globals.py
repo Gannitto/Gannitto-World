@@ -21,6 +21,7 @@ default_settings = {
 			"Display chunk boundaries": False,
 			"Shadows": True,
 			"Inventory slots animation": True,
+			"UI animations": True,
 			"FPS": 60,
 			"Mouse click display": True,
 			"Description of the object on hover": True,

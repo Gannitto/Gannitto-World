@@ -37,6 +37,13 @@ class SettingsMenu():
 		self.sections = ("Help", "Display", "Languages", "User", "Sound", "Statistics", "Keys", "Game", "Color")
 		for num, button in enumerate(self.sections):
 			self.buttons[button] = Button(10, 117 + 75 * num, text=t("Button name " + button))
+
+		max_button_width = 0
+		for button in self.buttons:
+			if self.buttons[button].w > max_button_width:
+				max_button_width = self.buttons[button].w
+
+		self.indent_x = max_button_width + 48
 		
 		self.page_back_button = Button(361, Height - 138, action=self.page_back, name="Back", scale=128)
 		self.page_next_button = Button(Width - 138, Height - 138, action=self.next_page, name="Back", scale=128)
@@ -51,7 +58,7 @@ class SettingsMenu():
 
 	def Help(self):
 		
-		ui_system.load_page("Help")
+		ui_system.load_page(self, "Help")
 
 		while True:
 
@@ -160,7 +167,7 @@ class SettingsMenu():
 
 	def Display(self):
 
-		ui_system.load_page("Display")
+		ui_system.load_page(self, "Display")
 
 		while True:
 			
@@ -227,7 +234,7 @@ class SettingsMenu():
 	def Languages(self):
 
 		bias = 0
-		ui_system.load_page("Languages")
+		ui_system.load_page(self, "Languages")
 
 		while True:
 			
@@ -294,7 +301,7 @@ class SettingsMenu():
 	def User(self):
 
 		bias = 0
-		ui_system.load_page("User")
+		ui_system.load_page(self, "User")
 
 		while True:
 			
@@ -362,7 +369,7 @@ class SettingsMenu():
 	def Sound(self):
 
 		bias = 0
-		ui_system.load_page("Sound")
+		ui_system.load_page(self, "Sound")
 
 		while True:
 			
@@ -435,7 +442,7 @@ class SettingsMenu():
 	def Statistics(self):
 
 		bias = 0
-		ui_system.load_page("Statistics")
+		ui_system.load_page(self, "Statistics")
 
 		while True:
 			
@@ -501,7 +508,7 @@ class SettingsMenu():
 
 	def Keys(self):
 
-		ui_system.load_page("Keys")
+		ui_system.load_page(self, "Keys")
 
 		changed_key = ""
 		looked_key = None
@@ -757,7 +764,7 @@ class SettingsMenu():
 	def Game(self):
 
 		bias = 0
-		ui_system.load_page("Game")
+		ui_system.load_page(self, "Game")
 
 		while True:
 			
@@ -825,7 +832,7 @@ class SettingsMenu():
 	def Color(self):
 
 		bias = 0
-		ui_system.load_page("Color")
+		ui_system.load_page(self, "Color")
 
 		while True:
 			

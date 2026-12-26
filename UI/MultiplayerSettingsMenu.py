@@ -29,7 +29,7 @@ class MultiplayerSettingsMenu():
 
 		create_world = False
 		release = False
-		ui_system.load_page("Multiplayer settings menu")
+		ui_system.load_page(self, "Multiplayer settings menu")
 
 		while True:
 			
@@ -90,7 +90,7 @@ class MultiplayerSettingsMenu():
 			self.start_game_button.main()
 
 			if self.start_game_button.is_released:
-				self.game.net = NetworkManager(Peer, self.game.command_system.chat_message, self.game.world.chunk_manager.view_distance)
+				self.game.net = NetworkManager(Peer, self.game.command_system.chat_message, Settings["Display"]["View distance"])
 				if self.game.multiplayer_role == "Host":
 					if Settings["Multiplayer"]["Соединение через интернет"]:
 						self.game.net.start_host(Settings["Multiplayer"]["Порт"], Settings["Multiplayer"]["Внешний порт"])

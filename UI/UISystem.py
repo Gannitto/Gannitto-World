@@ -12,10 +12,12 @@ class UISystem:
 		self.bias = 0
 		self.max_bias = 0
 		self.scroller = TouchScroller()
+		self.indent_x = 10
 		self.focused_index = 0
 		self.last_focus_time = 0
 		self.focus_timeout = 5
 		self.show_focus = False
+		self.last_time = pygame.time.get_ticks()
 		
 	def create_elements(self):
 
@@ -61,6 +63,11 @@ class UISystem:
 					400, 0, "Inventory slots animation",
 					lambda: Settings["Display"]["Inventory slots animation"],
 					lambda v: Settings["Display"].__setitem__("Inventory slots animation", v)
+				),
+				ToggleButton(
+					400, 0, "UI animations",
+					lambda: Settings["Display"]["UI animations"],
+					lambda v: Settings["Display"].__setitem__("UI animations", v)
 				),
 				InputField(
 					400, 0, "FPS",
@@ -303,8 +310,11 @@ class UISystem:
 			]
 		}
 
-	def load_page(self, section):
-		self.bias = 0
+	def load_page(self, menu, section):
+		self.indent_x = getattr(menu, "indent_x", 10)
+		self.bias = 0.0
+		self.target_bias = 0.0
+		self.scroller.velocity = 0.0
 		self.max_bias = self.set_positions(section)
 		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
 		self._update_focus_flags(section)
@@ -318,14 +328,14 @@ class UISystem:
 			el.is_focused = (i == self.focused_index)
 
 	def update_bias(self, y):
-
-		self.bias = max(min(self.bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
+		self.target_bias = max(min(self.target_bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
 
 	def set_positions(self, section, start_y=50):
 		
 		y = 0
 		for element in self.elements[section]:
 			y += 80
+			element.x = self.indent_x
 			element.y = start_y + self.bias + y
 			element.rect.y = start_y + self.bias + y
 			if hasattr(element, "right_rect"):
@@ -342,16 +352,18 @@ class UISystem:
 		if not current_elements:
 			return
 
-		# Проверяем, не вводит ли пользователь сейчас текст
 		is_typing = any(getattr(el, "is_active", False) and not isinstance(el, DropdownList) for el in current_elements)
 
 		for element in current_elements:
 			if hasattr(element, "handle_keyboard"):
 				element.handle_keyboard(events)
 
-		self.bias, need_to_update = self.scroller.handle_events(events, self.bias, self.max_bias)
-		if need_to_update:
+		# Свайп обновляет target_bias
+		self.target_bias, need_to_update = self.scroller.handle_events(events, self.target_bias, self.max_bias)
+		if need_to_update and not Settings["Display"].get("UI animations", True):
+			self.bias = self.target_bias
 			self.set_positions(section)
+
 		for event in events:
 			if event.type == pygame.KEYDOWN and not is_typing:
 				if event.key in (pygame.K_DOWN, pygame.K_j):
@@ -373,29 +385,46 @@ class UISystem:
 		"""Автоматически скроллит список, если выбранный элемент ушел за экран"""
 		el = self.elements[section][self.focused_index]
 		if el.y + el.height > Height - 40:
-			self.bias -= (el.y + el.height) - (Height - 40)
+			self.target_bias -= (el.y + el.height) - (Height - 40)
 		elif el.y < 120:
-			self.bias += 120 - el.y
-		self.bias = max(self.max_bias, min(0, self.bias))
-		self.set_positions(section)
+			self.target_bias += 120 - el.y
+		self.target_bias = max(self.max_bias, min(0, self.target_bias))
 
 	def draw(self, section, show_settings_lines: bool = True, menu=None):
+		now = pygame.time.get_ticks()
+		dt = min((now - self.last_time) / 1000.0, 0.1)
+		self.last_time = now
+
+		anim_enabled = Settings["Display"].get("UI animations", True)
+
+		# Применяем инерцию свайпа
+		if anim_enabled:
+			self.target_bias, _ = self.scroller.update_inertia(self.target_bias, self.max_bias, dt)
+			# Плавно догоняем target_bias
+			if abs(self.target_bias - self.bias) > 0.1:
+				self.bias += (self.target_bias - self.bias) * min(1.0, 15.0 * dt)
+				self.set_positions(section)
+			elif self.bias != self.target_bias:
+				self.bias = self.target_bias
+				self.set_positions(section)
+		else:
+			if self.bias != self.target_bias:
+				self.bias = self.target_bias
+				self.set_positions(section)
 		
 		if self.show_focus and (time.time() - self.last_focus_time >= self.focus_timeout):
 			self.show_focus = False
 
-		# Отрисовка элементов текущей страницы
 		for element in self.elements[section]:
 			element.draw(show_focus=self.show_focus)
 		if show_settings_lines:
 			self.show_scrollbar()
 			result = self.show_settings_elements(menu, section)
 			if result: return result
-
 	def show_settings_elements(self, menu, section):
 		
 		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
-		pygame.draw.rect(win, menu_color_medium, (-8, 100, 373, Height), 8)
+		pygame.draw.rect(win, menu_color_medium, (-8, 100, self.indent_x - 10, Height), 8)
 		pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
 
 		for name, button in menu.buttons.items():
