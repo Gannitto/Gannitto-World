@@ -1,7 +1,7 @@
 import pygame
 import time
 from UI.ElementsUI import DropdownList, ToggleButton, InputField, ColorInputField, Button, TouchScroller
-from Config import Settings, statistics, menu_color_light, menu_color_medium, win, Width, Height
+from Config import Settings, statistics, menu_color_light, menu_color_medium, menu_color_dark, win, Width, Height
 
 class UISystem:
 
@@ -18,6 +18,7 @@ class UISystem:
 		self.focus_timeout = 5
 		self.show_focus = False
 		self.last_time = pygame.time.get_ticks()
+		self.focus_rect = None
 		
 	def create_elements(self):
 
@@ -390,6 +391,27 @@ class UISystem:
 			self.target_bias += 120 - el.y
 		self.target_bias = max(self.max_bias, min(0, self.target_bias))
 
+	def _get_target_focus_rect(self, section):
+
+		"""Возвращает целевой прямоугольник вокруг выбранного элемента."""
+
+		elements = self.elements[section]
+		if not elements or self.focused_index >= len(elements):
+			return None
+		el = elements[self.focused_index]
+		base_rect = el.get_focus_rect() if hasattr(el, "get_focus_rect") else el.rect
+		return base_rect.inflate(10, 10)
+
+	def _update_focus_flags(self, section):
+		was_shown = self.show_focus
+		self.show_focus = True
+		self.last_focus_time = time.time()
+		
+		target = self._get_target_focus_rect(section)
+		# Если рамка только появилась (до этого была скрыта), ставим её сразу без перелёта из угла
+		if target and (not was_shown or self.focus_rect is None):
+			self.focus_rect = [float(target.x), float(target.y), float(target.width), float(target.height)]
+
 	def draw(self, section, show_settings_lines: bool = True, menu=None):
 		now = pygame.time.get_ticks()
 		dt = min((now - self.last_time) / 1000.0, 0.1)
@@ -397,10 +419,9 @@ class UISystem:
 
 		anim_enabled = Settings["Display"].get("UI animations", True)
 
-		# Применяем инерцию свайпа
+		# Инерция от свайпа
 		if anim_enabled:
 			self.target_bias, _ = self.scroller.update_inertia(self.target_bias, self.max_bias, dt)
-			# Плавно догоняем target_bias
 			if abs(self.target_bias - self.bias) > 0.1:
 				self.bias += (self.target_bias - self.bias) * min(1.0, 15.0 * dt)
 				self.set_positions(section)
@@ -414,13 +435,36 @@ class UISystem:
 		
 		if self.show_focus and (time.time() - self.last_focus_time >= self.focus_timeout):
 			self.show_focus = False
+			self.focus_rect = None
 
 		for element in self.elements[section]:
-			element.draw(show_focus=self.show_focus)
+			element.draw(show_focus=False)
+
+		if self.show_focus and self.elements[section]:
+			target = self._get_target_focus_rect(section)
+			if target:
+				if self.focus_rect is None or not anim_enabled:
+					self.focus_rect = [float(target.x), float(target.y), float(target.width), float(target.height)]
+				else:
+					speed = min(1.0, 18.0 * dt) # Скорость перелёта и трансформации
+					self.focus_rect[0] += (target.x - self.focus_rect[0]) * speed
+					self.focus_rect[1] += (target.y - self.focus_rect[1]) * speed
+					self.focus_rect[2] += (target.width - self.focus_rect[2]) * speed
+					self.focus_rect[3] += (target.height - self.focus_rect[3]) * speed
+
+				draw_r = pygame.Rect(
+					round(self.focus_rect[0]),
+					round(self.focus_rect[1]),
+					round(self.focus_rect[2]),
+					round(self.focus_rect[3])
+				)
+				pygame.draw.rect(win, menu_color_dark, draw_r, 3)
+
 		if show_settings_lines:
 			self.show_scrollbar()
 			result = self.show_settings_elements(menu, section)
 			if result: return result
+
 	def show_settings_elements(self, menu, section):
 		
 		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))

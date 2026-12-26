@@ -225,8 +225,11 @@ class InputField(UIElement):
 
 
 class DropdownList(UIElement):
+
 	"""Выпадающий список с плавным раскрытием"""
+
 	def __init__(self, x: int, y: int, label: str, get_value: Callable, set_value: Callable, font=bigTextInfo, color=menu_color_medium, width=None, unit="", can_write_text=False, max_len=3, options=()):
+
 		self.get_value = get_value
 		self.set_value = set_value
 		self.font = font
@@ -243,6 +246,7 @@ class DropdownList(UIElement):
 		self.open_progress = 0.0
 	
 	def draw(self, show_focus=False):
+
 		dt = self._get_dt()
 		anim_enabled = Settings["Display"].get("UI animations", True)
 		target_open = 1.0 if self.is_active else 0.0
@@ -287,6 +291,9 @@ class DropdownList(UIElement):
 			win.blit(percent, (self.x + self.label_width + self.width + 5, self.y + 10))
 		if show_focus:
 			self.draw_focus()
+
+	def get_focus_rect(self):
+		return self.rect.union(self.right_rect)
 
 	def handle_click(self, mouse_x: int, mouse_y: int, release: bool) -> bool:
 
