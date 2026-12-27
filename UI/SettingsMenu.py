@@ -549,7 +549,7 @@ class SettingsMenu():
 				"home": pygame.K_HOME
 			},
 			{
-				"tab ⥂": pygame.K_TAB,
+				"tab ↹": pygame.K_TAB,
 				"Q": pygame.K_q,
 				"W": pygame.K_w,
 				"E": pygame.K_e,
