@@ -5,6 +5,7 @@ import Saver
 from Assets import load, arrow_down, arrow_left, arrow_right, arrow_up, Inventory_slot, Changed_inventory_slot
 from Functions import text, win_darken, win_lighten, languages, draw_key, animate_click, win_fill
 from UI.UISystem import UISystem
+from UI.AnimatedTileBackground import AnimatedTileBackground
 from Globals import path, default_settings, default_hot_keys, clock
 from Config import menu_color_light, menu_color_medium, menu_color_dark, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
@@ -23,6 +24,7 @@ class SettingsMenu():
 		self.set_sound_volume = set_sound_volume
 		self.Settings = Settings
 		self.hot_keys = hot_keys
+		self.bg = AnimatedTileBackground(speed_x=15.0, speed_y=10.0, tile_image=load(path + "Images/Biomes/Forest.png", 128))
 
 	def page_back(self):
 		self.page = max(1, self.page - 1)
@@ -80,7 +82,7 @@ class SettingsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
 			result = ui_system.draw("Help", menu=self)
 			if result: return result
@@ -200,7 +202,8 @@ class SettingsMenu():
 					ui_system.set_positions("Display")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
+			# win.fill(menu_color_light)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
@@ -267,7 +270,7 @@ class SettingsMenu():
 					ui_system.set_positions("Languages")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Languages")
@@ -335,7 +338,7 @@ class SettingsMenu():
 					ui_system.set_positions("User")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "User")
@@ -408,7 +411,7 @@ class SettingsMenu():
 					ui_system.set_positions("Sound")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
@@ -476,7 +479,7 @@ class SettingsMenu():
 					ui_system.set_positions("Statistics")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			result = ui_system.draw("Statistics", menu=self)
@@ -669,7 +672,7 @@ class SettingsMenu():
 					self.game.does_lighten = False
 					return self.game.main_menu.main_menu
 				
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Keys")
 			result = ui_system.draw("Keys", menu=self)
@@ -798,7 +801,7 @@ class SettingsMenu():
 					ui_system.set_positions("Game")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Game")
@@ -866,7 +869,7 @@ class SettingsMenu():
 					ui_system.set_positions("Color")
 			
 			# Очистка экрана
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			
 			# Обработка UI
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Color")

@@ -419,6 +419,13 @@ class UISystem:
 		# Если рамка только появилась (до этого была скрыта), ставим её сразу без перелёта из угла
 		if target and (not was_shown or self.focus_rect is None):
 			self.focus_rect = [float(target.x), float(target.y), float(target.width), float(target.height)]
+	
+	def draw_card(self, rect, border_radius=0):
+
+		card_surf = pygame.Surface((rect[2], rect[3]), pygame.SRCALPHA)
+		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, rect[2] + 10, rect[3] + 10), border_radius=border_radius)
+		pygame.draw.rect(card_surf, menu_color_medium, (0, 0, rect[2], rect[3]), 5, border_radius=border_radius)
+		win.blit(card_surf, rect)
 
 	def draw(self, section, show_settings_lines: bool = True, menu=None):
 		now = pygame.time.get_ticks()
@@ -475,9 +482,8 @@ class UISystem:
 
 	def show_settings_elements(self, menu, section):
 		
-		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
-		pygame.draw.rect(win, menu_color_medium, (-8, 100, self.indent_x - 10, Height), 8)
-		pygame.draw.line(win, menu_color_medium, (0, 103), (Width, 103), 8)
+		self.draw_card((0, 0, Width, 105))
+		self.draw_card((0, 100, self.indent_x - 18, Height))
 
 		for name, button in menu.buttons.items():
 			button.on = name != section

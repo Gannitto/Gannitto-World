@@ -38,7 +38,9 @@ class AnimatedTileBackground:
 		return surf
 
 	def _rebuild_cache(self, w: int, h: int):
+
 		tile = self.custom_tile if self.custom_tile is not None else self._create_procedural_tile()
+		tile.set_alpha(60)
 		ts = tile.get_width()
 		self.tile_size = ts
 
