@@ -161,6 +161,7 @@ def game_loop():
 	Width, Height = pygame.display.get_surface().get_size()
 
 	game.craft_list_max_offset = (len(inventory.recipes) + 1) * -(slot_size + 16) + Height
+	next_screen = None
 
 	# Загрузка данных мира
 	if not game.multiplayer or game.multiplayer_role == "Host":
@@ -228,7 +229,7 @@ def game_loop():
 			game.click_l, game.click_r = game.click_r, game.click_l
 			game.release, game.release_r = game.release_r, game.release
 		if result:
-			return result
+			next_screen = result
 
 		keys = pygame.key.get_pressed()
 
@@ -574,7 +575,7 @@ def game_loop():
 
 		result = game.mobile_control.show_buttons(dt)
 		if result:
-			return result
+			next_screen = result
 
 		# Отображение инвентаря
 
@@ -730,7 +731,10 @@ def game_loop():
 		
 		animate_click(dt, game.mouse_x, game.mouse_y)
 		win_fill((200, 0, 0), 100 - Settings["Display"]["Brightness"])
-
+		if next_screen is not None:
+			win_darken(win)
+			game.does_lighten = False
+			return next_screen
 		pygame.display.update()
 
 # Загрузка менюшек

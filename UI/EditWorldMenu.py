@@ -41,6 +41,7 @@ class EditWorldMenu():
 		create_world = False
 		release = False
 		self.game.does_lighten = False
+		next_screen = None
 
 		try:
 			self.game.difficulty, self.game.player.god_mode = Saver.load_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save")
@@ -104,9 +105,7 @@ class EditWorldMenu():
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
 						Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.worlds_menu.worlds_menu
+						next_screen = self.game.worlds_menu.worlds_menu
 					
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
@@ -128,9 +127,7 @@ class EditWorldMenu():
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
 						Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.worlds_menu.worlds_menu
+					next_screen = self.game.worlds_menu.worlds_menu
 
 			win.blit(bigTextInfo.render(t("Game difficulty:"), True, menu_color_medium), (50, 150))
 			
@@ -161,9 +158,7 @@ class EditWorldMenu():
 					if release:
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.game_loop
+						next_screen = self.game.game_loop
 			else:
 				
 				self.delete_world_button.main()
@@ -198,7 +193,7 @@ class EditWorldMenu():
 							del shutil
 							win_darken(win)
 							self.game.does_lighten = False
-							return self.game.worlds_menu.worlds_menu
+							next_screen = self.game.worlds_menu.worlds_menu
 						
 						self.no_button.main()
 						if self.no_button.is_released or keys[hot_keys["Close"]]:
@@ -220,12 +215,7 @@ class EditWorldMenu():
 						dir_name = path + "Saves/Worlds/" + self.game.world_name + t(" - copy") + " (" + str(world_num) + ")"
 					shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, dir_name)
 					del shutil
-					win_darken(win)
-					self.game.does_lighten = False
-					if create_world:
-						return self.game.game_loop
-					else:
-						return self.game.worlds_menu.worlds_menu
+					next_screen = self.game.game_loop if create_world else self.game.worlds_menu.worlds_menu
 							
 			if self.game.alt_pressed:
 				draw_key("ESC", Width - 50, 55)
@@ -234,6 +224,11 @@ class EditWorldMenu():
 			
 			if not create_world:
 				Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 
 			if not self.game.does_lighten:
 				win_lighten(win)

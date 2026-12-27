@@ -40,6 +40,7 @@ class WorldsMenu():
 
 		release = False
 		bias = 0
+		next_screen = None
 		self.update_folders()
 		if len(self.inside_folders) == 0:
 			return self.world_name_input
@@ -68,25 +69,19 @@ class WorldsMenu():
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == hot_keys["Close"]:
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 
 			self.bg.draw(win)
 
 			if self.create_new_world_button.is_released:
 				self.input_system.stop_input()
-				win_darken(win)
-				self.game.does_lighten = False
 				self.create_new_world_button.is_released = False
-				return self.world_name_input
+				next_screen = self.world_name_input
 		
 			
 			if self.back_button.is_released:
 				self.input_system.stop_input()
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			for temp_y, name_of_world in enumerate(self.inside_folders):
 
@@ -98,9 +93,7 @@ class WorldsMenu():
 					win.blit(load(path + "Images/Buttons/Edit 2.png", 32), (50 + bigTextInfo.size(name_of_world)[0], text_y))
 					if release:
 						self.game.world_name = name_of_world
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.edit_world_menu.edit_world_menu
+						next_screen = self.game.edit_world_menu.edit_world_menu
 
 				if 50 <= mouse_x <= 50 + bigTextInfo.size(name_of_world)[0] and text_y <= mouse_y <= text_y + bigTextInfo.size(name_of_world)[1]:
 
@@ -112,12 +105,10 @@ class WorldsMenu():
 						if self.game.multiplayer:
 							self.game.world_name = name_of_world
 							self.game.multiplayer_role = "Host"
-							win_darken(win)
-							self.game.does_lighten = False
-							return self.game.multiplayer_settings_menu.multiplayer_settings_menu
+							next_screen = self.game.multiplayer_settings_menu.multiplayer_settings_menu
 						else:
 							self.game.world_name = name_of_world
-							return self.game.game_loop
+							next_screen = self.game.game_loop
 			
 			ui_system.draw_card((0, 0, Width, 100))
 			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 99), 5)
@@ -132,9 +123,7 @@ class WorldsMenu():
 				self.connect_to_host_button.main()
 				if self.connect_to_host_button.is_released:
 					self.game.multiplayer_role = "Client"
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.multiplayer_settings_menu.multiplayer_settings_menu
+					next_screen = self.game.multiplayer_settings_menu.multiplayer_settings_menu
 			else:
 				self.single_player_button.on = False
 				self.single_player_button.main()
@@ -153,13 +142,19 @@ class WorldsMenu():
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def world_name_input(self):
 
 		self.update_folders()
+		next_screen = None
 		self.input_system.start_input("World name", Width // 2, Height // 2 + 20, text_alignment=True)
+
 		while True:
 
 			mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -185,12 +180,7 @@ class WorldsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == hot_keys["Close"]:
 						self.input_system.stop_input()
-						win_darken(win)
-						self.game.does_lighten = False
-						if len(self.inside_folders) == 0:
-							return self.game.main_menu.main_menu
-						else:
-							return self.worlds_menu
+						next_screen = self.game.main_menu.main_menu if len(self.inside_folders) == 0 else self.worlds_menu
 
 			self.bg.draw(win)
 
@@ -198,7 +188,7 @@ class WorldsMenu():
 			ui_system.draw_card((Width // 2 - rect_w // 2, Height // 2 - 200, rect_w, 400))
 
 			text(t("Enter world name:"), Width // 2, Height // 2 - 40, menu_color_medium, alignment=True, size=Settings["Display"]["Big font size"])
-			if not self.input_system.inputting:
+			if not self.input_system.inputting and next_screen is None:
 				self.game.world_name = self.input_system.last_text
 				if not self.game.world_name:
 					world_name = t("New world")
@@ -207,8 +197,7 @@ class WorldsMenu():
 						num += 1
 						world_name = t("New world") + " " + str(num)
 					self.game.world_name = world_name
-				win_darken(win)
-				return self.game.edit_world_menu.edit_world_menu
+				next_screen = self.game.edit_world_menu.edit_world_menu
 
 			self.input_system.handle_input(events)
 			if self.game.alt_pressed: draw_key("ESC", 44, 108)
@@ -216,6 +205,11 @@ class WorldsMenu():
 			animate_click(dt, mouse_x, mouse_y)
 
 			win_fill(alpha=100 - Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True

@@ -31,6 +31,7 @@ class MultiplayerSettingsMenu():
 
 		create_world = False
 		release = False
+		next_screen = None
 		ui_system.load_page(self, "Multiplayer settings menu")
 
 		while True:
@@ -58,9 +59,7 @@ class MultiplayerSettingsMenu():
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == hot_keys["Close"]:
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.worlds_menu.worlds_menu
+						next_screen = self.game.worlds_menu.worlds_menu
 			
 			self.bg.draw(win)
 
@@ -70,9 +69,7 @@ class MultiplayerSettingsMenu():
 			ui_system.draw("Multiplayer settings menu",show_settings_lines=False)
 			self.back_button.main()
 			if self.back_button.is_released:
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.worlds_menu.worlds_menu
+				next_screen = self.game.worlds_menu.worlds_menu
 
 			if self.game.multiplayer_role == "Client":
 				self.host_button.on = True
@@ -121,12 +118,16 @@ class MultiplayerSettingsMenu():
 					#	animate_click(dt, mouse_x, mouse_y)
 					#	pygame.display.update()
 					#	clock.tick(self.game.max_fps)
-				return self.game.game_loop
+				next_screen = self.game.game_loop
 
 			if self.game.alt_pressed: draw_key("ESC", 44, 108)
 			animate_click(dt, mouse_x, mouse_y)
 			win_fill(alpha=100 - Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
 
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True

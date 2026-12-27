@@ -4,6 +4,7 @@ from Assets import load
 from Translator import t
 from Functions import win_lighten, win_darken, draw_key, animate_click, win_fill
 from UI.UISystem import UISystem
+from UI.AnimatedTileBackground import AnimatedTileBackground
 from Globals import path, clock
 from Config import Settings, hot_keys, menu_color_medium, menu_color_light, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
@@ -14,6 +15,7 @@ class CharactersMenu():
 
 	def __init__(self, game):
 		self.game = game
+		self.bg = AnimatedTileBackground(speed_x=15.0, speed_y=10.0, tile_image=load(path + "Images/Biomes/Forest.png", 128))
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -24,9 +26,17 @@ class CharactersMenu():
 		for num, button in enumerate(self.sections):
 			self.buttons[button] = Button(10, 117 + 75 * num, text=button)
 		
+		max_button_width = 0
+		for button in self.buttons:
+			if self.buttons[button].w > max_button_width:
+				max_button_width = self.buttons[button].w
+
+		self.indent_x = max_button_width + 48
+
 	def Characters(self):
 
 		page = 1
+		next_screen = None
 		ui_system.load_page(self, "Characters")
 		
 		class Character():
@@ -71,9 +81,7 @@ class CharactersMenu():
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == hot_keys["Close"]:
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 					if event.key == pygame.K_1:
 						changed_character_num = 0
 					if event.key == pygame.K_2:
@@ -83,17 +91,15 @@ class CharactersMenu():
 					if event.key == pygame.K_RIGHT and page < 3:
 						page += 1
 
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Characters")
 			result = ui_system.draw("Characters", menu=self)
 			if result: return result
-
-			# pygame.draw.rect(win, menu_color_medium, (-8, 100, 315, Height), 8)
-			# pygame.draw.rect(win, menu_color_medium, (315, 100, Width - 325, 100), 8)
-			pygame.draw.rect(win, menu_color_medium, (316 + changed_character_num * 300, 210, 256, 256), 8)
-			pygame.draw.rect(win, menu_color_medium, (316, 476, 256, Height - 604), 8)
-			pygame.draw.rect(win, menu_color_medium, ((Width - 415) // 2 + 230, 476, 256, Height - 604), 8)
-			pygame.draw.rect(win, menu_color_medium, (Width - 266, 476, 256, Height - 604), 8)
+			
+			ui_system.draw_card((316 + changed_character_num * 300, 210, 256, 256))
+			ui_system.draw_card((316, 476, 256, Height - 604))
+			ui_system.draw_card(((Width - 415) // 2 + 230, 476, 256, Height - 604))
+			ui_system.draw_card((Width - 266, 476, 256, Height - 604))
 
 			win.blit(textInfo.render(t("Name") + ":", True, menu_color_medium), (335, 120))
 			win.blit(bigTextInfo.render(changed_character.name, True, menu_color_medium), (335, 140))
@@ -103,9 +109,7 @@ class CharactersMenu():
 			self.back_button.main()
 			
 			if self.back_button.is_released:
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 			
 			for index, character in enumerate(characters_list):
 				
@@ -124,7 +128,11 @@ class CharactersMenu():
 			animate_click(dt, mouse_x, mouse_y)
 
 			win_fill(alpha=100 - Settings["Display"]["Brightness"])
-			
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True
@@ -133,6 +141,7 @@ class CharactersMenu():
 	
 	def Pets(self):
 
+		next_screen = None
 		ui_system.load_page(self, "Pets")
 
 		while True:
@@ -152,11 +161,9 @@ class CharactersMenu():
 					release = True
 				if event.type == pygame.KEYUP:
 					if event.key == hot_keys["Close"]:
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Pets")
 			result = ui_system.draw("Pets", menu=self)
@@ -165,14 +172,16 @@ class CharactersMenu():
 			self.back_button.main()
 
 			if self.back_button.is_released:
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			animate_click(dt, mouse_x, mouse_y)
 
 			win_fill(alpha=100 - Settings["Display"]["Brightness"])
-			
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True

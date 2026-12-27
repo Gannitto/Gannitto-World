@@ -28,6 +28,7 @@ class MainMenu():
 		else:
 			version = "ª Gannitto World Version Beta 1.0"
 		more_menu_open = False
+		next_screen = None
 
 		while True:
 			
@@ -48,9 +49,7 @@ class MainMenu():
 					release = True
 				elif event.type == pygame.KEYUP:
 					if event.key == pygame.K_RETURN:
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.worlds_menu.worlds_menu
+						next_screen = self.game.worlds_menu.worlds_menu
 					if event.key == hot_keys["Close"]:
 						more_menu_open = False
 			win.blit(Screensaver2, (0, 0))
@@ -58,19 +57,13 @@ class MainMenu():
 			if not more_menu_open:
 				self.play_button.main()
 				if self.play_button.is_released:
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.worlds_menu.worlds_menu
+					next_screen = self.game.worlds_menu.worlds_menu
 				self.settings_button.main()
 				if self.settings_button.is_released:
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.settings_menu.Help
+					next_screen = self.game.settings_menu.Help
 				self.change_a_character_button.main()
 				if self.change_a_character_button.is_released:
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.characters_menu.Characters
+					next_screen = self.game.characters_menu.Characters
 			
 			text(version, 5, Height - 30, (255, 255, 255))
 
@@ -117,6 +110,10 @@ class MainMenu():
 			if Settings["User"]["Developer mode"]: # Временно
 				text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True

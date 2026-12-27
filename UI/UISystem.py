@@ -327,6 +327,8 @@ class UISystem:
 		self.bias = 0.0
 		self.target_bias = 0.0
 		self.scroller.velocity = 0.0
+		self.scroller.is_dragging = False
+		self.scroller.is_touching = False
 		self.max_bias = self.set_positions(section)
 		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
 		self._update_focus_flags(section)

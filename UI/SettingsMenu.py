@@ -60,6 +60,7 @@ class SettingsMenu():
 
 	def Help(self):
 		
+		next_screen = None
 		ui_system.load_page(self, "Help")
 
 		while True:
@@ -78,24 +79,17 @@ class SettingsMenu():
 
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 
 			self.bg.draw(win)
 
 			result = ui_system.draw("Help", menu=self)
-			if result: return result
+			if result:
+				return result 
 
 			self.back_button.main()
 			self.show_reset_settings()
 			
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			self.page_back_button.main()
 			self.page_next_button.main()
 			self.page = min(self.page, 2)
@@ -160,7 +154,11 @@ class SettingsMenu():
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])	# Если в настройках установлена яркость ниже 100, то экран становится темнее
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True
@@ -169,6 +167,7 @@ class SettingsMenu():
 
 	def Display(self):
 
+		next_screen = None
 		ui_system.load_page(self, "Display")
 
 		while True:
@@ -194,9 +193,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("Display")
@@ -206,7 +203,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Display", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
 
 			self.back_button.main()
@@ -214,28 +212,24 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def Languages(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "Languages")
 
 		while True:
@@ -261,9 +255,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("Languages")
@@ -273,7 +265,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Languages", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Languages")
 
 			self.back_button.main()
@@ -281,28 +274,25 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def User(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "User")
 
 		while True:
@@ -329,9 +319,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("User")
@@ -341,7 +329,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("User", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "User")
 			
 			self.back_button.main()
@@ -349,28 +338,25 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def Sound(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "Sound")
 
 		while True:
@@ -397,9 +383,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 					if event.key == pygame.K_RETURN:
 
 						self.music_channel.set_volume(self.Settings["Sound"]["Music volume"], self.Settings["Sound"]["Music volume"] / 100)
@@ -414,7 +398,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Sound", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
 			
 			self.back_button.main()
@@ -422,28 +407,24 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
-
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
 				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def Statistics(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "Statistics")
 
 		while True:
@@ -470,9 +451,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("Statistics")
@@ -482,34 +461,32 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Statistics", menu=self)
-			if result: return result
+			if result:
+				return result 
 			
 			self.back_button.main()
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 
 	def Keys(self):
 
+		next_screen = None
 		ui_system.load_page(self, "Keys")
 
 		changed_key = ""
@@ -656,9 +633,7 @@ class SettingsMenu():
 						else:
 							Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
 							Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
-							win_darken(win)
-							self.game.does_lighten = False
-							return self.game.main_menu.main_menu
+							next_screen = self.game.main_menu.main_menu
 
 			self.back_button.main()
 			if self.back_button.is_released:
@@ -667,14 +642,13 @@ class SettingsMenu():
 				else:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
 					Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
-					win_darken(win)
-					self.game.does_lighten = False
-					return self.game.main_menu.main_menu
+					next_screen = self.game.main_menu.main_menu
 				
 			self.bg.draw(win)
 
 			result = ui_system.draw("Keys", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Keys")
 			
 			self.back_button.main()
@@ -682,9 +656,7 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			littleTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", 8)
 			key_color = menu_color_medium
@@ -760,12 +732,16 @@ class SettingsMenu():
 			if not self.game.does_lighten:
 				win_lighten(win)
 				self.game.does_lighten = True
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
 
 			pygame.display.update()
 
 	def Game(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "Game")
 
 		while True:
@@ -792,9 +768,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("Game")
@@ -804,7 +778,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Game", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Game")
 			
 			self.back_button.main()
@@ -812,28 +787,24 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
-
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
 				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 	
 	def Color(self):
 
-		bias = 0
+		next_screen = None
 		ui_system.load_page(self, "Color")
 
 		while True:
@@ -860,9 +831,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
 						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-						win_darken(win)
-						self.game.does_lighten = False
-						return self.game.main_menu.main_menu
+						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
 					ui_system.set_positions("Color")
@@ -872,7 +841,8 @@ class SettingsMenu():
 			
 			# Обработка UI
 			result = ui_system.draw("Color", menu=self)
-			if result: return result
+			if result:
+				return result 
 			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Color")
 			
 			self.back_button.main()
@@ -880,22 +850,18 @@ class SettingsMenu():
 			
 			if self.back_button.is_released:
 				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
+				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
 				draw_key("ESC", 44, 108)
 
-			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-				win_darken(win)
-				self.game.does_lighten = False
-				return self.game.main_menu.main_menu
-				
 			# Анимация и эффекты
 			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
-			
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
 			pygame.display.update()
 	
