@@ -8,6 +8,7 @@ from Globals import path, clock
 from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button, Peer
 from UI.UISystem import UISystem
+from UI.AnimatedTileBackground import AnimatedTileBackground
 
 ui_system = UISystem()
 
@@ -16,6 +17,7 @@ class MultiplayerSettingsMenu():
 	def __init__(self, game):
 
 		self.game = game
+		self.bg = AnimatedTileBackground(speed_x=15.0, speed_y=10.0, tile_image=load(path + "Images/Biomes/Forest.png", 128))
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -60,11 +62,10 @@ class MultiplayerSettingsMenu():
 						self.game.does_lighten = False
 						return self.game.worlds_menu.worlds_menu
 			
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
-			pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
-			pygame.draw.line(win, menu_color_medium, (0, 103), (Width, 103), 8)
-			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 103), 8)
+			ui_system.draw_card((0, 0, Width, 100))
+			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 99), 5)
 			ui_system.handle_events(events, mouse_x, mouse_y, release, "Multiplayer settings menu")
 			ui_system.draw("Multiplayer settings menu",show_settings_lines=False)
 			self.back_button.main()
@@ -113,7 +114,7 @@ class MultiplayerSettingsMenu():
 					#		if event.type == pygame.QUIT:
 					#			win_darken(win)
 					#			sys.exit()
-					#	win.fill(menu_color_light)
+					#	self.bg.draw(win)
 					#	for event in self.game.net.server_events["Game"]:
 					#		if event["event_type"] == "world_info":
 					#			connecting = False

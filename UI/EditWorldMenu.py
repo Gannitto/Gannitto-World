@@ -10,6 +10,7 @@ from Globals import path, clock
 from Config import hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
 from UI.UISystem import UISystem
+from UI.AnimatedTileBackground import AnimatedTileBackground
 
 ui_system = UISystem()
 
@@ -18,6 +19,7 @@ class EditWorldMenu():
 	def __init__(self, game, Settings):
 		self.game = game
 		self.Settings = Settings
+		self.bg = AnimatedTileBackground(speed_x=15.0, speed_y=10.0, tile_image=load(path + "Images/Biomes/Forest.png", 128))
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -109,7 +111,7 @@ class EditWorldMenu():
 					if event.key == hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 			
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 			ui_system.handle_events(events, mouse_x, mouse_y, release, "World settings")
 			ui_system.draw("World settings", show_settings_lines=False)
 
@@ -184,9 +186,8 @@ class EditWorldMenu():
 						keys = pygame.key.get_pressed()
 					
 						win.blit(a, (0, 0))
-					
-						pygame.draw.rect(win, menu_color_light, (Width // 2 - 300, Height // 2 - 150, 600, 300))
-						pygame.draw.rect(win, menu_color_medium, (Width // 2 - 300, Height // 2 - 150, 600, 300), 5)
+						
+						ui_system.draw_card((Width // 2 - 300, Height // 2 - 150, 600, 300), 5)
 					
 						win.blit(textInfo.render(t("Are you sure want to delete this world?"), True, menu_color_medium), ((Width - textInfo.size(t("Are you sure want to delete this world?"))[0]) // 2, Height // 2 - 100))
 

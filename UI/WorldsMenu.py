@@ -5,14 +5,19 @@ from Translator import t
 from Assets import load
 from Functions import win_darken, win_lighten, text, draw_key, animate_click, win_fill
 from Globals import clock, path
-from Config import Settings, hot_keys, menu_color_medium, menu_color_light, menu_color_dark, textInfo, win, Width, Height
+from Config import Settings, hot_keys, menu_color_medium, menu_color_light, menu_color_dark, bigTextInfo, win, Width, Height, textInfo
 from Classes import Button
+from UI.UISystem import UISystem
+from UI.AnimatedTileBackground import AnimatedTileBackground
+
+ui_system = UISystem()
 
 class WorldsMenu():
 
 	def __init__(self, game, input_system):
 		self.game = game
 		self.input_system = input_system
+		self.bg = AnimatedTileBackground(speed_x=15.0, speed_y=10.0, tile_image=load(path + "Images/Biomes/Forest.png", 128))
 		self.init_buttons()
 
 	def init_buttons(self):
@@ -67,7 +72,7 @@ class WorldsMenu():
 						self.game.does_lighten = False
 						return self.game.main_menu.main_menu
 
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
 			if self.create_new_world_button.is_released:
 				self.input_system.stop_input()
@@ -85,23 +90,23 @@ class WorldsMenu():
 
 			for temp_y, name_of_world in enumerate(self.inside_folders):
 
-				text_y = 150 + bias + temp_y * 50
+				text_y = 200 + bias + temp_y * 50
 
-				win.blit(textInfo.render(name_of_world, True, menu_color_medium), (50, text_y))
+				win.blit(bigTextInfo.render(name_of_world, True, menu_color_medium), (50, text_y))
 
-				if 50 + textInfo.size(name_of_world)[0] <= mouse_x <= 82 + textInfo.size(name_of_world)[0] and text_y <= mouse_y <= text_y + 32:
-					win.blit(load(path + "Images/Buttons/Edit 2.png", 32), (50 + textInfo.size(name_of_world)[0], text_y))
+				if 50 + bigTextInfo.size(name_of_world)[0] <= mouse_x <= 82 + bigTextInfo.size(name_of_world)[0] and text_y <= mouse_y <= text_y + 32:
+					win.blit(load(path + "Images/Buttons/Edit 2.png", 32), (50 + bigTextInfo.size(name_of_world)[0], text_y))
 					if release:
 						self.game.world_name = name_of_world
 						win_darken(win)
 						self.game.does_lighten = False
 						return self.game.edit_world_menu.edit_world_menu
 
-				if 50 <= mouse_x <= 50 + textInfo.size(name_of_world)[0] and text_y <= mouse_y <= text_y + textInfo.size(name_of_world)[1]:
+				if 50 <= mouse_x <= 50 + bigTextInfo.size(name_of_world)[0] and text_y <= mouse_y <= text_y + bigTextInfo.size(name_of_world)[1]:
 
-					win.blit(textInfo.render(name_of_world, True, menu_color_dark), (50, text_y))
+					win.blit(bigTextInfo.render(name_of_world, True, menu_color_dark), (50, text_y))
 					
-					win.blit(load(path + "Images/Buttons/Edit.png", 32), (50 + textInfo.size(name_of_world)[0], text_y))
+					win.blit(load(path + "Images/Buttons/Edit.png", 32), (50 + bigTextInfo.size(name_of_world)[0], text_y))
 					
 					if release:
 						if self.game.multiplayer:
@@ -114,9 +119,8 @@ class WorldsMenu():
 							self.game.world_name = name_of_world
 							return self.game.game_loop
 			
-			pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
-			pygame.draw.line(win, menu_color_medium, (0, 103), (Width, 103), 8)
-			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 103), 8)
+			ui_system.draw_card((0, 0, Width, 100))
+			pygame.draw.line(win, menu_color_medium, (Width // 2, 0), (Width // 2, 99), 5)
 			self.back_button.main()
 			if self.game.multiplayer:
 				self.single_player_button.on = True
@@ -188,9 +192,12 @@ class WorldsMenu():
 						else:
 							return self.worlds_menu
 
-			win.fill(menu_color_light)
+			self.bg.draw(win)
 
-			text(t("Enter world name:"), Width // 2, Height // 2 - 20, menu_color_medium, alignment=True)
+			rect_w = max(textInfo.size(self.input_system.input_text)[0] + 100, 800)
+			ui_system.draw_card((Width // 2 - rect_w // 2, Height // 2 - 200, rect_w, 400))
+
+			text(t("Enter world name:"), Width // 2, Height // 2 - 40, menu_color_medium, alignment=True, size=Settings["Display"]["Big font size"])
 			if not self.input_system.inputting:
 				self.game.world_name = self.input_system.last_text
 				if not self.game.world_name:

@@ -203,12 +203,11 @@ class SettingsMenu():
 			
 			# Очистка экрана
 			self.bg.draw(win)
-			# win.fill(menu_color_light)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
 			result = ui_system.draw("Display", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
 
 			self.back_button.main()
 			self.show_reset_settings()
@@ -273,9 +272,9 @@ class SettingsMenu():
 			self.bg.draw(win)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Languages")
 			result = ui_system.draw("Languages", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Languages")
 
 			self.back_button.main()
 			self.show_reset_settings()
@@ -341,9 +340,9 @@ class SettingsMenu():
 			self.bg.draw(win)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "User")
 			result = ui_system.draw("User", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "User")
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -414,9 +413,9 @@ class SettingsMenu():
 			self.bg.draw(win)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
 			result = ui_system.draw("Sound", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -674,9 +673,9 @@ class SettingsMenu():
 				
 			self.bg.draw(win)
 
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Keys")
 			result = ui_system.draw("Keys", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Keys")
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -804,9 +803,9 @@ class SettingsMenu():
 			self.bg.draw(win)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Game")
 			result = ui_system.draw("Game", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Game")
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -872,9 +871,9 @@ class SettingsMenu():
 			self.bg.draw(win)
 			
 			# Обработка UI
-			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Color")
 			result = ui_system.draw("Color", menu=self)
 			if result: return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Color")
 			
 			self.back_button.main()
 			self.show_reset_settings()

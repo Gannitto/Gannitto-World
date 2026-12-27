@@ -87,7 +87,7 @@ class ToggleButton(UIElement):
 
 		target_fill = 1.0 if val else 0.0
 		if Settings["Display"]["UI animations"]:
-			self.fill_progress += (target_fill - self.fill_progress) * min(1.0, 16.0 * dt)
+			self.fill_progress += (target_fill - self.fill_progress) * min(1.0, 15.0 * dt)
 			if self.pop_timer > 0:
 				self.pop_timer = max(0.0, self.pop_timer - dt)
 			elif self.fill_progress != 0 and val:
@@ -111,6 +111,9 @@ class ToggleButton(UIElement):
 			fill_rect = pygame.Rect(0, 0, fill_w, fill_h)
 			fill_rect.center = draw_rect.center
 			pygame.draw.rect(win, self.color, fill_rect)
+		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
+		win.blit(card_surf, draw_rect)
 
 		pygame.draw.rect(win, self.color, draw_rect, 5, border_radius=5)
 		
@@ -165,7 +168,10 @@ class InputField(UIElement):
 			border_color = menu_color_dark
 
 		draw_rect = self.rect.move(shake_x, 0)
-		pygame.draw.rect(win, border_color, draw_rect, 5, border_radius=5)
+		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
+		pygame.draw.rect(card_surf, border_color, (0, 0, draw_rect[2], draw_rect[3]), 5, border_radius=5)
+		win.blit(card_surf, draw_rect)
 		
 		if not self.is_active:
 			text_surface = self.font.render(str(self.get_value()), True, self.color)
@@ -357,7 +363,12 @@ class ColorInputField(UIElement):
 				border_color = _lerp_color(self.color, menu_color_dark, 0.3 + pulse * 0.7)
 			elif is_cur:
 				border_color = menu_color_dark
-			pygame.draw.rect(win, border_color, draw_rect, 5, border_radius=5)
+
+			draw_rect = rect.move(shake_x, 0) if is_cur else rect
+			card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+			pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
+			pygame.draw.rect(card_surf, border_color, (0, 0, draw_rect[2], draw_rect[3]), 5, border_radius=5)
+			win.blit(card_surf, draw_rect)
 			if not is_cur:
 				text_surface = self.font.render(str(self.get_value(num)), True, self.color)
 				win.blit(text_surface, (self.x + self.label_width + 10 + (self.width + 10) * num, self.y + 10))

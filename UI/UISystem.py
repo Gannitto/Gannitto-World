@@ -26,6 +26,7 @@ class UISystem:
 		self.elements = {
 
 			"Help": [],
+
 			"Display": [
 				
 				InputField(
@@ -159,6 +160,7 @@ class UISystem:
 					lambda v: Settings["User"].__setitem__("Developer mode", v)
 				)
 			],
+
 		"Sound": [
 				InputField(
 					400, 0, "Music volume",
@@ -173,6 +175,7 @@ class UISystem:
 					unit="%"
 				)
 			],
+
 		"Statistics": [
 				InputField(
 					400, 0, "Visits to game",
@@ -190,7 +193,9 @@ class UISystem:
 					lambda v: ...
 				)
 				],
+
 		"Keys": [],
+
 		"Game": [
 				ToggleButton(
 					400, 0, "Automatically pick up items",
@@ -223,6 +228,7 @@ class UISystem:
 					lambda v: Settings["Game"].__setitem__("Swap mouse buttons", v)
 				),
 			],
+
 		"Color": [
 				
 				ColorInputField(
@@ -259,8 +265,11 @@ class UISystem:
 					lambda v, i: Settings["Color"].__setitem__("Hint color", tuple(list(Settings["Color"]["Hint color"][:i]) + [min(v, 255)] + list(Settings["Color"]["Hint color"][i + 1:])))
 				)
 			],
+
 		"Characters": [],
+
 		"Pets": [],
+
 		"World settings": [
 				InputField(
 					50, 60, "World name",
@@ -274,6 +283,7 @@ class UISystem:
 					lambda v: Settings["Edit world"].__setitem__("God mode", v)
 				)
 			],
+
 		"Multiplayer settings menu": [
 				ToggleButton(
 					10, 0, "Connection via the internet",

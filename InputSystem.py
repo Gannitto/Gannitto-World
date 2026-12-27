@@ -276,6 +276,7 @@ class InputSystem:
 		self.show_cursor = True
 
 	def handle_input(self, events):
+
 		if not self.inputting:
 			return
 
