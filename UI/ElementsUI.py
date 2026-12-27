@@ -63,7 +63,7 @@ class UIElement:
 	def draw_focus(self):
 		if self.is_focused:
 			focus_rect = self.rect.inflate(10, 10)
-			pygame.draw.rect(win, menu_color_dark, focus_rect, 3)
+			pygame.draw.rect(win, menu_color_dark, focus_rect, 3, border_radius=5)
 
 
 class ToggleButton(UIElement):
@@ -112,7 +112,7 @@ class ToggleButton(UIElement):
 			fill_rect.center = draw_rect.center
 			pygame.draw.rect(win, self.color, fill_rect)
 
-		pygame.draw.rect(win, self.color, draw_rect, 5)
+		pygame.draw.rect(win, self.color, draw_rect, 5, border_radius=5)
 		
 		sym_color = menu_color_light if self.fill_progress > 0.5 else self.color
 		sym_surf = self.font.render("✓" if val else "x", True, sym_color)
@@ -165,7 +165,7 @@ class InputField(UIElement):
 			border_color = menu_color_dark
 
 		draw_rect = self.rect.move(shake_x, 0)
-		pygame.draw.rect(win, border_color, draw_rect, 5)
+		pygame.draw.rect(win, border_color, draw_rect, 5, border_radius=5)
 		
 		if not self.is_active:
 			text_surface = self.font.render(str(self.get_value()), True, self.color)
@@ -268,17 +268,17 @@ class DropdownList(UIElement):
 			old_clip = win.get_clip()
 			win.set_clip(clip_rect)
 			
-			pygame.draw.rect(win, menu_color_light, clip_rect)
+			pygame.draw.rect(win, menu_color_light, clip_rect, border_radius=5)
 			for num, option in enumerate(self.options):
 				opt_y = self.y + 66 + num * 66
-				pygame.draw.rect(win, self.color, (self.x, opt_y, list_w, 71), 5)
+				pygame.draw.rect(win, self.color, (self.x, opt_y, list_w, 71), 5, border_radius=5)
 				text_surface = self.font.render(str(self.options[num]), True, self.color)
 				win.blit(text_surface, (self.x + 10, opt_y + 10))
 
 			win.set_clip(old_clip)
 
-		pygame.draw.rect(win, self.color, self.rect, 5)
-		pygame.draw.rect(win, self.color, self.right_rect, 5)
+		pygame.draw.rect(win, self.color, self.rect, 5, border_radius=5)
+		pygame.draw.rect(win, self.color, self.right_rect, 5, border_radius=5)
 
 		text_surface = self.font.render(str(self.get_value()), True, self.color)
 		win.blit(text_surface, (self.x + self.label_width + 10, self.y + 10))
@@ -357,7 +357,7 @@ class ColorInputField(UIElement):
 				border_color = _lerp_color(self.color, menu_color_dark, 0.3 + pulse * 0.7)
 			elif is_cur:
 				border_color = menu_color_dark
-			pygame.draw.rect(win, border_color, draw_rect, 5)
+			pygame.draw.rect(win, border_color, draw_rect, 5, border_radius=5)
 			if not is_cur:
 				text_surface = self.font.render(str(self.get_value(num)), True, self.color)
 				win.blit(text_surface, (self.x + self.label_width + 10 + (self.width + 10) * num, self.y + 10))
@@ -425,7 +425,7 @@ class Button(UIElement):
 		self.color = color
 	
 	def draw(self, show_focus=False):
-		pygame.draw.rect(win, self.color, self.rect, 2)
+		pygame.draw.rect(win, self.color, self.rect, 2, border_radius=5)
 		text_surface = self.font.render(t(self.label), True, self.color)
 		text_rect = text_surface.get_rect(center=self.rect.center)
 		win.blit(text_surface, text_rect)

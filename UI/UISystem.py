@@ -459,7 +459,7 @@ class UISystem:
 					round(self.focus_rect[2]),
 					round(self.focus_rect[3])
 				)
-				pygame.draw.rect(win, menu_color_dark, draw_r, 3)
+				pygame.draw.rect(win, menu_color_dark, draw_r, 3, border_radius=5)
 
 		if show_settings_lines:
 			self.show_scrollbar()
