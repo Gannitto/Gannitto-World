@@ -100,10 +100,10 @@ class SettingsMenu():
 
 			if self.page == 1:
 				
-				win.blit(bigTextInfo.render(t("Start game"), True, menu_color_medium), (385, 123))
-				win.blit(textInfo.render(t(" • To move, you can use the arrows or A, S, W and D"), True, menu_color_medium), (385, 209)) # между строками 86 пикселей
+				win.blit(bigTextInfo.render(t("Start game"), True, menu_color_medium), (self.indent_x, 123))
+				win.blit(textInfo.render(t(" * To move, you can use the arrows or A, S, W and D"), True, menu_color_medium), (self.indent_x, 209)) # между строками 86 пикселей
 				win.blit(arrow_up, (459, 239))
-				win.blit(arrow_left, (385, 313))
+				win.blit(arrow_left, (self.indent_x, 313))
 				win.blit(arrow_down, (459, 313))
 				win.blit(arrow_right, (533, 313))
 				pygame.draw.rect(win, menu_color_medium, (701, 239, 64, 64), 6)
@@ -114,39 +114,39 @@ class SettingsMenu():
 				win.blit(bigTextInfo.render("A", True, menu_color_medium), (640, 321))
 				win.blit(bigTextInfo.render("S", True, menu_color_medium), (716, 321))
 				win.blit(bigTextInfo.render("D", True, menu_color_medium), (790, 321))
-				win.blit(textInfo.render(t("  Also, you can put an item on the ground by pressing E, and to get it, just click"), True, menu_color_medium), (385, 381)) # между строками 30 пикселей
-				win.blit(textInfo.render(t("on it!"), True, menu_color_medium), (385, 411))
-				win.blit(textInfo.render(languages(" • Если вы хотите узнать свой координаты, или что-нибудь ещё, нажмите F2", " • If you want to know you coordinate, or anything more, press F2", "• Координаттарды немесе басқа кез келген нәрсені білгіңіз келсе, F2 пернесін басыңыз"), True, menu_color_medium), (385, 441))
-				win.blit(textInfo.render(languages("для открытия меню.", "to open the menu", "мәзірді ашу үшін"), True, menu_color_medium), (385, 471))
-				win.blit(textInfo.render(languages(" • При нажатии на I откроется весь инвентарь, чтобы его закрыть, нажмите", " • Clicking on I will open the entire inventory, to close it, click again.", "• Мен түймешігін бассаңыз, бүкіл тізімді ашамын, оны жабу үшін қайтадан басыңыз"), True, menu_color_medium), (385, 501))
-				win.blit(textInfo.render(languages("ещё раз", None, None), True, menu_color_medium), (385, 531))
-				win.blit(textInfo.render(languages(" • В верхнем правом углу есть пункт, в котором можно узнать информацию", " • In the upper right corner there is an item where you can find out", " • Жоғарғы оң жақ бұрышта ақпаратты табуға болатын элемент бар"), True, menu_color_medium), (385, 561))
-				win.blit(textInfo.render(languages("об объекте, на который вы навели.", "information about the object you hovered over", "меңзерді апарған нысан туралы."), True, menu_color_medium), (385, 591))
+				win.blit(textInfo.render(t("  Also, you can put an item on the ground by pressing E, and to get it, just click"), True, menu_color_medium), (self.indent_x, 381)) # между строками 30 пикселей
+				win.blit(textInfo.render(t("on it!"), True, menu_color_medium), (self.indent_x, 411))
+				win.blit(textInfo.render(languages(" * Если вы хотите узнать свой координаты, или что-нибудь ещё, нажмите F2", " * If you want to know you coordinate, or anything more, press F2", "* Координаттарды немесе басқа кез келген нәрсені білгіңіз келсе, F2 пернесін басыңыз"), True, menu_color_medium), (self.indent_x, 441))
+				win.blit(textInfo.render(languages("для открытия меню.", "to open the menu", "мәзірді ашу үшін"), True, menu_color_medium), (self.indent_x, 471))
+				win.blit(textInfo.render(languages(" * При нажатии на I откроется весь инвентарь, чтобы его закрыть, нажмите", " * Clicking on I will open the entire inventory, to close it, click again.", "* Мен түймешігін бассаңыз, бүкіл тізімді ашамын, оны жабу үшін қайтадан басыңыз"), True, menu_color_medium), (self.indent_x, 501))
+				win.blit(textInfo.render(languages("ещё раз", None, None), True, menu_color_medium), (self.indent_x, 531))
+				win.blit(textInfo.render(languages(" * В верхнем правом углу есть пункт, в котором можно узнать информацию", " * In the upper right corner there is an item where you can find out", " * Жоғарғы оң жақ бұрышта ақпаратты табуға болатын элемент бар"), True, menu_color_medium), (self.indent_x, 561))
+				win.blit(textInfo.render(languages("об объекте, на который вы навели.", "information about the object you hovered over", "меңзерді апарған нысан туралы."), True, menu_color_medium), (self.indent_x, 591))
 				
 			elif self.page == 2:
 				
-				win.blit(bigTextInfo.render(languages("Крафт", "Craft", "Қолөнер"), True, menu_color_medium), (385, 123))
-				win.blit(textInfo.render(languages("   Наверняка, тебе было интересно, что это за слоты под инвентарём. Это", "    Forsnre, you were interesting about the cells under the inventory. This is", "Әлбетте, сіз бұл слоттардың түгендеу астында не бар екенін сұрадыңыз. Бұл"), True, menu_color_medium), (385, 209))
-				win.blit(textInfo.render(languages("система крафта", "crafting system", "Қолөнер жүйесі"), True, menu_color_medium), (385, 239))
-				win.blit(Changed_inventory_slot, (385, 269))
+				win.blit(bigTextInfo.render(languages("Крафт", "Craft", "Қолөнер"), True, menu_color_medium), (self.indent_x, 123))
+				win.blit(textInfo.render(languages("   Наверняка, тебе было интересно, что это за слоты под инвентарём. Это", "    Forsnre, you were interesting about the cells under the inventory. This is", "Әлбетте, сіз бұл слоттардың түгендеу астында не бар екенін сұрадыңыз. Бұл"), True, menu_color_medium), (self.indent_x, 209))
+				win.blit(textInfo.render(languages("система крафта", "crafting system", "Қолөнер жүйесі"), True, menu_color_medium), (self.indent_x, 239))
+				win.blit(Changed_inventory_slot, (self.indent_x, 269))
 				win.blit(Changed_inventory_slot, (465, 269))
 				win.blit(Inventory_slot, (545, 269))
-				win.blit(textInfo.render(languages("   На первый взгляд, всё как-то уныло, но на самом деле, крафтить весело!", "  At first glance, everything is somehow dull, but in fact, crafting is fun!", "Бір қарағанда, бәрі қандай да бір түсініксіз, бірақ шын мәнінде қолөнер қызықты!"), True, menu_color_medium), (385, 359))
-				win.blit(textInfo.render(languages("Первый слот обозначает объект, который нужен для крафта, например стол.", "The first slot denotes an object that is needed for crafting, such as a table.", "Бірінші ұяшық кесте сияқты өңдеуге қажет нысанды білдіреді"), True, menu_color_medium), (385, 389))
-				win.blit(textInfo.render(languages("Второй слот - инструмент, который тебе нужен, например молоток. Дальше", "The second slot is the tool you need, like a hammer. Еhen there are 7 slots", "Екінші ұяшық - балға сияқты сізге қажет құрал. Әрі қарай"), True, menu_color_medium), (385, 419))
-				win.blit(textInfo.render(languages("идут 7 слотов для предметов. Если положить предмет в первый, то", "for items. If you put an item in the first one, then the second one is", "7 элемент ұясы бар. Егер объектіні біріншіге қойсақ, онда"), True, menu_color_medium), (385, 449))
-				win.blit(textInfo.render(languages("разблокируется второй, потом третий, и так далее.", "unlocked, then the third, and so on.", "екіншісі құлыптан босатылады, содан кейін үшінші және т.б."), True, menu_color_medium), (385, 479))
-				win.blit(Changed_inventory_slot, (385, 509))
-				win.blit(load(path + "Images/Items/Furnace.png", 64), (385, 509))
+				win.blit(textInfo.render(languages("   На первый взгляд, всё как-то уныло, но на самом деле, крафтить весело!", "  At first glance, everything is somehow dull, but in fact, crafting is fun!", "Бір қарағанда, бәрі қандай да бір түсініксіз, бірақ шын мәнінде қолөнер қызықты!"), True, menu_color_medium), (self.indent_x, 359))
+				win.blit(textInfo.render(languages("Первый слот обозначает объект, который нужен для крафта, например стол.", "The first slot denotes an object that is needed for crafting, such as a table.", "Бірінші ұяшық кесте сияқты өңдеуге қажет нысанды білдіреді"), True, menu_color_medium), (self.indent_x, 389))
+				win.blit(textInfo.render(languages("Второй слот - инструмент, который тебе нужен, например молоток. Дальше", "The second slot is the tool you need, like a hammer. Еhen there are 7 slots", "Екінші ұяшық - балға сияқты сізге қажет құрал. Әрі қарай"), True, menu_color_medium), (self.indent_x, 419))
+				win.blit(textInfo.render(languages("идут 7 слотов для предметов. Если положить предмет в первый, то", "for items. If you put an item in the first one, then the second one is", "7 элемент ұясы бар. Егер объектіні біріншіге қойсақ, онда"), True, menu_color_medium), (self.indent_x, 449))
+				win.blit(textInfo.render(languages("разблокируется второй, потом третий, и так далее.", "unlocked, then the third, and so on.", "екіншісі құлыптан босатылады, содан кейін үшінші және т.б."), True, menu_color_medium), (self.indent_x, 479))
+				win.blit(Changed_inventory_slot, (self.indent_x, 509))
+				win.blit(load(path + "Images/Items/Furnace.png", 64), (self.indent_x, 509))
 				win.blit(Changed_inventory_slot, (465, 509))
 				win.blit(Inventory_slot, (545, 509))
 				win.blit(load(path + "Images/Items/Clay.png", 64), (545, 509))
 				win.blit(Inventory_slot, (625, 509))
 				win.blit(Changed_inventory_slot, (1185, 509))
 				win.blit(load(path + "Images/Items/Brick.png", 64), (1185, 509))
-				win.blit(textInfo.render(languages("   Если положить определённую комбинацию предметов, то можно будет", "	 If you put a certain combination of items, then you can", "Егер сіз элементтердің белгілі бір комбинациясын қойсаңыз, онда сіз жасай аласыз"), True, menu_color_medium), (385, 599))
-				win.blit(textInfo.render(languages("получить что-либо. Например, если поставить печь и положить глину в ячейки", "get something. For example, if you put a furnace and put clay in the cells of", "бірдеңе алу. Мысалы, пешті қойып, ұяшықтарға балшық салсаңыз"), True, menu_color_medium), (385, 629))
-				win.blit(textInfo.render(languages("крафта, то можно будет получить кирпич, а чтобы его получить, нажми.", "crafting, you can get a brick, and to get it, click.", "қолөнер, сіз кірпіш алуға болады, және оны алу үшін басыңыз."), True, menu_color_medium), (385, 659))
+				win.blit(textInfo.render(languages("   Если положить определённую комбинацию предметов, то можно будет", "	 If you put a certain combination of items, then you can", "Егер сіз элементтердің белгілі бір комбинациясын қойсаңыз, онда сіз жасай аласыз"), True, menu_color_medium), (self.indent_x, 599))
+				win.blit(textInfo.render(languages("получить что-либо. Например, если поставить печь и положить глину в ячейки", "get something. For example, if you put a furnace and put clay in the cells of", "бірдеңе алу. Мысалы, пешті қойып, ұяшықтарға балшық салсаңыз"), True, menu_color_medium), (self.indent_x, 629))
+				win.blit(textInfo.render(languages("крафта, то можно будет получить кирпич, а чтобы его получить, нажми.", "crafting, you can get a brick, and to get it, click.", "қолөнер, сіз кірпіш алуға болады, және оны алу үшін басыңыз."), True, menu_color_medium), (self.indent_x, 659))
 			
 
 			if self.game.alt_pressed:
@@ -686,7 +686,7 @@ class SettingsMenu():
 
 			littleTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", 8)
 			key_color = menu_color_medium
-			X = 385
+			X = self.indent_x
 			Y = 123
 			close_key = ""
 
@@ -704,12 +704,12 @@ class SettingsMenu():
 					pygame.draw.rect(win, key_color, (X, Y, key_size, 40), 6 if changed_key == key else 3)
 					win.blit(littleTextInfo.render(key, True, key_color), (X + 5, Y + 7))
 					X += key_size + 10
-				X = 385
+				X = self.indent_x
 				Y += 50
 			
-			text(t("Hotkeys are highlighted in dark blue"), 385, 440, menu_color_dark)
-			text(t("Locked keys are highlighted in white"), 385, 470, (255, 255, 255))
-			text(t("To change the hot key, click on it"), 385, 500, menu_color_medium)
+			text(t("Hotkeys are highlighted in dark blue"), self.indent_x, 440, menu_color_dark)
+			text(t("Locked keys are highlighted in white"), self.indent_x, 470, (255, 255, 255))
+			text(t("To change the hot key, click on it"), self.indent_x, 500, menu_color_medium)
 
 			if Width - 30 - textInfo.size(t("Reset key settings"))[0] < self.game.mouse_x < Width - 30 and 420 < self.game.mouse_y < 450:
 				win.blit(textInfo.render(t("Reset key settings"), True, menu_color_dark), (Width - 30 - textInfo.size(t("Reset key settings"))[0], 420))
@@ -718,8 +718,8 @@ class SettingsMenu():
 			else:
 				win.blit(textInfo.render(t("Reset key settings"), True, menu_color_medium), (Width - 30 - textInfo.size(t("Reset key settings"))[0], 420))
 
-			pygame.draw.rect(win, menu_color_medium, (385, 530, Width - 500, 150))
-			pygame.draw.rect(win, menu_color_dark, (385, 530, Width - 500, 150), 5)
+			pygame.draw.rect(win, menu_color_medium, (self.indent_x, 530, Width - 500, 150))
+			pygame.draw.rect(win, menu_color_dark, (self.indent_x, 530, Width - 500, 150), 5)
 			text(changed_key if looked_key is None else f"Выбрана клавиша {looked_key}.\nНажмите {close_key}, чтобы отменить, либо выберите клавишу, которую Вы хотите назначить вместо неё.", 400, 545, menu_color_dark)
 			
 			changed_key_key = ""

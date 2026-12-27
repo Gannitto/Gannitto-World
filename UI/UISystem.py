@@ -333,22 +333,29 @@ class UISystem:
 		self.target_bias = max(min(self.target_bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
 
 	def set_positions(self, section, start_y=50):
-		
+
 		y = 0
 		for element in self.elements[section]:
 			y += 80
 			element.x = self.indent_x
 			element.y = start_y + self.bias + y
+			
+			element.rect.x = element.x + element.label_width
 			element.rect.y = start_y + self.bias + y
+			
 			if hasattr(element, "right_rect"):
+				element.right_rect.x = element.x + element.label_width + element.width - 5
 				element.right_rect.y = start_y + self.bias + y
+				
 			if hasattr(element, "rects"):
-				for rect in element.rects:
+				for num, rect in enumerate(element.rects):
+					rect.x = element.x + element.label_width + (element.width + 10) * num
 					rect.y = start_y + self.bias + y
+					
 			if hasattr(element, "handle_keyboard") and element.is_active:
 				element.update_text_pos()
 		return y
-		
+	
 	def handle_events(self, events, mouse_x, mouse_y, release, section):
 		current_elements = self.elements[section]
 		if not current_elements:
@@ -470,7 +477,7 @@ class UISystem:
 		
 		pygame.draw.rect(win, menu_color_light, (0, 0, Width, 103))
 		pygame.draw.rect(win, menu_color_medium, (-8, 100, self.indent_x - 10, Height), 8)
-		pygame.draw.line(win, menu_color_medium, (307, 103), (Width, 103), 8)
+		pygame.draw.line(win, menu_color_medium, (0, 103), (Width, 103), 8)
 
 		for name, button in menu.buttons.items():
 			button.on = name != section
