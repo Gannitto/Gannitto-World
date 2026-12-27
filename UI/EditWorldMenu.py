@@ -29,6 +29,11 @@ class EditWorldMenu():
 				"skull": Button(50, 410, load(path + "Images/Buttons/Skull.png", 132, 64), load(path + "Images/Buttons/Skull 2.png", 132, 64))
 		}
 
+		self.copy_world_button = Button(50, 600, text=t("Copy world"))
+		self.delete_world_button = Button(50, 670, text=t("Delete world"))
+		self.yes_button = Button(Width // 2 - 150, Height // 2, alignment=True, text=t("Yes"))
+		self.no_button = Button(Width // 2 + 150, Height // 2, alignment=True, text=t("No"))
+
 	def edit_world_menu(self):
 
 		create_world = False
@@ -159,70 +164,67 @@ class EditWorldMenu():
 						return self.game.game_loop
 			else:
 				
-				win.blit(bigTextInfo.render(t("Delete world"), True, menu_color_medium), (50, 660))
+				self.delete_world_button.main()
 
-				if 50 < mouse_x < 50 + bigTextInfo.size(t("Delete world"))[0] and 660 < mouse_y < 690:
-			   
-					win.blit(bigTextInfo.render(t("Delete world"), True, menu_color_dark), (50, 660))
+				if self.delete_world_button.is_released:
+					
+					win_fill()
+					a = win.copy()
 				
-					if release:
-					
-						win_fill()
-						a = win.copy()
-					
-						yes_button = Button(Width // 2 - 150, Height // 2, bigTextInfo.render(t("Yes"), True, menu_color_medium), bigTextInfo.render(t("Yes"), True, menu_color_dark), alignment=True)
-						no_button = Button(Width // 2 + 150, Height // 2, bigTextInfo.render(t("No"), True, menu_color_medium), bigTextInfo.render(t("No"), True, menu_color_dark), alignment=True)
-
-						while True:
-							events = pygame.event.get()
-							self.game.mobile_control.handle_events(events)
-							for event in events:
-								if event.type == pygame.QUIT:
-									win_darken(win)
-									sys.exit()
-								
-							mouse_x, mouse_y = pygame.mouse.get_pos()
-							click = pygame.mouse.get_pressed()
-							keys = pygame.key.get_pressed()
-						
-							win.blit(a, (0, 0))
-						
-							pygame.draw.rect(win, menu_color_light, (Width // 2 - 300, Height // 2 - 150, 600, 300))
-							pygame.draw.rect(win, menu_color_medium, (Width // 2 - 300, Height // 2 - 150, 600, 300), 5)
-						
-							win.blit(textInfo.render(t("Are you sure want to delete this world?"), True, menu_color_medium), ((Width - textInfo.size(t("Are you sure want to delete this world?"))[0]) // 2, Height // 2 - 100))
-
-							yes_button.main()
-							if yes_button.is_released:   # Удалить выбранный мир
-								import shutil
-								shutil.rmtree(path + "Saves/Worlds/" + self.game.world_name)
-								del shutil
+					while True:
+						events = pygame.event.get()
+						self.game.mobile_control.handle_events(events)
+						for event in events:
+							if event.type == pygame.QUIT:
 								win_darken(win)
-								self.game.does_lighten = False
-								return self.game.worlds_menu.worlds_menu
+								sys.exit()
 							
-							no_button.main()
-							if no_button.is_released or keys[hot_keys["Close"]]:
-								break
-						
-							win_fill(alpha=100 - self.Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
-						
-							pygame.display.update()
-							clock.tick(self.game.max_fps)
-						
-				win.blit(bigTextInfo.render(t("Copy world"), True, menu_color_medium), (50, 600))
+						mouse_x, mouse_y = pygame.mouse.get_pos()
+						click = pygame.mouse.get_pressed()
+						keys = pygame.key.get_pressed()
+					
+						win.blit(a, (0, 0))
+					
+						pygame.draw.rect(win, menu_color_light, (Width // 2 - 300, Height // 2 - 150, 600, 300))
+						pygame.draw.rect(win, menu_color_medium, (Width // 2 - 300, Height // 2 - 150, 600, 300), 5)
+					
+						win.blit(textInfo.render(t("Are you sure want to delete this world?"), True, menu_color_medium), ((Width - textInfo.size(t("Are you sure want to delete this world?"))[0]) // 2, Height // 2 - 100))
 
-				if 50 < mouse_x < 50 + bigTextInfo.size(t("Copy world"))[0] and 600 < mouse_y < 630:
-					win.blit(bigTextInfo.render(t("Copy world"), True, menu_color_dark), (50, 600))
-					if release:
-						import shutil
-						shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, path + "Saves/Worlds/" + self.game.world_name + t(" - copy"))
-						del shutil
-						win_darken(win)
-						if create_world:
-							return self.game.game_loop
-						else:
+						self.yes_button.main()
+						if self.yes_button.is_released:   # Удалить выбранный мир
+							import shutil
+							shutil.rmtree(path + "Saves/Worlds/" + self.game.world_name)
+							del shutil
+							win_darken(win)
+							self.game.does_lighten = False
 							return self.game.worlds_menu.worlds_menu
+						
+						self.no_button.main()
+						if self.no_button.is_released or keys[hot_keys["Close"]]:
+							break
+					
+						win_fill(alpha=100 - self.Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
+					
+						pygame.display.update()
+						clock.tick(self.game.max_fps)
+						
+				self.copy_world_button.main()
+
+				if self.copy_world_button.is_released:
+					import shutil
+					dir_name = path + "Saves/Worlds/" + self.game.world_name + t(" - copy")
+					world_num = 1
+					while os.path.isdir(dir_name):
+						world_num += 1
+						dir_name = path + "Saves/Worlds/" + self.game.world_name + t(" - copy") + " (" + str(world_num) + ")"
+					shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, dir_name)
+					del shutil
+					win_darken(win)
+					self.game.does_lighten = False
+					if create_world:
+						return self.game.game_loop
+					else:
+						return self.game.worlds_menu.worlds_menu
 							
 			if self.game.alt_pressed:
 				draw_key("ESC", Width - 50, 55)

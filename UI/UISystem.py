@@ -19,6 +19,7 @@ class UISystem:
 		self.show_focus = False
 		self.last_time = pygame.time.get_ticks()
 		self.focus_rect = None
+		self.target_bias = 0.0
 		
 	def create_elements(self):
 

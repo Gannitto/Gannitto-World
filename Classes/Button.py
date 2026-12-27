@@ -13,7 +13,6 @@ def create_button_textures(label: str, scale: int = 4):
 	Генерирует две текстуры кнопки (обычную и при наведении) по пиксельной сетке.
 	scale: множитель увеличения (по умолчанию берется из UI scaling * 3 или 4).
 	"""
-	scale *= Settings["Display"]["UI scaling"]
 
 	# Рендер текста без сглаживания для сохранения четких пикселей
 	text_surf_norm = _pixel_font.render(label, False, menu_color_medium)
