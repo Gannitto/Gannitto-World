@@ -675,7 +675,7 @@ def game_loop():
 			visible_suggestions = suggestions[game.visible_suggestions_start_index:game.visible_suggestions_start_index + game.max_suggestions_num]
 			panel_lines = []
 			for i, (label, desc, _) in enumerate(visible_suggestions):
-				line_text = f"{label} — {desc}" if desc else label
+				line_text = f"{label} - {desc}" if desc else label
 				color = (180, 220, 255) if i == game.suggestion_index - game.visible_suggestions_start_index else text_color
 				panel_lines.append((line_text, color))
 			
