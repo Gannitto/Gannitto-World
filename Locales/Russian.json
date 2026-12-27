@@ -102,6 +102,12 @@
 	"Ceiling": "Потолок",
 	"The command has been executed.": "Команда исполнена.",
 	"Interact with the farmland": "Взаимодействовать с грядкой",
+	"Connection via the internet": "Подключение через интернет",
+	"Local area network connection": "Соединение по локальной сети",
+	"Port": "Порт",
+	"External port": "Внешний порт",
+	"Host IP": "IP хоста",
+	"Host port": "Порт хоста",
 
 	"Button name Play": "Играть",
 	"Button name Settings": "Настройки",

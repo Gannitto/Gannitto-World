@@ -276,37 +276,37 @@ class UISystem:
 			],
 		"Multiplayer settings menu": [
 				ToggleButton(
-					10, 0, "Соединение через интернет",
-					lambda: Settings["Multiplayer"]["Соединение через интернет"],
-					lambda v: Settings["Multiplayer"].__setitem__("Соединение через интернет", v)
+					10, 0, "Connection via the internet",
+					lambda: Settings["Multiplayer"]["Connection via the internet"],
+					lambda v: Settings["Multiplayer"].__setitem__("Connection via the internet", v)
 				),
 				ToggleButton(
-					10, 0, "Соединение по локальной сети",
-					lambda: not Settings["Multiplayer"]["Соединение через интернет"],
-					lambda v: Settings["Multiplayer"].__setitem__("Соединение через интернет", not v)
+					10, 0, "Local area network connection",
+					lambda: not Settings["Multiplayer"]["Connection via the internet"],
+					lambda v: Settings["Multiplayer"].__setitem__("Connection via the internet", not v)
 				),
 				InputField(
-					10, 0, "Порт",
-					lambda: Settings["Multiplayer"]["Порт"],
-					lambda v: Settings["Multiplayer"].__setitem__("Порт", v),
+					10, 0, "Port",
+					lambda: Settings["Multiplayer"]["Port"],
+					lambda v: Settings["Multiplayer"].__setitem__("Port", v),
 					max_len=5
 				),
 				InputField(
-					10, 0, "Внешний порт",
-					lambda: Settings["Multiplayer"]["Внешний порт"],
-					lambda v: Settings["Multiplayer"].__setitem__("Внешний порт", v),
+					10, 0, "External port",
+					lambda: Settings["Multiplayer"]["External port"],
+					lambda v: Settings["Multiplayer"].__setitem__("External port", v),
 					max_len=10
 				),
 				InputField(
-					10, 0, "IP хоста",
-					lambda: Settings["Multiplayer"]["IP хоста"],
-					lambda v: Settings["Multiplayer"].__setitem__("IP хоста", v),
+					10, 0, "Host IP",
+					lambda: Settings["Multiplayer"]["Host IP"],
+					lambda v: Settings["Multiplayer"].__setitem__("Host IP", v),
 					can_write_text=True, max_len=15
 				),
 				InputField(
-					10, 0, "Порт хоста",
-					lambda: Settings["Multiplayer"]["Порт хоста"],
-					lambda v: Settings["Multiplayer"].__setitem__("Порт хоста", v),
+					10, 0, "Host port",
+					lambda: Settings["Multiplayer"]["Host port"],
+					lambda v: Settings["Multiplayer"].__setitem__("Host port", v),
 					max_len=10
 				)
 			]

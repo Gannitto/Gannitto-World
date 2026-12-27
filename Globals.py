@@ -72,11 +72,11 @@ default_settings = {
 		   "TAB", "SPACE"
 		   ],
 		"Multiplayer": {
-			"Соединение через интернет": True,
-			"Порт": 5555,
-			"Внешний порт": 5555,
-			"IP хоста": "127.0.0.1",
-			"Порт хоста": 5555
+			"Connection via the internet": True,
+			"Port": 5555,
+			"External port": 5555,
+			"Host IP": "127.0.0.1",
+			"Host port": 5555
 			},
 		"Edit world": {
 			"World name": "",

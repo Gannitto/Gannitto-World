@@ -92,18 +92,18 @@ class MultiplayerSettingsMenu():
 			if self.start_game_button.is_released:
 				self.game.net = NetworkManager(Peer, self.game.command_system.chat_message, Settings["Display"]["View distance"])
 				if self.game.multiplayer_role == "Host":
-					if Settings["Multiplayer"]["Соединение через интернет"]:
-						self.game.net.start_host(Settings["Multiplayer"]["Порт"], Settings["Multiplayer"]["Внешний порт"])
+					if Settings["Multiplayer"]["Connection via the internet"]:
+						self.game.net.start_host(Settings["Multiplayer"]["Port"], Settings["Multiplayer"]["External port"])
 					else:
-						self.game.net.start_local_host(Settings["Multiplayer"]["Порт"])
+						self.game.net.start_local_host(Settings["Multiplayer"]["Port"])
 				else:
 					if not os.path.exists(path + "Saves/Cache/Multiplayer"):
 						os.mkdir(path + "Saves/Cache/Multiplayer")
 					self.game.world.chunk_manager.save_directory = path + "Saves/Cache/Multiplayer/"
-					if Settings["Multiplayer"]["Соединение через интернет"]:
-						self.game.net.connect_to_host(Settings["Multiplayer"]["IP хоста"], Settings["Multiplayer"]["Порт хоста"])
+					if Settings["Multiplayer"]["Connection via the internet"]:
+						self.game.net.connect_to_host(Settings["Multiplayer"]["Host IP"], Settings["Multiplayer"]["Host port"])
 					else:
-						self.game.net.connect_to_local_host(Settings["Multiplayer"]["IP хоста"], Settings["Multiplayer"]["Порт"])
+						self.game.net.connect_to_local_host(Settings["Multiplayer"]["Host IP"], Settings["Multiplayer"]["Port"])
 					# connecting = True
 					# while connecting:
 					#	mouse_x, mouse_y = pygame.mouse.get_pos()
