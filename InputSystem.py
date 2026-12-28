@@ -30,14 +30,19 @@ try:
 			try:
 				activity = PythonActivity.mActivity
 				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-				view = activity.getCurrentFocus() or activity.getWindow().getDecorView()
+				decor_view = activity.getWindow().getDecorView()
+				view = activity.getCurrentFocus() or decor_view
 				if show:
+					view.setFocusable(True)
+					view.setFocusableInTouchMode(True)
 					view.requestFocus()
-					imm.restartInput(view)
-					imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT)
+					imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
 				else:
-					imm.hideSoftInputFromWindow(view.getWindowToken(), 0)
+					imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
 					view.clearFocus()
+					# Возвращаем полноэкранный режим, если он сбился клавиатурой
+					from Globals import enable_immersive_mode
+					enable_immersive_mode()
 			except Exception as e:
 				print("Keyboard toggle error:", e)
 
@@ -143,10 +148,13 @@ class InputSystem:
 		self.arrow_up_callback = None
 		self.arrow_down_callback = None
 
-		if Settings["Game"]["Mobile control"] and hasattr(pygame.key, "get_text_input_state") and pygame.key.get_text_input_state():
+		try:
 			pygame.key.stop_text_input()
-			if ANDROID:
-				toggle_android_keyboard(False)
+		except Exception:
+			pass
+
+		if ANDROID:
+			toggle_android_keyboard(False)
 
 	def _insert_text(self, new_text):
 		"""Единый метод для безопасной вставки текста с учетом всех лимитов и автопереносов"""
