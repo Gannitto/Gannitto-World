@@ -5,12 +5,17 @@ import re
 from Config import Settings, menu_color_medium, win
 from Functions import text
 
+# Работа с Android для мобильной версии игры
+
 try:
 	from jnius import autoclass, PythonJavaClass, java_method
 	PythonActivity = autoclass("org.kivy.android.PythonActivity")
 	Context = autoclass("android.content.Context")
 	InputMethodManager = autoclass("android.view.inputmethod.InputMethodManager")
+	EditText = autoclass("android.widget.EditText")
+	ViewGroupLayoutParams = autoclass("android.view.ViewGroup$LayoutParams")
 	ANDROID = True
+	_dummy_edit_text = None
 
 	class Runnable(PythonJavaClass):
 		__javainterfaces__ = ["java/lang/Runnable"]
@@ -23,24 +28,50 @@ try:
 		def run(self):
 			self.func()
 
+	def reset_android_ime_buffer():
+		"""Возвращает пробел в буфер Android, чтобы Backspace не блокировался"""
+		if not ANDROID or _dummy_edit_text is None:
+			return
+		def _reset():
+			try:
+				# Помещаем 2 пробела и ставим курсор в конец
+				_dummy_edit_text.setText("  ")
+				_dummy_edit_text.setSelection(2)
+			except Exception:
+				pass
+		PythonActivity.mActivity.runOnUiThread(Runnable(_reset))
+
 	def toggle_android_keyboard(show: bool):
 		if not ANDROID:
 			return
 		def _toggle():
+			global _dummy_edit_text
 			try:
 				activity = PythonActivity.mActivity
 				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
 				decor_view = activity.getWindow().getDecorView()
-				view = activity.getCurrentFocus() or decor_view
+
 				if show:
-					view.setFocusable(True)
-					view.setFocusableInTouchMode(True)
-					view.requestFocus()
-					imm.showSoftInput(view, InputMethodManager.SHOW_FORCED)
+					if _dummy_edit_text is None:
+						_dummy_edit_text = EditText(activity)
+						# Делаем поле невидимым (1x1 пиксель, прозрачное)
+						_dummy_edit_text.setAlpha(0.0)
+						params = ViewGroupLayoutParams(1, 1)
+						activity.addContentView(_dummy_edit_text, params)
+
+					_dummy_edit_text.setText("  ")
+					_dummy_edit_text.setSelection(2)
+					_dummy_edit_text.setFocusable(True)
+					_dummy_edit_text.setFocusableInTouchMode(True)
+					_dummy_edit_text.requestFocus()
+					imm.showSoftInput(_dummy_edit_text, InputMethodManager.SHOW_FORCED)
 				else:
-					imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
-					view.clearFocus()
-					# Возвращаем полноэкранный режим, если он сбился клавиатурой
+					if _dummy_edit_text is not None:
+						imm.hideSoftInputFromWindow(_dummy_edit_text.getWindowToken(), 0)
+						_dummy_edit_text.clearFocus()
+					else:
+						imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
+
 					from Globals import enable_immersive_mode
 					enable_immersive_mode()
 			except Exception as e:
@@ -49,10 +80,7 @@ try:
 		PythonActivity.mActivity.runOnUiThread(Runnable(_toggle))
 
 except Exception as e:
-	print(e)
 	ANDROID = False
-
-# TODO исправить ввод текста на мобильной версии
 
 pygame.key.set_repeat(500, 50) 
 
@@ -355,7 +383,11 @@ class InputSystem:
 				else:
 					self.input_text = self.input_text[:self.cursor_position - 1] + self.input_text[self.cursor_position:]
 					self.cursor_position -= 1
-				
+			
+			# Буфер Android не должен быть пустым, чтобы работало стирание текста
+			if ANDROID:
+				reset_android_ime_buffer()
+	
 		elif key == pygame.K_DELETE:
 			if self.cursor_position < len(self.input_text):
 				if ctrl_pressed:
