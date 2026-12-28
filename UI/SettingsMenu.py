@@ -170,8 +170,38 @@ class SettingsMenu():
 		next_screen = None
 		ui_system.load_page(self, "Display")
 
+
+		if self.Settings["Game"]["Profiling"]:
+			import cProfile
+			import pstats
+			import time
+			profiler = cProfile.Profile()
+			prof_state = "wait"  # Стадии: "wait" -> "running" -> "done"
+			prof_timer = time.time()
+
 		while True:
 			
+			if self.Settings["Game"]["Profiling"]:
+
+				now = time.time()
+
+				# 1. Ждем 5 секунд, пока всё прогрузится
+				if prof_state == "wait" and now - prof_timer >= 5.0:
+					print("################### Профайлинг начат. Ждём 10 сек")
+					profiler.enable()
+					prof_state = "running"
+					prof_timer = now
+
+				# 2. Записываем 10 секунд и сохраняем отчет
+				elif prof_state == "running" and now - prof_timer >= 10.0:
+					print("################### Профайлинг завершён")
+					profiler.disable()
+					prof_state = "done"
+					with open(path + "profile_report.txt", "w", encoding="utf-8") as f:
+						stats = pstats.Stats(profiler, stream=f)
+						stats.sort_stats("tottime")
+						stats.print_stats(50)
+
 			click = pygame.mouse.get_pressed()
 			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
 			release = False
