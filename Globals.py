@@ -155,6 +155,6 @@ try:
 		decor_view.setSystemUiVisibility(flags)
 
 	enable_immersive_mode()
-except Exception:
-	pass
+except Exception as e:
+	print("##### ошибка при запуске", e)
 
