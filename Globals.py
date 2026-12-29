@@ -132,29 +132,33 @@ colors = {
 	"Backrooms": (100, 100, 0),
 	"Backrooms2": (100, 80, 0)
 }
+
 try:
-	from jnius import autoclass
-	from android.runnable import run_on_ui_thread
+	from jnius import autoclass, PythonJavaClass, java_method
 
 	PythonActivity = autoclass("org.kivy.android.PythonActivity")
 	View = autoclass("android.view.View")
 
-	@run_on_ui_thread
-	def enable_immersive_mode():
-		activity = PythonActivity.mActivity
-		window = activity.getWindow()
-		decor_view = window.getDecorView()
-		flags = (
-			View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-			| View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-			| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-			| View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-			| View.SYSTEM_UI_FLAG_FULLSCREEN
-			| View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-		)
-		decor_view.setSystemUiVisibility(flags)
+	class UIRunnable(PythonJavaClass):
+		__javainterfaces__ = ["java/lang/Runnable"]
 
-	enable_immersive_mode()
-except Exception as e:
-	print("##### ошибка при запуске", e)
+		@java_method("()V")
+		def run(self):
+			activity = PythonActivity.mActivity
+			window = activity.getWindow()
+			decor_view = window.getDecorView()
+			flags = (
+				View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+				| View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+				| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+				| View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+				| View.SYSTEM_UI_FLAG_FULLSCREEN
+				| View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+			)
+			decor_view.setSystemUiVisibility(flags)
 
+	ui_runnable = UIRunnable()
+	PythonActivity.mActivity.runOnUiThread(ui_runnable)
+	enable_immersive_mode = ui_runnable.run
+except:
+	pass
