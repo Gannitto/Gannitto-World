@@ -160,7 +160,7 @@ def win_darken(win: pygame.Surface, screen: pygame.Surface=None, duration: float
 		
 		win.blit(screen, (0, 0))
 		win_fill(alpha=current_alpha)
-		if Settings["User"]["Developer mode"]: # Временно
+		if Settings["Debug"]["Developer mode"]: # Временно
 			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 		pygame.display.update()
 		clock.tick(60)
@@ -191,7 +191,7 @@ def win_lighten(win: pygame.Surface, screen: pygame.Surface=None, duration: floa
 		
 		win.blit(screen, (0, 0))
 		win_fill(alpha=max(current_alpha, 0))
-		if Settings["User"]["Developer mode"]: # Временно
+		if Settings["Debug"]["Developer mode"]: # Временно
 			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 		pygame.display.update()
 		clock.tick(60)
@@ -217,7 +217,7 @@ def text(
 		text_x: int,
 		text_y: int,
 		color: tuple = text_color,
-		size: int = Settings["Display"]["Small font size"],
+		size: int = Settings["Interface"]["Small font size"],
 		alignment: bool = False,
 		letter_spasing: int = 10,
 		surface: pygame.Surface = win,
@@ -405,7 +405,7 @@ def animate_click(dt, mouse_x, mouse_y):
 
 	global mouse_click_timer
 
-	if Settings["Display"]["Mouse click display"]:
+	if Settings["Interface"]["Mouse click animation"]:
 
 		if any(pygame.mouse.get_pressed()):
 			mouse_click_timer = 0

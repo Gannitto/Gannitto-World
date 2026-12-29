@@ -89,7 +89,7 @@ class Farmland:
 				self.grow_timer = random.randint(250, 350)
 				if self.plant_growth_stage == 2 and not self.watered:
 					self.plant_growth_stage = 3
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), world_rect, 3)
 		
 	def handle_click(self, game):

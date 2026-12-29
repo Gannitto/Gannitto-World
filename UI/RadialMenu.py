@@ -149,7 +149,7 @@ class RadialMenu:
 				self.game.inventory.special_slot_animations[slot_name] = anim_data
 
 				# Отрисовка иконки кнопки
-				if anim_data[0] and Settings["Display"]["Inventory slots animation"]:
+				if anim_data[0] and Settings["Interface"]["Inventory slots animation"]:
 					size = max(1, int(slot_size - anim_data[2])) # Защита от нулевого/отрицательного размера scale
 					try:
 						scaled_img = pygame.transform.scale(img2, (size, size))

@@ -37,56 +37,20 @@ class UISystem:
 					unit="%"
 				),
 				InputField(
-					400, 0, "Inventory transparency",
-					lambda: Settings["Display"]["Inventory transparency"],
-					lambda v: Settings["Display"].__setitem__("Inventory transparency", v),
-					unit="%"
-				),
-				InputField(
 					400, 0, "Distance",
 					lambda: Settings["Display"]["Distance"],
 					lambda v: Settings["Display"].__setitem__("Distance", v),
 					unit="%"
 				),
 				ToggleButton(
-					400, 0, "Display hitboxes",
-					lambda: Settings["Display"]["Display hitboxes"],
-					lambda v: Settings["Display"].__setitem__("Display hitboxes", v)
-				),
-				ToggleButton(
-					400, 0, "Display chunk boundaries",
-					lambda: Settings["Display"]["Display chunk boundaries"],
-					lambda v: Settings["Display"].__setitem__("Display chunk boundaries", v)
-				),
-				ToggleButton(
 					400, 0, "Shadows",
 					lambda: Settings["Display"]["Shadows"],
 					lambda v: Settings["Display"].__setitem__("Shadows", v)
-				),
-				ToggleButton(
-					400, 0, "Inventory slots animation",
-					lambda: Settings["Display"]["Inventory slots animation"],
-					lambda v: Settings["Display"].__setitem__("Inventory slots animation", v)
-				),
-				ToggleButton(
-					400, 0, "UI animations",
-					lambda: Settings["Display"]["UI animations"],
-					lambda v: Settings["Display"].__setitem__("UI animations", v)
 				),
 				InputField(
 					400, 0, "FPS",
 					lambda: Settings["Display"]["FPS"],
 					lambda v: Settings["Display"].__setitem__("FPS", v)
-				),
-				ToggleButton(
-					400, 0, "Mouse click display",
-					lambda: Settings["Display"]["Mouse click display"],
-					lambda v: Settings["Display"].__setitem__("Mouse click display", v)
-				),
-				ToggleButton(
-					400, 0, "Description of the object on hover",
-					lambda: Settings["Display"]["Description of the object on hover"],
-					lambda v: Settings["Display"].__setitem__("Description of the object on hover", v)
 				),
 				ToggleButton(
 					400, 0, "Dim screen when turned off",
@@ -104,24 +68,9 @@ class UISystem:
 					lambda v: Settings["Display"].__setitem__("View distance", v)
 				),
 				InputField(
-					400, 0, "UI scaling",
-					lambda: Settings["Display"]["UI scaling"],
-					lambda v: Settings["Display"].__setitem__("UI scaling", v)
-				),
-				InputField(
 					400, 0, "World scaling",
 					lambda: Settings["Display"]["World scaling"],
 					lambda v: Settings["Display"].__setitem__("World scaling", v)
-				),
-				InputField(
-					400, 0, "Small font size",
-					lambda: Settings["Display"]["Small font size"],
-					lambda v: Settings["Display"].__setitem__("Small font size", v)
-				),
-				InputField(
-					400, 0, "Big font size",
-					lambda: Settings["Display"]["Big font size"],
-					lambda v: Settings["Display"].__setitem__("Big font size", v)
 				),
 				InputField(
 					400, 0, "Screen width",
@@ -134,6 +83,55 @@ class UISystem:
 					lambda: Settings["Display"]["Screen height"],
 					lambda v: Settings["Display"].__setitem__("Screen height", v),
 					max_len=4
+				)
+			],
+
+		"Interface": [
+				InputField(
+					400, 0, "UI scaling",
+					lambda: Settings["Interface"]["UI scaling"],
+					lambda v: Settings["Interface"].__setitem__("UI scaling", v)
+				),
+				InputField(
+					400, 0, "Small font size",
+					lambda: Settings["Interface"]["Small font size"],
+					lambda v: Settings["Interface"].__setitem__("Small font size", v)
+				),
+				InputField(
+					400, 0, "Big font size",
+					lambda: Settings["Interface"]["Big font size"],
+					lambda v: Settings["Interface"].__setitem__("Big font size", v)
+				),
+				InputField(
+					400, 0, "Inventory transparency",
+					lambda: Settings["Interface"]["Inventory transparency"],
+					lambda v: Settings["Interface"].__setitem__("Inventory transparency", v),
+					unit="%"
+				),
+				ToggleButton(
+					400, 0, "Inventory slots animation",
+					lambda: Settings["Interface"]["Inventory slots animation"],
+					lambda v: Settings["Interface"].__setitem__("Inventory slots animation", v)
+				),
+				ToggleButton(
+					400, 0, "UI animations",
+					lambda: Settings["Interface"]["UI animations"],
+					lambda v: Settings["Interface"].__setitem__("UI animations", v)
+				),
+				ToggleButton(
+					400, 0, "Mouse click animation",
+					lambda: Settings["Interface"]["Mouse click animation"],
+					lambda v: Settings["Interface"].__setitem__("Mouse click animation", v)
+				),
+				ToggleButton(
+					400, 0, "Description of the object on hover",
+					lambda: Settings["Interface"]["Description of the object on hover"],
+					lambda v: Settings["Interface"].__setitem__("Description of the object on hover", v)
+				),
+				InputField(
+					400, 0, "Cursor blink rate",
+					lambda: int(Settings["Interface"]["Cursor blink rate"] * 1000),
+					lambda v: Settings["Interface"].__setitem__("Cursor blink rate", int(v) / 1000)
 				)
 			],
 
@@ -154,12 +152,31 @@ class UISystem:
 					lambda: Settings["User"]["Nickname"],
 					lambda v: Settings["User"].__setitem__("Nickname", v),
 					can_write_text=True, max_len=10
-				),
+				)
+			],
+
+		"Debug": [
+
 				ToggleButton(
 					400, 0, "Developer mode",
-					lambda: Settings["User"]["Developer mode"],
-					lambda v: Settings["User"].__setitem__("Developer mode", v)
-				)
+					lambda: Settings["Debug"]["Developer mode"],
+					lambda v: Settings["Debug"].__setitem__("Developer mode", v)
+				),
+				ToggleButton(
+					400, 0, "Profiling",
+					lambda: Settings["Debug"]["Profiling"],
+					lambda v: Settings["Debug"].__setitem__("Profiling", v)
+				),
+				ToggleButton(
+					400, 0, "Show hitboxes",
+					lambda: Settings["Debug"]["Show hitboxes"],
+					lambda v: Settings["Debug"].__setitem__("Show hitboxes", v)
+				),
+				ToggleButton(
+					400, 0, "Show chunk boundaries",
+					lambda: Settings["Debug"]["Show chunk boundaries"],
+					lambda v: Settings["Debug"].__setitem__("Show chunk boundaries", v)
+				),
 			],
 
 		"Sound": [
@@ -193,7 +210,7 @@ class UISystem:
 					lambda: statistics["Objects destroyed"],
 					lambda v: ...
 				)
-				],
+			],
 
 		"Keys": [],
 
@@ -206,22 +223,12 @@ class UISystem:
 				ToggleButton(
 					400, 0, "Mobile control",
 					lambda: Settings["Game"]["Mobile control"],
-					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("Screen width", (1280 if v else 0)), Settings["Display"].__setitem__("Screen height", (720 if v else 0)), Settings["Display"].__setitem__("UI scaling", (2 if v else 1)), Settings["Display"].__setitem__("Small font size", (40 if v else 20)), Settings["Display"].__setitem__("Big font size", (50 if v else 40)), Settings["Display"].__setitem__("Inventory slots animation", (not v)))
+					lambda v: (Settings["Game"].__setitem__("Mobile control", v), Settings["Display"].__setitem__("Screen width", (1280 if v else 0)), Settings["Display"].__setitem__("Screen height", (720 if v else 0)), Settings["Interface"].__setitem__("UI scaling", (2 if v else 1)), Settings["Interface"].__setitem__("Small font size", (40 if v else 20)), Settings["Interface"].__setitem__("Big font size", (50 if v else 40)), Settings["Interface"].__setitem__("Inventory slots animation", (not v)))
 				),
 				InputField(
 					400, 0, "Mouse wheel sensitivity",
 					lambda: Settings["Game"]["Mouse wheel sensitivity"],
 					lambda v: Settings["Game"].__setitem__("Mouse wheel sensitivity", int(v))
-				),
-				InputField(
-					400, 0, "Cursor blink rate",
-					lambda: int(Settings["Game"]["Cursor blink rate"] * 1000),
-					lambda v: Settings["Game"].__setitem__("Cursor blink rate", int(v) / 1000)
-				),
-				ToggleButton(
-					400, 0, "Profiling",
-					lambda: Settings["Game"]["Profiling"],
-					lambda v: Settings["Game"].__setitem__("Profiling", v)
 				),
 				ToggleButton(
 					400, 0, "Swap mouse buttons",
@@ -382,7 +389,7 @@ class UISystem:
 
 		# Свайп обновляет target_bias
 		self.target_bias, need_to_update = self.scroller.handle_events(events, self.target_bias, self.max_bias)
-		if need_to_update and not Settings["Display"].get("UI animations", True):
+		if need_to_update and not Settings["Interface"]["UI animations"]:
 			self.bias = self.target_bias
 			self.set_positions(section)
 
@@ -451,7 +458,7 @@ class UISystem:
 		dt = min((now - self.last_time) / 1000.0, 0.1)
 		self.last_time = now
 
-		anim_enabled = Settings["Display"].get("UI animations", True)
+		anim_enabled = Settings["Interface"]["UI animations"]
 
 		# Инерция от свайпа
 		if anim_enabled:

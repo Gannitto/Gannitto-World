@@ -15,29 +15,35 @@ default_settings = {
 		
 		"Display": {
 			"Brightness": 100,
-			"Inventory transparency": 90,
 			"Distance": 0,
-			"Display hitboxes": False,
-			"Display chunk boundaries": False,
 			"Shadows": True,
-			"Inventory slots animation": True,
-			"UI animations": True,
 			"FPS": 60,
-			"Mouse click display": True,
-			"Description of the object on hover": True,
 			"Dim screen when turned off": True,
 			"Show intro": True,
 			"View distance": 1,
-			"UI scaling": 1,
 			"World scaling": 1,
-			"Small font size": 20,
-			"Big font size": 40,
 			"Screen width": 0,
 			"Screen height": 0
 			},
+		"Interface": {
+			"UI scaling": 1,
+			"Small font size": 20,
+			"Big font size": 40,
+			"Inventory transparency": 90,
+			"Inventory slots animation": True,
+			"UI animations": True,
+			"Mouse click animation": True,
+			"Description of the object on hover": True,
+			"Cursor blink rate": 0.7
+			},
 		"User": {
 			"Nickname": "Player",
-			"Developer mode": False
+			},
+		"Debug": {
+			"Developer mode": False,
+			"Profiling": False,
+			"Show hitboxes": False,
+			"Show chunk boundaries": False,
 			},
 		"Sound": {
 			"Music volume": 100,
@@ -47,8 +53,6 @@ default_settings = {
 			"Automatically pick up items": True,
 			"Mobile control": False,
 			"Mouse wheel sensitivity": 100,
-			"Cursor blink rate": 0.7,
-			"Profiling": False,
 			"Swap mouse buttons": False
 			},
 		"Color": {

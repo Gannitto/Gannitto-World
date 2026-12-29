@@ -187,7 +187,7 @@ class WorldsMenu():
 			rect_w = max(textInfo.size(self.input_system.input_text)[0] + 100, 800)
 			ui_system.draw_card((Width // 2 - rect_w // 2, Height // 2 - 200, rect_w, 400))
 
-			text(t("Enter world name:"), Width // 2, Height // 2 - 40, menu_color_medium, alignment=True, size=Settings["Display"]["Big font size"])
+			text(t("Enter world name:"), Width // 2, Height // 2 - 40, menu_color_medium, alignment=True, size=Settings["Interface"]["Big font size"])
 			if not self.input_system.inputting and next_screen is None:
 				self.game.world_name = self.input_system.last_text
 				if not self.game.world_name:

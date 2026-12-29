@@ -457,7 +457,7 @@ class Inventory:
 				self.game.tooltip.set(t("Inventory (I)"), priority=TooltipSystem.PRIORITY_UI)
 
 			# Механика анимации слотов
-			if Settings["Display"]["Inventory slots animation"]:
+			if Settings["Interface"]["Inventory slots animation"]:
 				for yy, xx in product(range(0, 3), range(0, 10)):
 					
 					cell_x = 10 + xx * (slot_size + 16)

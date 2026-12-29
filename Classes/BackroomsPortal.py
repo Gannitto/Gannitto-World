@@ -19,6 +19,6 @@ class BackroomsPortal:
 		if self.image == 10:
 			self.image = 0
 
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (self.x - player.x + Width // 2 - 128, player.y - self.y + Height // 2 - 128, 256, 256), 3)
 

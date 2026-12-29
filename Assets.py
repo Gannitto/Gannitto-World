@@ -6,7 +6,7 @@ from Cache import load
 def load_textures(path_to_image: str, num: int, size: int, use_cache=True):
 	return [load(f"{path_to_image}{i}.png", size, use_cache=use_cache) for i in range(num)]
 
-def apply_ui_alpha(surf: pygame.Surface, alpha=Settings["Display"]["Inventory transparency"]) -> pygame.Surface:
+def apply_ui_alpha(surf: pygame.Surface, alpha=Settings["Interface"]["Inventory transparency"]) -> pygame.Surface:
     if alpha >= 255:
         return surf
     alpha_surf = pygame.Surface(surf.get_size(), pygame.SRCALPHA)

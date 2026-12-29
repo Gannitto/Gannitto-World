@@ -170,7 +170,7 @@ class Player:
 		self.animator.draw_blink(win, frame, center)
 
 		# 4. Отладка
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 255, 0), (center[0] - 128, center[1] - 128, 256, 256), 2)
 			self._draw_debug_rect()
 
@@ -247,7 +247,7 @@ class Peer(Player):
 		text_x, text_y = game.world_to_screen(self.x + 128, self.y + 32, 256, 256)
 		text(self.name, text_x, text_y, (255, 255, 255), alignment=True)
 		
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 255, 0), game.world_rect_to_screen(self.x, self.y, 256, 256), 2)
 			pygame.draw.rect(win, (0, 0, 0), (self.rect[0] - self.x + Width // 2, self.y - self.rect[1] - self.rect[3] + Height // 2, self.rect[2], self.rect[3]), 3)
 

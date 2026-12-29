@@ -48,7 +48,7 @@ class UIElement:
 		return dt
 
 	def trigger_shake(self):
-		if Settings["Display"].get("UI animations", True):
+		if Settings["Interface"]["UI animations"]:
 			self.shake_timer = 0.25
 
 	def _get_shake_offset(self, dt: float) -> int:
@@ -93,7 +93,7 @@ class ToggleButton(UIElement):
 		val = self.get_value()
 
 		target_fill = 1.0 if val else 0.0
-		if Settings["Display"]["UI animations"]:
+		if Settings["Interface"]["UI animations"]:
 			self.fill_progress += (target_fill - self.fill_progress) * min(1.0, 15.0 * dt)
 			if self.pop_timer > 0:
 				self.pop_timer = max(0.0, self.pop_timer - dt)
@@ -136,7 +136,7 @@ class ToggleButton(UIElement):
 			play_sound("Button click")
 			vibrate()
 			self.set_value(not self.get_value())
-			if Settings["Display"].get("UI animations", True):
+			if Settings["Interface"]["UI animations"]:
 				self.pop_timer = 0.2
 			return True
 		return False
@@ -200,7 +200,7 @@ class InputField(UIElement):
 			self.is_active = not self.is_active
 			if self.is_active:
 				self.input_text = str(self.get_value())
-				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
+				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["B ig font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
 			else:
 				input_system.stop_input()
 				self.input_text = input_system.last_text
@@ -264,7 +264,7 @@ class DropdownList(UIElement):
 	def draw(self, show_focus=False):
 
 		dt = self._get_dt()
-		anim_enabled = Settings["Display"].get("UI animations", True)
+		anim_enabled = Settings["Interface"]["UI animations"]
 		target_open = 1.0 if self.is_active else 0.0
 
 		if anim_enabled:
@@ -373,7 +373,7 @@ class ColorInputField(UIElement):
 	def draw(self, show_focus=False):
 
 		dt = self._get_dt()
-		anim_enabled = Settings["Display"].get("UI animations", True)
+		anim_enabled = Settings["Interface"]["UI animations"]
 		shake_x = self._get_shake_offset(dt)
 		win.blit(self.label_surface, (self.x, self.y + 10))
 
@@ -414,7 +414,7 @@ class ColorInputField(UIElement):
 				self.active_input_num = num
 				if self.is_active:
 					self.input_text[self.active_input_num] = str(self.get_value(self.active_input_num))
-					input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10 + (self.width + 10) * self.active_input_num, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers=True, max_len=3, input_text=str(self.get_value(self.active_input_num)))
+					input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10 + (self.width + 10) * self.active_input_num, self.y + 10, text_size=Settings["Interface"]["Big font size"], only_numbers=True, max_len=3, input_text=str(self.get_value(self.active_input_num)))
 				else:
 					input_system.stop_input()
 					self.input_text[self.active_input_num] = input_system.last_text

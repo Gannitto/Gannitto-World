@@ -82,7 +82,7 @@ class World:
 								-256 < tile_screen_y < win_h):
 								win.blit(biome_texture, (tile_screen_x, tile_screen_y))
 
-					if Settings["Display"]["Display chunk boundaries"]:
+					if Settings["Debug"]["Show chunk boundaries"]:
 						pygame.draw.rect(win, menu_color_medium, (bounds["x1"] - self.game.player.x + half_w, self.game.player.y - bounds["y2"] + half_h + 256, 2048, 2048), 5)
 					if chunk.transition_image is not None:
 						win.blit(chunk.transition_image, (bounds["x1"] - self.game.player.x + half_w, self.game.player.y - bounds["y2"] + half_h + 256))

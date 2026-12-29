@@ -41,7 +41,7 @@ class Projectile:
 		
 		win.blit(self.image, game.world_to_screen(self.x, self.y, 64, 64))
 
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), game.world_rect_to_screen(self.x, self.y, 64, 64), 3)
 		if time.time() >= self.end_time:
 			game.world.projectiles.remove(self)
@@ -99,7 +99,7 @@ class ExplodingProjectile:
 		
 		win.blit(rect_rotated.subsurface(rect_copy).copy(), game.world_to_screen(self.x, self.y, 64, 64))
 
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), game.world_rect_to_screen(self.x, self.y, 64, 64), 3)
 		if abs(self.x - self.start_x) > self.dist_x or abs(self.y - self.start_y) > self.dist_y:
 			radius = 20

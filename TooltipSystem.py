@@ -28,7 +28,7 @@ class TooltipSystem:
 		hint      подсказка по управлению (например: "[ЛКМ] Подобрать")
 		priority  приоритет отображения
 		"""
-		if not Settings["Display"]["Description of the object on hover"]:
+		if not Settings["Interface"]["Description of the object on hover"]:
 			return
 
 		if priority >= self.current_priority:
@@ -41,7 +41,7 @@ class TooltipSystem:
 			}
 
 	def draw(self):
-		if self.current_tooltip is None or not Settings["Display"]["Description of the object on hover"]:
+		if self.current_tooltip is None or not Settings["Interface"]["Description of the object on hover"]:
 			return
 
 		Width, _ = pygame.display.get_surface().get_size()

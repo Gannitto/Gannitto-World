@@ -169,7 +169,7 @@ def game_loop():
 
 	game.mod_loader.api.trigger("on_world_load")
 
-	if Settings["Game"]["Profiling"]:
+	if Settings["Debug"]["Profiling"]:
 		import cProfile
 		import pstats
 		profiler = cProfile.Profile()
@@ -178,7 +178,7 @@ def game_loop():
 
 	while True:
 		
-		if Settings["Game"]["Profiling"]:
+		if Settings["Debug"]["Profiling"]:
 
 			now = time.time()
 
@@ -774,7 +774,7 @@ def main():
 	if Settings["Display"]["Show intro"]:
 		pass # TODO сделать интро
 
-	if Settings["User"]["Developer mode"]:
+	if Settings["Debug"]["Developer mode"]:
 		loop()
 	else:
 		try:

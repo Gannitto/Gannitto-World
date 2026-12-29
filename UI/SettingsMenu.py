@@ -36,7 +36,7 @@ class SettingsMenu():
 		self.back_button = Button(-20, -20, name="Back", scale=128)
 		
 		self.buttons = {}
-		self.sections = ("Help", "Display", "Languages", "User", "Sound", "Statistics", "Keys", "Game", "Color")
+		self.sections = ("Help", "Display", "Interface", "Languages", "User", "Debug", "Sound", "Statistics", "Keys", "Game", "Color")
 		for num, button in enumerate(self.sections):
 			self.buttons[button] = Button(10, 117 + 75 * num, text=t("Button name " + button))
 
@@ -55,7 +55,7 @@ class SettingsMenu():
 		self.reset_settings_button.main()
 		if self.reset_settings_button.is_released:
 			self.Settings = default_settings
-		if self.Settings["User"]["Developer mode"]: # Временно
+		if self.Settings["Debug"]["Developer mode"]: # Временно
 			text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 
 	def Help(self):
@@ -171,7 +171,7 @@ class SettingsMenu():
 		ui_system.load_page(self, "Display")
 
 
-		if self.Settings["Game"]["Profiling"]:
+		if self.Settings["Debug"]["Profiling"]:
 			import cProfile
 			import pstats
 			import time
@@ -181,7 +181,7 @@ class SettingsMenu():
 
 		while True:
 			
-			if self.Settings["Game"]["Profiling"]:
+			if self.Settings["Debug"]["Profiling"]:
 
 				now = time.time()
 
@@ -257,6 +257,68 @@ class SettingsMenu():
 
 			pygame.display.update()
 
+	def Interface(self):
+
+		next_screen = None
+		ui_system.load_page(self, "Interface")
+
+
+		while True:
+
+			click = pygame.mouse.get_pressed()
+			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
+			release = False
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
+			dt = clock.tick(self.game.max_fps) / 1000.0
+			
+			for event in events:
+				if event.type == pygame.QUIT:
+					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					self.game.save()
+					sys.exit()
+				
+				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+					release = True
+				
+				elif event.type == pygame.KEYUP:
+					if event.key == self.hot_keys["Show keys"]:
+						self.game.alt_pressed = not self.game.alt_pressed
+					if event.key == self.hot_keys["Close"]:
+						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						next_screen = self.game.main_menu.main_menu
+				elif event.type == pygame.MOUSEWHEEL:
+					ui_system.update_bias(event.y)
+					ui_system.set_positions("Interface")
+			
+			# Очистка экрана
+			self.bg.draw(win)
+			
+			# Обработка UI
+			result = ui_system.draw("Interface", menu=self)
+			if result:
+				return result 
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Interface")
+
+			self.back_button.main()
+			self.show_reset_settings()
+			
+			if self.back_button.is_released:
+				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				next_screen = self.game.main_menu.main_menu
+
+			if self.game.alt_pressed:
+				draw_key("ESC", 44, 108)
+
+			# Анимация и эффекты
+			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
+			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
+			pygame.display.update()
 	def Languages(self):
 
 		next_screen = None
@@ -384,6 +446,69 @@ class SettingsMenu():
 
 			pygame.display.update()
 
+	def Debug(self):
+
+		next_screen = None
+		ui_system.load_page(self, "Debug")
+
+		while True:
+			
+			click = pygame.mouse.get_pressed()
+			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
+			release = False
+			dt = clock.tick(self.game.max_fps) / 1000.0
+			
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
+			
+			for event in events:
+				if event.type == pygame.QUIT:
+					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					self.game.save()
+					sys.exit()
+				
+				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+					release = True
+				
+				elif event.type == pygame.KEYUP:
+					if event.key == self.hot_keys["Show keys"]:
+						self.game.alt_pressed = not self.game.alt_pressed
+					if event.key == self.hot_keys["Close"]:
+						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						next_screen = self.game.main_menu.main_menu
+				elif event.type == pygame.MOUSEWHEEL:
+					ui_system.update_bias(event.y)
+					ui_system.set_positions("Debug")
+			
+			# Очистка экрана
+			self.bg.draw(win)
+			
+			# Обработка UI
+			result = ui_system.draw("Debug", menu=self)
+			if result:
+				return result 
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Debug")
+			
+			self.back_button.main()
+			self.show_reset_settings()
+			
+			if self.back_button.is_released:
+				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				next_screen = self.game.main_menu.main_menu
+
+			if self.game.alt_pressed:
+				draw_key("ESC", 44, 108)
+
+			# Анимация и эффекты
+			animate_click(dt, self.game.mouse_x, self.game.mouse_y)
+			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])
+
+			if next_screen is not None:
+				win_darken(win)
+				self.game.does_lighten = False
+				return next_screen
+
+			pygame.display.update()
 	def Sound(self):
 
 		next_screen = None

@@ -171,7 +171,7 @@ class Button:
 			self.is_pressed = False
 
 		# Обновление анимаций
-		anim_enabled = Settings["Display"].get("UI animations", True)
+		anim_enabled = Settings["Interface"]["UI animations"]
 		target_hover = 1.0 if self.hovered else 0.0
 		target_press = 1.0 if (self.hovered and click[0]) else 0.0
 
@@ -188,7 +188,7 @@ class Button:
 	def draw(self):
 
 		# Выезд при наведении + вдавливание вниз-вправо при зажатии
-		ui_scale = Settings["Display"]["UI scaling"]
+		ui_scale = Settings["Interface"]["UI scaling"]
 		shift_x = round(self.hover_shift_x * self.hover_progress + 2 * ui_scale * self.press_progress)
 		shift_y = round(2 * ui_scale * self.press_progress)
 

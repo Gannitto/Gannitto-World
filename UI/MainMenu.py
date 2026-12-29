@@ -118,7 +118,7 @@ class MainMenu():
 			animate_click(dt, mouse_x, mouse_y)
 
 			win_fill(alpha=100 - Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
-			if Settings["User"]["Developer mode"]: # Временно
+			if Settings["Debug"]["Developer mode"]: # Временно
 				text("FPS: " + str(int(clock.get_fps())), 10, 10, (255, 255, 255))
 
 			if next_screen is not None:

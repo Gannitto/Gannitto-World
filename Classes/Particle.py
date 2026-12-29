@@ -153,5 +153,5 @@ class Particle:
 			display_mode = game.world_to_screen
 		win.blit(self.image, (display_mode(self.x, self.y, self.w, self.h)))
 
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (display_mode(self.x, self.y, self.w, self.h)[0], display_mode(self.x, self.y, self.w, self.h)[1], self.w, self.h), 3)

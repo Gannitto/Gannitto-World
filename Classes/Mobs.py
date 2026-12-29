@@ -295,7 +295,7 @@ class Slime(Mob):
 		
 		win.blit(frame, (screen_x, screen_y))
 		
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (screen_x, screen_y - 8, 128, 128), 3)
 
 	def __getstate__(self):
@@ -424,7 +424,7 @@ class Spider(Mob):
 		self.rect = pygame.Rect(x - 50, y - 50, 100, 100)
 		return check_collision(self.rect, game)
 		
-	def draw(self, game, show_hitbox=False):
+	def draw(self, game):
 		"""Отрисовка паука"""
 		screen_x = self.x - game.player.x + Width // 2 - 128
 		screen_y = game.player.y - self.y + Height // 2 - 128
@@ -436,7 +436,7 @@ class Spider(Mob):
 
 		win.blit(frame, (screen_x, screen_y))
 		
-		if show_hitbox:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (screen_x, screen_y - 8, 128, 128), 3)
 
 	def __getstate__(self):
@@ -529,6 +529,6 @@ class Butterfly:
 				self.y -= 1
 		
 		win.blit(self.animation_images[(self.animation_count - self.animation_count % 2) // 2], (self.x - player.x + Width // 2 - 64, player.y - self.y + Height // 2 - 32))
-		if Settings["Display"]["Display hitboxes"]:
+		if Settings["Debug"]["Show hitboxes"]:
 			pygame.draw.rect(win, (0, 0, 0), (self.x - player.x + Width // 2 - 32, player.y - self.y + Height // 2 - 32, 64, 64), 3)
 
