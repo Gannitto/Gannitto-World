@@ -133,32 +133,3 @@ colors = {
 	"Backrooms2": (100, 80, 0)
 }
 
-try:
-	from jnius import autoclass, PythonJavaClass, java_method
-
-	PythonActivity = autoclass("org.kivy.android.PythonActivity")
-	View = autoclass("android.view.View")
-
-	class UIRunnable(PythonJavaClass):
-		__javainterfaces__ = ["java/lang/Runnable"]
-
-		@java_method("()V")
-		def run(self):
-			activity = PythonActivity.mActivity
-			window = activity.getWindow()
-			decor_view = window.getDecorView()
-			flags = (
-				View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-				| View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-				| View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-				| View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-				| View.SYSTEM_UI_FLAG_FULLSCREEN
-				| View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-			)
-			decor_view.setSystemUiVisibility(flags)
-
-	ui_runnable = UIRunnable()
-	PythonActivity.mActivity.runOnUiThread(ui_runnable)
-	enable_immersive_mode = ui_runnable.run
-except:
-	pass

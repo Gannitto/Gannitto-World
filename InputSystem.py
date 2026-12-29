@@ -121,8 +121,6 @@ try:
 					else:
 						imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
 
-					from Globals import enable_immersive_mode
-					enable_immersive_mode()
 			except Exception as e:
 				print("Keyboard toggle error:", e)
 
