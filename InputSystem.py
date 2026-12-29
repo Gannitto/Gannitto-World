@@ -29,14 +29,18 @@ try:
 			self.func()
 
 	def reset_android_ime_buffer():
-		"""Возвращает пробел в буфер Android, чтобы Backspace не блокировался"""
+		"""Возвращает символы в буфер Android, чтобы Backspace не блокировался"""
 		if not ANDROID or _dummy_edit_text is None:
 			return
 		def _reset():
 			try:
-				# Помещаем 2 пробела и ставим курсор в конец
-				_dummy_edit_text.setText("  ")
-				_dummy_edit_text.setSelection(2)
+				dummy_str = "aaaaaaaaaa"
+				_dummy_edit_text.setText(dummy_str)
+				_dummy_edit_text.setSelection(len(dummy_str))
+				
+				activity = PythonActivity.mActivity
+				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
+				imm.restartInput(_dummy_edit_text)
 			except Exception:
 				pass
 		PythonActivity.mActivity.runOnUiThread(Runnable(_reset))
@@ -385,7 +389,7 @@ class InputSystem:
 					self.cursor_position -= 1
 			
 			# Буфер Android не должен быть пустым, чтобы работало стирание текста
-			if ANDROID:
+			if ANDROID and _dummy_edit_text is not None:
 				reset_android_ime_buffer()
 	
 		elif key == pygame.K_DELETE:
