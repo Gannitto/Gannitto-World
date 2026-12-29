@@ -23,13 +23,13 @@ def create_button_textures(label: str, scale: int = 4):
 	base_h = 16
 
 	# Светлая текстура
-	surf1 = pygame.Surface((base_w, base_h))
+	surf1 = pygame.Surface((base_w, base_h)).convert()
 	surf1.fill(menu_color_medium)  # Внешняя рамка 1px
 	pygame.draw.rect(surf1, menu_color_light, (1, 1, base_w - 2, base_h - 2))  # Внутренний фон
 	surf1.blit(text_surf_norm, (3, 2))
 
 	# Тёмная текстура
-	surf2 = pygame.Surface((base_w, base_h))
+	surf2 = pygame.Surface((base_w, base_h)).convert()
 	surf2.fill(menu_color_dark)
 	pygame.draw.rect(surf2, menu_color_dingy, (1, 1, base_w - 2, base_h - 2))
 	surf2.blit(text_surf_hov, (3, 2))

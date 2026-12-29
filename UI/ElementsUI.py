@@ -17,6 +17,8 @@ def _lerp_color(c1, c2, t_val):
 		int(c1[2] + (c2[2] - c1[2]) * t_val)
 	)
 
+text_cache = {}
+
 class UIElement:
 	"""Базовый класс для всех UI элементов"""
 	def __init__(self, x: int, y: int, width: int, height: int, label: str=""):
@@ -25,6 +27,11 @@ class UIElement:
 		self.width = width
 		self.height = height
 		self.label = label
+		if self.label in text_cache:
+			self.label_surface = text_cache[self.label]
+		else:
+			self.label_surface = self.font.render(t(self.label), False, self.color).convert_alpha()
+			text_cache[self.label] = self.label_surface
 		if label == "":
 			self.label_width = 0
 		else:
@@ -102,8 +109,7 @@ class ToggleButton(UIElement):
 		
 		draw_rect = self.rect.inflate(scale_offset, scale_offset)
 
-		text_surface = self.font.render(t(self.label), True, self.color)
-		win.blit(text_surface, (self.x, self.y + 10))
+		win.blit(self.label_surface, (self.x, self.y + 10))
 		
 		if self.fill_progress > 0.02:
 			fill_w = int((draw_rect.width - 10) * self.fill_progress)
@@ -157,8 +163,7 @@ class InputField(UIElement):
 
 		target_active = 1.0 if self.is_active else 0.0
 
-		text_surface = self.font.render(t(self.label), True, self.color)
-		win.blit(text_surface, (self.x, self.y + 10))
+		win.blit(self.label_surface, (self.x, self.y + 10))
 
 		border_color = self.color
 		if self.is_active and Settings["Display"]["UI animations"]:
@@ -174,7 +179,12 @@ class InputField(UIElement):
 		win.blit(card_surf, draw_rect)
 		
 		if not self.is_active:
-			text_surface = self.font.render(str(self.get_value()), True, self.color)
+			val = str(self.get_value())
+			if val in text_cache:
+				text_surface = text_cache[val]
+			else:
+				text_surface = self.font.render(val, True, self.color).convert_alpha()
+				text_cache[val] = text_surface
 			win.blit(text_surface, (self.x + self.label_width + 10 + shake_x, self.y + 10))
 		
 		if self.unit != "":
@@ -262,8 +272,7 @@ class DropdownList(UIElement):
 		else:
 			self.open_progress = target_open
 
-		text_surface = self.font.render(t(self.label), True, self.color)
-		win.blit(text_surface, (self.x, self.y + 10))
+		win.blit(self.label_surface, (self.x, self.y + 10))
 
 		if self.open_progress > 0.01:
 			total_h = len(self.options) * 66 + 5
@@ -278,7 +287,12 @@ class DropdownList(UIElement):
 			for num, option in enumerate(self.options):
 				opt_y = self.y + 66 + num * 66
 				pygame.draw.rect(win, self.color, (self.x, opt_y, list_w, 71), 5, border_radius=5)
-				text_surface = self.font.render(str(self.options[num]), True, self.color)
+				val = str(self.options[num])
+				if val in text_cache:
+					text_surface = text_cache[val]
+				else:
+					text_surface = self.font.render(val, True, self.color).convert_alpha()
+					text_cache[val] = text_surface
 				win.blit(text_surface, (self.x + 10, opt_y + 10))
 
 			win.set_clip(old_clip)
@@ -286,11 +300,21 @@ class DropdownList(UIElement):
 		pygame.draw.rect(win, self.color, self.rect, 5, border_radius=5)
 		pygame.draw.rect(win, self.color, self.right_rect, 5, border_radius=5)
 
-		text_surface = self.font.render(str(self.get_value()), True, self.color)
+		val = str(self.get_value())
+		if val in text_cache:
+			text_surface = text_cache[val]
+		else:
+			text_surface = self.font.render(val, True, self.color).convert_alpha()
+			text_cache[val] = text_surface
 		win.blit(text_surface, (self.x + self.label_width + 10, self.y + 10))
 
 		arrow_char = " ^" if self.is_active else " V"
-		text_surface = self.font.render(arrow_char, True, self.color)
+		val = str(self.get_value())
+		if arrow_char in text_cache:
+			text_surface = text_cache[arrow_char]
+		else:
+			text_surface = self.font.render(arrow_char, True, self.color).convert_alpha()
+			text_cache[arrow_char] = text_surface
 		win.blit(text_surface, (self.x + self.label_width + self.width + 5, self.y + 10))
 		if self.unit != "":
 			percent = self.font.render(self.unit, True, self.color)
@@ -351,8 +375,7 @@ class ColorInputField(UIElement):
 		dt = self._get_dt()
 		anim_enabled = Settings["Display"].get("UI animations", True)
 		shake_x = self._get_shake_offset(dt)
-		text_surface = self.font.render(t(self.label), True, self.color)
-		win.blit(text_surface, (self.x, self.y + 10))
+		win.blit(self.label_surface, (self.x, self.y + 10))
 
 		for num, rect in enumerate(self.rects):
 			is_cur = self.is_active and num == self.active_input_num
@@ -370,7 +393,12 @@ class ColorInputField(UIElement):
 			pygame.draw.rect(card_surf, border_color, (0, 0, draw_rect[2], draw_rect[3]), 5, border_radius=5)
 			win.blit(card_surf, draw_rect)
 			if not is_cur:
-				text_surface = self.font.render(str(self.get_value(num)), True, self.color)
+				val = str(self.get_value(num))
+				if val in text_cache:
+					text_surface = text_cache[val]
+				else:
+					text_surface = self.font.render(val, True, self.color).convert_alpha()
+					text_cache[val] = text_surface
 				win.blit(text_surface, (self.x + self.label_width + 10 + (self.width + 10) * num, self.y + 10))
 
 		if show_focus:
@@ -437,9 +465,8 @@ class Button(UIElement):
 	
 	def draw(self, show_focus=False):
 		pygame.draw.rect(win, self.color, self.rect, 2, border_radius=5)
-		text_surface = self.font.render(t(self.label), True, self.color)
-		text_rect = text_surface.get_rect(center=self.rect.center)
-		win.blit(text_surface, text_rect)
+		text_rect = self.label_surface.get_rect(center=self.rect.center)
+		win.blit(self.label_surface, text_rect)
 		if show_focus:
 			self.draw_focus()
 	

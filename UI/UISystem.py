@@ -20,6 +20,7 @@ class UISystem:
 		self.last_time = pygame.time.get_ticks()
 		self.focus_rect = None
 		self.target_bias = 0.0
+		self._cards_cache = {}
 		
 	def create_elements(self):
 
@@ -433,10 +434,16 @@ class UISystem:
 			self.focus_rect = [float(target.x), float(target.y), float(target.width), float(target.height)]
 	
 	def draw_card(self, rect, border_radius=0):
+		
+		card = (rect, border_radius)
+		if card in self._cards_cache:
+			card_surf = self._cards_cache[card]
+		else:
+			card_surf = pygame.Surface((rect[2], rect[3]), pygame.SRCALPHA).convert_alpha()
+			pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, rect[2] + 10, rect[3] + 10), border_radius=border_radius)
+			pygame.draw.rect(card_surf, menu_color_medium, (0, 0, rect[2], rect[3]), 5, border_radius=border_radius)
+			self._cards_cache[card] = card_surf
 
-		card_surf = pygame.Surface((rect[2], rect[3]), pygame.SRCALPHA)
-		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, rect[2] + 10, rect[3] + 10), border_radius=border_radius)
-		pygame.draw.rect(card_surf, menu_color_medium, (0, 0, rect[2], rect[3]), 5, border_radius=border_radius)
 		win.blit(card_surf, rect)
 
 	def draw(self, section, show_settings_lines: bool = True, menu=None):
@@ -465,6 +472,9 @@ class UISystem:
 			self.focus_rect = None
 
 		for element in self.elements[section]:
+			# Пропуск элементов, которые находятся вне экрана
+			if element.y + element.height < 0 or element.y > Height:
+				continue
 			element.draw(show_focus=False)
 
 		if self.show_focus and self.elements[section]:
