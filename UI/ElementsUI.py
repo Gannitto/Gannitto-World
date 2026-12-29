@@ -117,7 +117,7 @@ class ToggleButton(UIElement):
 			fill_rect = pygame.Rect(0, 0, fill_w, fill_h)
 			fill_rect.center = draw_rect.center
 			pygame.draw.rect(win, self.color, fill_rect)
-		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA).convert_alpha()
 		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
 		win.blit(card_surf, draw_rect)
 
@@ -173,7 +173,7 @@ class InputField(UIElement):
 			border_color = menu_color_dark
 
 		draw_rect = self.rect.move(shake_x, 0)
-		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+		card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA).convert_alpha()
 		pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
 		pygame.draw.rect(card_surf, border_color, (0, 0, draw_rect[2], draw_rect[3]), 5, border_radius=5)
 		win.blit(card_surf, draw_rect)
@@ -200,7 +200,7 @@ class InputField(UIElement):
 			self.is_active = not self.is_active
 			if self.is_active:
 				self.input_text = str(self.get_value())
-				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["B ig font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
+				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
 			else:
 				input_system.stop_input()
 				self.input_text = input_system.last_text
@@ -260,6 +260,15 @@ class DropdownList(UIElement):
 		self.right_rect = pygame.Rect(x + self.label_width + self.width - 5, y, 71, 71)
 		self.options = options
 		self.open_progress = 0.0
+		self.update_top_rect()
+	
+	def update_top_rect(self):
+
+		self.top_rect = (self.rect[0], self.rect[1], self.rect[2] + self.right_rect[2], self.rect[3])
+		self.top_card_surf = pygame.Surface((self.top_rect[2], self.top_rect[3]), pygame.SRCALPHA).convert_alpha()
+		pygame.draw.rect(self.top_card_surf, (20, 24, 34, 150), (0, 0, self.top_rect[2] + 10, self.top_rect[3] + 10), border_radius=5)
+		pygame.draw.rect(self.top_card_surf, self.color, (0, 0, self.top_rect[2], self.top_rect[3]), 5, border_radius=5)
+		pygame.draw.line(self.top_card_surf, self.color, (self.rect[2], 0), (self.rect[2], 71), 5)
 	
 	def draw(self, show_focus=False):
 
@@ -273,17 +282,21 @@ class DropdownList(UIElement):
 			self.open_progress = target_open
 
 		win.blit(self.label_surface, (self.x, self.y + 10))
+		win.blit(self.top_card_surf, self.top_rect)
 
 		if self.open_progress > 0.01:
+			list_w = self.width + self.label_width + 71
 			total_h = len(self.options) * 66 + 5
 			cur_h = int(total_h * self.open_progress)
-			list_w = self.width + self.label_width + 66
 			clip_rect = pygame.Rect(self.x, self.y + 66, list_w, cur_h)
 			
 			old_clip = win.get_clip()
 			win.set_clip(clip_rect)
 			
-			pygame.draw.rect(win, menu_color_light, clip_rect, border_radius=5)
+			card_surf = pygame.Surface((clip_rect[2] + 10, clip_rect[3]), pygame.SRCALPHA).convert_alpha()
+			pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, clip_rect[2] + 10, clip_rect[3]), border_radius=5)
+			pygame.draw.rect(card_surf, self.color, (0, 0, clip_rect[2] + 10, clip_rect[3]), 5, border_radius=5)
+			win.blit(card_surf, clip_rect)
 			for num, option in enumerate(self.options):
 				opt_y = self.y + 66 + num * 66
 				pygame.draw.rect(win, self.color, (self.x, opt_y, list_w, 71), 5, border_radius=5)
@@ -297,9 +310,6 @@ class DropdownList(UIElement):
 
 			win.set_clip(old_clip)
 
-		pygame.draw.rect(win, self.color, self.rect, 5, border_radius=5)
-		pygame.draw.rect(win, self.color, self.right_rect, 5, border_radius=5)
-
 		val = str(self.get_value())
 		if val in text_cache:
 			text_surface = text_cache[val]
@@ -309,7 +319,6 @@ class DropdownList(UIElement):
 		win.blit(text_surface, (self.x + self.label_width + 10, self.y + 10))
 
 		arrow_char = " ^" if self.is_active else " V"
-		val = str(self.get_value())
 		if arrow_char in text_cache:
 			text_surface = text_cache[arrow_char]
 		else:
@@ -388,7 +397,7 @@ class ColorInputField(UIElement):
 				border_color = menu_color_dark
 
 			draw_rect = rect.move(shake_x, 0) if is_cur else rect
-			card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA)
+			card_surf = pygame.Surface((draw_rect[2], draw_rect[3]), pygame.SRCALPHA).convert_alpha()
 			pygame.draw.rect(card_surf, (20, 24, 34, 150), (0, 0, draw_rect[2] + 10, draw_rect[3] + 10), border_radius=5)
 			pygame.draw.rect(card_surf, border_color, (0, 0, draw_rect[2], draw_rect[3]), 5, border_radius=5)
 			win.blit(card_surf, draw_rect)
@@ -475,57 +484,6 @@ class Button(UIElement):
 			self.callback()
 			return True
 		return False
-
-class TouchScrollerOld:
-	def __init__(self, drag_threshold=15):
-		self.is_touching = False
-		self.is_dragging = False
-		self.start_y = 0
-		self.last_y = 0
-		self.drag_threshold = drag_threshold  # Сколько пикселей нужно провести, чтобы считать это свайпом
-
-	def handle_events(self, events, bias, max_bias):
-		"""
-		Обновляет смещение (bias) при свайпе.
-		Возвращает новое значение bias.
-		"""
-		
-		need_to_update = False
-
-		for event in events:
-			if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-				self.is_touching = True
-				self.is_dragging = False
-				self.start_y = event.pos[1]
-				self.last_y = event.pos[1]
-
-			elif event.type == pygame.MOUSEMOTION and self.is_touching:
-				current_y = event.pos[1]
-				dy = current_y - self.last_y
-
-				# Проверяем, превышен ли порог, чтобы отличить свайп от обычного нажатия
-				if not self.is_dragging and abs(current_y - self.start_y) > self.drag_threshold:
-					self.is_dragging = True
-
-				if self.is_dragging:
-					bias += dy
-					# Ограничиваем прокрутку границами (предполагается, что max_bias <= 0)
-					bias = max(max_bias, min(0, bias))
-					self.last_y = current_y
-					need_to_update = True
-
-			elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-				self.is_touching = False
-
-		return bias, need_to_update
-
-	def can_click(self):
-		"""
-		Возвращает True, если палец отпустили без свайпа (значит, это был клик).
-		"""
-		was_dragging = self.is_dragging
-		self.is_dragging = False
-		return not was_dragging
 
 class TouchScroller:
 

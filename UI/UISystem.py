@@ -366,6 +366,9 @@ class UISystem:
 			if hasattr(element, "right_rect"):
 				element.right_rect.x = element.x + element.label_width + element.width - 5
 				element.right_rect.y = start_y + self.bias + y
+			
+			if hasattr(element, "update_top_rect"):
+				element.update_top_rect()
 				
 			if hasattr(element, "rects"):
 				for num, rect in enumerate(element.rects):
