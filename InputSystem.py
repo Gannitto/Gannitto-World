@@ -16,7 +16,6 @@ try:
 	ViewGroupLayoutParams = autoclass("android.view.ViewGroup$LayoutParams")
 	ANDROID = True
 	_dummy_edit_text = None
-	_ignore_selection_change = False  # Флаг, чтобы не зациклить сброс курсора
 
 	class Runnable(PythonJavaClass):
 		__javainterfaces__ = ["java/lang/Runnable"]
@@ -29,59 +28,17 @@ try:
 		def run(self):
 			self.func()
 
-	class CursorTrackingEditText(PythonJavaClass):
-		"""Обертка для отслеживания сдвига курсора с клавиатуры (свайп по пробелу / стрелки)"""
-		__javainterfaces__ = ["android/text/SpanWatcher"]
-
-		@java_method("(Landroid/text/Spannable;Ljava/lang/Object;IIII)V")
-		def onSpanChanged(self, text, what, ostart, oend, nstart, nend):
-			global _ignore_selection_change
-			if _ignore_selection_change or not input_system.inputting:
-				return
-
-			# Проверяем, что изменилось именно положение курсора (Selection)
-			Selection = autoclass("android.text.Selection")
-			if what == Selection.SELECTION_START:
-				if nstart < 2:
-					# Клавиатура сдвинула курсор влево
-					steps = 2 - nstart
-					for _ in range(steps):
-						input_system.trigger_key_action(pygame.K_LEFT)
-					reset_android_ime_buffer()
-				elif nstart > 2:
-					# Клавиатура сдвинула курсор вправо
-					steps = nstart - 2
-					for _ in range(steps):
-						input_system.trigger_key_action(pygame.K_RIGHT)
-					reset_android_ime_buffer()
-
-		@java_method("(Landroid/text/Spannable;Ljava/lang/Object;II)V")
-		def onSpanAdded(self, text, what, start, end):
-			pass
-
-		@java_method("(Landroid/text/Spannable;Ljava/lang/Object;II)V")
-		def onSpanRemoved(self, text, what, start, end):
-			pass
-
-	_span_watcher = CursorTrackingEditText()
-
 	def reset_android_ime_buffer():
-		"""Возвращает 4 пробела в буфер Android и ставит курсор ровно посередине (индекс 2)"""
+		"""Возвращает пробел в буфер Android, чтобы Backspace не блокировался"""
 		if not ANDROID or _dummy_edit_text is None:
 			return
 		def _reset():
-			global _ignore_selection_change
 			try:
-				_ignore_selection_change = True
-				_dummy_edit_text.setText("    ")
-				editable = _dummy_edit_text.getText()
-				# Вешаем слушатель изменений курсора на текст
-				editable.setSpan(_span_watcher, 0, 4, 18)  # 18 = Spanned.SPAN_INCLUSIVE_INCLUSIVE
+				# Помещаем 2 пробела и ставим курсор в конец
+				_dummy_edit_text.setText("  ")
 				_dummy_edit_text.setSelection(2)
-			except Exception as e:
-				print("Reset IME error:", e)
-			finally:
-				_ignore_selection_change = False
+			except Exception:
+				pass
 		PythonActivity.mActivity.runOnUiThread(Runnable(_reset))
 
 	def toggle_android_keyboard(show: bool):
@@ -97,11 +54,13 @@ try:
 				if show:
 					if _dummy_edit_text is None:
 						_dummy_edit_text = EditText(activity)
+						# Делаем поле невидимым (1x1 пиксель, прозрачное)
 						_dummy_edit_text.setAlpha(0.0)
 						params = ViewGroupLayoutParams(1, 1)
 						activity.addContentView(_dummy_edit_text, params)
 
-					reset_android_ime_buffer()
+					_dummy_edit_text.setText("  ")
+					_dummy_edit_text.setSelection(2)
 					_dummy_edit_text.setFocusable(True)
 					_dummy_edit_text.setFocusableInTouchMode(True)
 					_dummy_edit_text.requestFocus()
