@@ -8,14 +8,21 @@ from Functions import text
 # Работа с Android для мобильной версии игры
 
 try:
-	from jnius import autoclass, PythonJavaClass, java_method
+	from jnius import autoclass, PythonJavaClass, java_method, cast
 	PythonActivity = autoclass("org.kivy.android.PythonActivity")
 	Context = autoclass("android.content.Context")
 	InputMethodManager = autoclass("android.view.inputmethod.InputMethodManager")
 	EditText = autoclass("android.widget.EditText")
 	ViewGroupLayoutParams = autoclass("android.view.ViewGroup$LayoutParams")
+	TextWatcher = autoclass("android.text.TextWatcher")
+	JavaString = autoclass("java.lang.String")
+
 	ANDROID = True
 	_dummy_edit_text = None
+	_text_watcher = None
+
+	def _make_char_seq(text_str):
+		return cast("java.lang.CharSequence", JavaString(text_str))
 
 	class Runnable(PythonJavaClass):
 		__javainterfaces__ = ["java/lang/Runnable"]
@@ -27,74 +34,6 @@ try:
 		@java_method("()V")
 		def run(self):
 			self.func()
-
-	def reset_android_ime_buffer():
-		"""Возвращает символы в буфер Android, чтобы Backspace не блокировался"""
-		if not ANDROID or _dummy_edit_text is None:
-			return
-		def _reset():
-			try:
-				dummy_str = "aaaaaaaaaa"
-				_dummy_edit_text.setText(dummy_str)
-				_dummy_edit_text.setSelection(len(dummy_str))
-				
-				activity = PythonActivity.mActivity
-				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-				imm.restartInput(_dummy_edit_text)
-			except Exception:
-				pass
-		PythonActivity.mActivity.runOnUiThread(Runnable(_reset))
-
-	def toggle_android_keyboard(show: bool):
-		if not ANDROID:
-			return
-
-		_text_watcher = None
-
-		def _on_android_backspace():
-			# Постим событие нажатия BACKSPACE в очередь Pygame, чтобы всё работало штатно
-			event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_BACKSPACE, mod=0, unicode="")
-			pygame.event.post(event)
-
-		def _toggle():
-			global _dummy_edit_text
-			try:
-				activity = PythonActivity.mActivity
-				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
-				decor_view = activity.getWindow().getDecorView()
-
-				if show:
-					if _dummy_edit_text is None:
-						_dummy_edit_text = EditText(activity)
-						_dummy_edit_text.setAlpha(0.0)
-						params = ViewGroupLayoutParams(1, 1)
-						activity.addContentView(_dummy_edit_text, params)
-						
-						global _text_watcher
-						_text_watcher = DummyTextWatcher(_on_android_backspace)
-						_dummy_edit_text.addTextChangedListener(_text_watcher)
-
-					if _text_watcher:
-						_text_watcher.ignore_change = True
-					_dummy_edit_text.setText("aaaaaaaaaa")
-					_dummy_edit_text.setSelection(10)
-					if _text_watcher:
-						_text_watcher.ignore_change = False
-
-				else:
-					if _dummy_edit_text is not None:
-						imm.hideSoftInputFromWindow(_dummy_edit_text.getWindowToken(), 0)
-						_dummy_edit_text.clearFocus()
-					else:
-						imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
-
-					from Globals import enable_immersive_mode
-					enable_immersive_mode()
-			except Exception as e:
-				print("Keyboard toggle error:", e)
-
-		PythonActivity.mActivity.runOnUiThread(Runnable(_toggle))
-	TextWatcher = autoclass("android.text.TextWatcher")
 
 	class DummyTextWatcher(PythonJavaClass):
 		__javainterfaces__ = ["android/text/TextWatcher"]
@@ -112,7 +51,7 @@ try:
 		def onTextChanged(self, s, start, before, count):
 			if self.ignore_change:
 				return
-			# Если символов стало меньше (before > count) — значит нажали Backspace!
+			# Если символов стало меньше (before > count) — HeliBoard стёрла символ через deleteSurroundingText
 			if before > count:
 				diff = before - count
 				for _ in range(diff):
@@ -122,16 +61,75 @@ try:
 		def afterTextChanged(self, s):
 			if self.ignore_change:
 				return
-			# Если буфер почти опустел, молча возвращаем туда символы-заглушки
+			# Если буфер опустел меньше чем до 5 символов, молча пополняем его
 			if s.length() < 5:
 				self.ignore_change = True
 				try:
-					s.replace(0, s.length(), "aaaaaaaaaa")
-					_dummy_edit_text.setSelection(10)
+					s.replace(0, s.length(), _make_char_seq("aaaaaaaaaa"))
+					if _dummy_edit_text is not None:
+						_dummy_edit_text.setSelection(10)
+				except Exception as e:
+					print("Watcher buffer refill error:", e)
 				finally:
 					self.ignore_change = False
 
+	def _on_android_backspace():
+		event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_BACKSPACE, mod=0, unicode="")
+		pygame.event.post(event)
+
+	def reset_android_ime_buffer():
+		"""Оставлено для совместимости, теперь буфером управляет DummyTextWatcher"""
+		pass
+
+	def toggle_android_keyboard(show: bool):
+		if not ANDROID:
+			return
+		def _toggle():
+			global _dummy_edit_text, _text_watcher
+			try:
+				activity = PythonActivity.mActivity
+				imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE)
+				decor_view = activity.getWindow().getDecorView()
+
+				if show:
+					if _dummy_edit_text is None:
+						_dummy_edit_text = EditText(activity)
+						_dummy_edit_text.setAlpha(0.0)
+						params = ViewGroupLayoutParams(1, 1)
+						activity.addContentView(_dummy_edit_text, params)
+
+						_text_watcher = DummyTextWatcher(_on_android_backspace)
+						_dummy_edit_text.addTextChangedListener(_text_watcher)
+
+					if _text_watcher is not None:
+						_text_watcher.ignore_change = True
+
+					_dummy_edit_text.setText(_make_char_seq("aaaaaaaaaa"))
+					_dummy_edit_text.setSelection(10)
+
+					if _text_watcher is not None:
+						_text_watcher.ignore_change = False
+
+					_dummy_edit_text.setFocusable(True)
+					_dummy_edit_text.setFocusableInTouchMode(True)
+					_dummy_edit_text.requestFocus()
+					imm.showSoftInput(_dummy_edit_text, InputMethodManager.SHOW_FORCED)
+				else:
+					if _dummy_edit_text is not None:
+						imm.hideSoftInputFromWindow(_dummy_edit_text.getWindowToken(), 0)
+						_dummy_edit_text.clearFocus()
+					else:
+						imm.hideSoftInputFromWindow(decor_view.getWindowToken(), 0)
+
+					from Globals import enable_immersive_mode
+					enable_immersive_mode()
+			except Exception as e:
+				print("Keyboard toggle error:", e)
+
+		PythonActivity.mActivity.runOnUiThread(Runnable(_toggle))
+
 except Exception as e:
+	print("Android init error:", e)
 	ANDROID = False
 
 pygame.key.set_repeat(500, 50) 
