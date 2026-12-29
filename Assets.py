@@ -102,8 +102,7 @@ cave_texture = load(path + "Images/Objects/Cave.png", 128)
 drop_texture = load(path + "Images/Objects/Drop.png", 64)
 no_file_texture = load(path + "Images/No-file texture.png", 64, convert_alpha=False)
 
-bg_scale_factor = max(Width // 128, Height // 64)
-Screensaver2 = load(path + "Images/Screensavers/Screensaver 2.png", Height * 128 // 64, Height, False)
+Screensaver2 = load(path + "Images/Screensavers/Screensaver 2.png", convert_alpha=False)
 
 farmland_image = load(path + "Images/Objects/Farmland.png", 128)
 wet_texture = load(path + "Images/Objects/Wet.png", 128)

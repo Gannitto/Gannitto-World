@@ -53,39 +53,37 @@ class World:
 			self.visible_caves.extend(chunk.caves)
 
 	def render_loaded_chunks(self):
-
 		"""Отрисовка загруженных чанков с их биомами"""
+		win_w, win_h = win.get_size()
+		half_w = win_w // 2
+		half_h = win_h // 2
 
 		for chunk_key in self.chunk_manager.loaded_chunks:
 			chunk = self.chunk_manager.chunks.get(chunk_key)
 			if chunk and chunk.is_generated:
 				bounds = chunk.get_world_bounds()
 				
-				# Проверка, виден ли чанк на экране
-				if (bounds["x2"] > self.game.player.x - Width // 2 and 
-					bounds["x1"] < self.game.player.x + Width // 2 and
-					bounds["y2"] > self.game.player.y - Height // 2 and 
-					bounds["y1"] < self.game.player.y + Height):
+				# Учитываем смещение тайлов на 256px вниз и актуальный размер окна
+				if (bounds["x2"] > self.game.player.x - half_w and 
+					bounds["x1"] < self.game.player.x + half_w and
+					bounds["y2"] > self.game.player.y - half_h - 256 and 
+					bounds["y1"] - 256 < self.game.player.y + half_h):
 					
 					biome_texture = biome_textures.get(chunk.biome)
 					if biome_texture:
-						# Смещение чанка относительно игрока
-						offset_x = bounds["x1"] - self.game.player.x + Width // 2
-						offset_y = self.game.player.y - bounds["y1"] + Height // 2
+						offset_x = bounds["x1"] - self.game.player.x + half_w
+						offset_y = self.game.player.y - bounds["y1"] + half_h
 						
-						# Отрисовка тайлов чанка
 						tiles_per_chunk = 2048 // 256
 						for tile_x, tile_y in product(range(tiles_per_chunk), range(tiles_per_chunk)):
 							tile_screen_x = offset_x + tile_x * 256
 							tile_screen_y = offset_y - tile_y * 256
-							if (tile_screen_x > -256 and 
-								tile_screen_x < Width and
-								tile_screen_y > -256 and 
-								tile_screen_y < Height):
+							if (-256 < tile_screen_x < win_w and 
+								-256 < tile_screen_y < win_h):
 								win.blit(biome_texture, (tile_screen_x, tile_screen_y))
-					if Settings["Display"]["Display chunk boundaries"]:
-						pygame.draw.rect(win, menu_color_medium, (bounds["x1"] - self.game.player.x + Width // 2, self.game.player.y - bounds["y2"] + Height // 2 + 256, 2048, 2048), 5)
-					if chunk.transition_image is not None:
-						win.blit(chunk.transition_image, (bounds["x1"] - self.game.player.x + Width // 2, self.game.player.y - bounds["y2"] + Height // 2 + 256))
 
+					if Settings["Display"]["Display chunk boundaries"]:
+						pygame.draw.rect(win, menu_color_medium, (bounds["x1"] - self.game.player.x + half_w, self.game.player.y - bounds["y2"] + half_h + 256, 2048, 2048), 5)
+					if chunk.transition_image is not None:
+						win.blit(chunk.transition_image, (bounds["x1"] - self.game.player.x + half_w, self.game.player.y - bounds["y2"] + half_h + 256))
 

@@ -1,5 +1,4 @@
 from random import setstate
-
 import pygame
 import sys
 from Assets import load, Screensaver2
@@ -8,6 +7,18 @@ from Functions import win_lighten, win_darken, win_fill, get_build_number, text,
 from Globals import path, clock
 from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, win, Width, Height
 from Classes import Button
+
+win_w, win_h = win.get_size()
+img_w, img_h = Screensaver2.get_size()
+
+# Масштабируем так, чтобы перекрыть и ширину, и высоту без искажения пропорций
+scale = max(win_w / img_w, win_h / img_h)
+bg_w, bg_h = int(img_w * scale), int(img_h * scale)
+scaled_bg = pygame.transform.scale(Screensaver2, (bg_w, bg_h))
+
+# Центрируем, чтобы обрезка шла равномерно по краям
+bg_x = (win_w - bg_w) // 2
+bg_y = (win_h - bg_h) // 2
 
 class MainMenu():
 
@@ -52,7 +63,7 @@ class MainMenu():
 						next_screen = self.game.worlds_menu.worlds_menu
 					if event.key == hot_keys["Close"]:
 						more_menu_open = False
-			win.blit(Screensaver2, (0, 0))
+			win.blit(scaled_bg, (0, 0))
 
 			if not more_menu_open:
 				self.play_button.main()
