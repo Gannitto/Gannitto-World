@@ -48,6 +48,14 @@ try:
 	def toggle_android_keyboard(show: bool):
 		if not ANDROID:
 			return
+
+		_text_watcher = None
+
+		def _on_android_backspace():
+			# Постим событие нажатия BACKSPACE в очередь Pygame, чтобы всё работало штатно
+			event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_BACKSPACE, mod=0, unicode="")
+			pygame.event.post(event)
+
 		def _toggle():
 			global _dummy_edit_text
 			try:
@@ -58,17 +66,21 @@ try:
 				if show:
 					if _dummy_edit_text is None:
 						_dummy_edit_text = EditText(activity)
-						# Делаем поле невидимым (1x1 пиксель, прозрачное)
 						_dummy_edit_text.setAlpha(0.0)
 						params = ViewGroupLayoutParams(1, 1)
 						activity.addContentView(_dummy_edit_text, params)
+						
+						global _text_watcher
+						_text_watcher = DummyTextWatcher(_on_android_backspace)
+						_dummy_edit_text.addTextChangedListener(_text_watcher)
 
-					_dummy_edit_text.setText("  ")
-					_dummy_edit_text.setSelection(2)
-					_dummy_edit_text.setFocusable(True)
-					_dummy_edit_text.setFocusableInTouchMode(True)
-					_dummy_edit_text.requestFocus()
-					imm.showSoftInput(_dummy_edit_text, InputMethodManager.SHOW_FORCED)
+					if _text_watcher:
+						_text_watcher.ignore_change = True
+					_dummy_edit_text.setText("aaaaaaaaaa")
+					_dummy_edit_text.setSelection(10)
+					if _text_watcher:
+						_text_watcher.ignore_change = False
+
 				else:
 					if _dummy_edit_text is not None:
 						imm.hideSoftInputFromWindow(_dummy_edit_text.getWindowToken(), 0)
@@ -82,6 +94,42 @@ try:
 				print("Keyboard toggle error:", e)
 
 		PythonActivity.mActivity.runOnUiThread(Runnable(_toggle))
+	TextWatcher = autoclass("android.text.TextWatcher")
+
+	class DummyTextWatcher(PythonJavaClass):
+		__javainterfaces__ = ["android/text/TextWatcher"]
+
+		def __init__(self, on_backspace_callback):
+			super().__init__()
+			self.on_backspace = on_backspace_callback
+			self.ignore_change = False
+
+		@java_method("(Ljava/lang/CharSequence;III)V")
+		def beforeTextChanged(self, s, start, count, after):
+			pass
+
+		@java_method("(Ljava/lang/CharSequence;III)V")
+		def onTextChanged(self, s, start, before, count):
+			if self.ignore_change:
+				return
+			# Если символов стало меньше (before > count) — значит нажали Backspace!
+			if before > count:
+				diff = before - count
+				for _ in range(diff):
+					self.on_backspace()
+
+		@java_method("(Landroid/text/Editable;)V")
+		def afterTextChanged(self, s):
+			if self.ignore_change:
+				return
+			# Если буфер почти опустел, молча возвращаем туда символы-заглушки
+			if s.length() < 5:
+				self.ignore_change = True
+				try:
+					s.replace(0, s.length(), "aaaaaaaaaa")
+					_dummy_edit_text.setSelection(10)
+				finally:
+					self.ignore_change = False
 
 except Exception as e:
 	ANDROID = False
