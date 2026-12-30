@@ -7,7 +7,7 @@ class UISystem:
 
 	def __init__(self):
 
-		self.create_elements()
+		self.load_elements()
 		self.bias = 0
 		self.max_bias = 0
 		self.scroller = TouchScroller()
@@ -27,7 +27,7 @@ class UISystem:
 		self.target_bias = 0.0
 		self._cards_cache = {}
 
-	def load_page(self, menu, section, extra_buttons=None, default_col=1):
+	def load_page(self, menu, section, extra_buttons=None, default_col=1, set_positions=True):
 		"""
 		extra_buttons: список/словарь кнопок для навигации (например, menu.buttons.values() 
 					   или кнопки главного меню).
@@ -40,7 +40,7 @@ class UISystem:
 		self.scroller.is_dragging = False
 		self.scroller.is_touching = False
 		
-		if section in self.elements:
+		if section in self.elements and set_positions:
 			self.max_bias = self.set_positions(section)
 			self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
 			content_elements = self.elements[section]
@@ -88,9 +88,13 @@ class UISystem:
 		base_rect = el.get_focus_rect()
 		return base_rect.inflate(10, 10)
 
-	def create_elements(self):
+	def load_elements(self):
 
 		self.elements = {
+
+			"Main menu": [],
+
+			"Worlds menu": [],
 
 			"Help": [],
 

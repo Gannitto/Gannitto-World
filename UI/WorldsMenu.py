@@ -45,6 +45,9 @@ class WorldsMenu():
 		if len(self.inside_folders) == 0:
 			return self.world_name_input
 
+		self.menu_buttons = (self.create_new_world_button, self.connect_to_host_button, self.single_player_button, self.multiplayer_button)
+		ui_system.load_page(self, section="Worlds menu", extra_buttons=self.menu_buttons, default_col=0)
+
 		while True:
 
 			mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -133,6 +136,9 @@ class WorldsMenu():
 					self.game.multiplayer = True
 				self.create_new_world_button.main()
 			
+			ui_system.handle_events(events, mouse_x, mouse_y, release, section="Worlds menu")
+			ui_system.draw(section="Worlds menu", show_settings_lines=False)
+
 			self.input_system.handle_input(events)
 			if self.game.alt_pressed: draw_key("ESC", 44, 108)
 			

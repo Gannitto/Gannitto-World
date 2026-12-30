@@ -37,7 +37,7 @@ class CharactersMenu():
 
 		page = 1
 		next_screen = None
-		ui_system.load_page(self, "Characters")
+		ui_system.load_page(self, "Characters", extra_buttons=list(self.buttons.values()))
 		
 		class Character():
 
@@ -142,7 +142,7 @@ class CharactersMenu():
 	def Pets(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Pets")
+		ui_system.load_page(self, "Pets", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			

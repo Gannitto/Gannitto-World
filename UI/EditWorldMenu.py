@@ -59,6 +59,9 @@ class EditWorldMenu():
 		if create_world:
 			self.game.world.chunk_manager.generator.seed = random.randint(0, 2**31 - 1)
 			self.game.world.chunk_manager.update_seed()
+
+		ui_system.load_page(self, section="World settings", extra_buttons=self.buttons.values(), default_col=0, set_positions=False)
+
 		while True:
 			
 			mouse_x, mouse_y = pygame.mouse.get_pos()
@@ -111,9 +114,6 @@ class EditWorldMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 			
 			self.bg.draw(win)
-			ui_system.handle_events(events, mouse_x, mouse_y, release, "World settings")
-			ui_system.draw("World settings", show_settings_lines=False)
-
 			win.blit(bigTextInfo.render("x", True, menu_color_medium), (Width - 50, 15))
 			
 			if Width - 50 < mouse_x < Width - 20 and 15 < mouse_y < 45:
@@ -139,6 +139,9 @@ class EditWorldMenu():
 
 			win.blit(load(path + "Images/Modes/" + self.game.difficulty + ".png", 548, 274), (232, 200))
 			
+			ui_system.handle_events(events, mouse_x, mouse_y, release, "World settings")
+			ui_system.draw("World settings", show_settings_lines=False)
+
 			if create_world:
 				
 			

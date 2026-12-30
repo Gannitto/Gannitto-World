@@ -7,6 +7,9 @@ from Functions import win_lighten, win_darken, win_fill, get_build_number, text,
 from Globals import path, clock
 from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, win, Width, Height
 from Classes import Button
+from UI.UISystem import UISystem
+
+ui_system = UISystem()
 
 win_w, win_h = win.get_size()
 img_w, img_h = Screensaver2.get_size()
@@ -30,9 +33,15 @@ class MainMenu():
 
 		self.play_button = Button(Width / 2, Height / 2 - 150, alignment=True, info="Подсказка: вы можете нажать enter, чтобы сразу начать игру.", text=t("Button name Play"), scale=8)
 		self.settings_button = Button(Width / 2, Height / 2, alignment=True, text=t("Button name Settings"), scale=8)
-		self.change_a_character_button = Button(Width / 2, Height / 2 + 150, alignment=True, text=t("Button name Character selection"), scale=8)
+		self.characters_button = Button(Width / 2, Height / 2 + 150, alignment=True, text=t("Button name Character selection"), scale=8)
+		self.more_button = Button(Width - 140, Height - 80, name="More", scale=64)
+		self.discord_button = Button(Width - 70, Height - 80, load(path + "Images/Discord icon.png", 64), load(path + "Images/Discord icon 2.png", 64))
+
+		self.menu_buttons = (self.play_button, self.settings_button, self.characters_button, self.more_button, self.discord_button)
+		ui_system.load_page(self, section="Main menu", extra_buttons=self.menu_buttons, default_col=0)
 
 	def main_menu(self):
+
 		build_num = get_build_number()
 		if build_num:
 			version = f"ª Gannitto World Version Beta 1.0 (Build {str(build_num)})"
@@ -59,8 +68,6 @@ class MainMenu():
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
 					release = True
 				elif event.type == pygame.KEYUP:
-					if event.key == pygame.K_RETURN:
-						next_screen = self.game.worlds_menu.worlds_menu
 					if event.key == hot_keys["Close"]:
 						more_menu_open = False
 			win.blit(scaled_bg, (0, 0))
@@ -72,14 +79,14 @@ class MainMenu():
 				self.settings_button.main()
 				if self.settings_button.is_released:
 					next_screen = self.game.settings_menu.Help
-				self.change_a_character_button.main()
-				if self.change_a_character_button.is_released:
+				self.characters_button.main()
+				if self.characters_button.is_released:
 					next_screen = self.game.characters_menu.Characters
 			
 			text(version, 5, Height - 30, (255, 255, 255))
+			self.discord_button.main()
 
-			win.blit(load(path + "Images/Discord logo.png", 108, 81), (Width - 90, Height - 80))
-			if mouse_x > Width - 70 and mouse_y > Height - 80:
+			if self.discord_button.is_released:
 				win_fill()
 				if click[0]:
 					import webbrowser
@@ -87,25 +94,21 @@ class MainMenu():
 					del webbrowser
 					break
 				
-			if Width - 140 < mouse_x < Width - 76 and Height - 70 < mouse_y < Height - 6:
-				win.blit(pygame.transform.scale(load(path + "Images/Buttons/More 2.png"), 64), (Width - 140, Height - 70))
-
-				if release:
-					more_menu_open = not more_menu_open
-					
-			else:
-				win.blit(load(path + "Images/Buttons/More.png", 64), (Width - 140, Height - 70))
+			ui_system.handle_events(events, mouse_x, mouse_y, release, section="Main menu")
+			ui_system.draw(section="Main menu", show_settings_lines=False)
+			
+			self.more_button.main()
+			if self.more_button.is_released:
+				more_menu_open = not more_menu_open
 
 			if more_menu_open:
 				
-				pygame.draw.rect(win, menu_color_light, (100, 100, Width - 200, Height - 200))
-				pygame.draw.rect(win, menu_color_dark, (100, 100, Width - 200, Height - 200), 10)
-				pygame.draw.rect(win, menu_color_medium, (110, 110, Width - 220, Height - 220), 10)
+				ui_system.draw_card((100, 100, Width - 200, Height - 200), border_radius=5)
 				
 				win.blit(load(path + "Images/Telegram logo.png", 100), (200, Height // 2 + 50))
 				text("Telegram\n@Gannitto", 250, Height // 2 + 180, menu_color_medium, alignment=True)
 				
-				win.blit(load(path + "Images/Discord logo.png", 200, 150), (Width // 2 - 100, Height // 2 + 30))
+				win.blit(load(path + "Images/Discord icon.png", 128), (Width // 2 - 64, Height // 2))
 				text("Discord\nGannitto#0694", Width // 2, Height // 2 + 180, menu_color_medium, alignment=True)
 				
 				win.blit(load(path + "Images/Gmail logo.png", 100, 100), (Width - 300, Height // 2 + 50))
