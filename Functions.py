@@ -17,6 +17,7 @@ from Translator import t
 from Sound import play_sound
 from Globals import path, clock
 from Config import Settings, text_color, bigTextInfo, win, Width, Height
+from Assets import mouse_click_images
 from Cache import load
 
 changed_language = "Russian"
@@ -389,14 +390,6 @@ def show_error_window(error_message: str):
 		if running == False:
 			pygame.quit()
 			sys.exit()
-
-mouse_click_images = (
-	 load(path + "Images/Mouse click 1.png", 128),
-	 load(path + "Images/Mouse click 2.png", 128),
-	 load(path + "Images/Mouse click 3.png", 128),
-	 load(path + "Images/Mouse click 4.png", 128),
-	 load(path + "Images/Mouse click 5.png", 128)
-	 )
 
 mouse_click_image = None
 mouse_click_timer = None

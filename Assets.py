@@ -215,3 +215,7 @@ select_images = {
 	(64, 64): load(path + "Images/Select/64x64.png", 64)
 }
 
+mouse_click_images = load_textures(path + "Images/Mouse click/", 5, 128)
+for num, image in enumerate(mouse_click_images):
+	image.set_alpha(255 - (num * 255) // 5)
+
