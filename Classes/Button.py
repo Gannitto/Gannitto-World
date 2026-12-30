@@ -87,14 +87,37 @@ class Button:
 		self.hovered = False
 		self.is_pressed = False
 		self.is_released = False
+		self.is_activated = False
 		self.last_trigger_time = 0
+		self.sub_index = 0
 
 		# Параметры анимации
 		self.hover_progress = 0.0
 		self.press_progress = 0.0
 		self.hover_shift_x = hover_shift_x
 		self.last_time = pygame.time.get_ticks()
-	
+		self.click_anim_timer = 0.0
+
+	def get_sub_count(self) -> int:
+		return 1
+
+	def get_focus_rect(self) -> pygame.Rect:
+		if self.alignment:
+			return pygame.Rect(self.x - self.w / 2, self.y - self.h / 2, self.w, self.h)
+		return pygame.Rect(self.x, self.y, self.w, self.h)
+
+	def activate(self):
+		if not self.on:
+			return
+		if self.sound:
+			play_sound("Button click")
+		vibrate()
+		self.is_released = True
+		self.is_activated = True
+		self.click_anim_timer = 0.18
+		if self.action is not None:
+			self.action()
+
 	def main(self, action=None, dt: float=None):
 
 		"""Главная функция кнопки"""
@@ -104,6 +127,8 @@ class Button:
 			dt = (now - self.last_time) / 1000.0
 		self.last_time = now
 		dt = min(dt, 0.1) # Защита от скачков при лагах
+		if self.click_anim_timer > 0:
+			self.click_anim_timer = max(0.0, self.click_anim_timer - dt)
 
 		if not self.on:
 			self.image = self.image2
@@ -113,7 +138,12 @@ class Button:
 
 		mouse_x, mouse_y = pygame.mouse.get_pos()
 		click = pygame.mouse.get_pressed()
+
 		self.is_released = False
+		# Если кнопка была активирована, то на 1 тик она становится нажатой, чтобы выполнилось дейтсвие в условии button.is_released
+		if self.is_activated:
+			self.is_activated = False
+			self.is_released = True
 		
 		# Логика всплывающей подсказки (без изменений)
 		if self.info_back:
@@ -162,6 +192,7 @@ class Button:
 				play_sound("Button click")
 			vibrate()
 			self.is_released = True
+			self.click_anim_timer = 0.18
 
 			if self.action is not None:
 				self.action()
@@ -171,11 +202,12 @@ class Button:
 			self.is_pressed = False
 
 		# Обновление анимаций
-		anim_enabled = Settings["Interface"]["UI animations"]
-		target_hover = 1.0 if self.hovered else 0.0
-		target_press = 1.0 if (self.hovered and click[0]) else 0.0
 
-		if anim_enabled:
+		is_animating_click = self.click_anim_timer > 0
+		target_hover = 1.0 if (self.hovered or is_animating_click) else 0.0
+		target_press = 1.0 if ((self.hovered and click[0]) or self.click_anim_timer > 0.09) else 0.0
+
+		if Settings["Interface"]["UI animations"]:
 			speed = 14.0
 			self.hover_progress += (target_hover - self.hover_progress) * min(1.0, speed * dt)
 			self.press_progress += (target_press - self.press_progress) * min(1.0, 22.0 * dt)

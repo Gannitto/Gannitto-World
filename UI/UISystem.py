@@ -7,13 +7,18 @@ class UISystem:
 
 	def __init__(self):
 
-		# Создаем все элементы интерфейса
 		self.create_elements()
 		self.bias = 0
 		self.max_bias = 0
 		self.scroller = TouchScroller()
 		self.indent_x = 10
+		
+		# Навигация: [колонка, индекс_в_колонке, под_индекс_внутри_элемента]
+		self.nav_col = 1		  # 0 = левая панель (разделы), 1 = контент
 		self.focused_index = 0
+		self.sub_index = 0
+		self.nav_columns = [[], []] # [список_кнопок_слева, список_элементов_справа]
+		
 		self.last_focus_time = 0
 		self.focus_timeout = 5
 		self.show_focus = False
@@ -21,7 +26,68 @@ class UISystem:
 		self.focus_rect = None
 		self.target_bias = 0.0
 		self._cards_cache = {}
+
+	def load_page(self, menu, section, extra_buttons=None, default_col=1):
+		"""
+		extra_buttons: список/словарь кнопок для навигации (например, menu.buttons.values() 
+					   или кнопки главного меню).
+		default_col: с какой колонки начинать (0 - левая панель, 1 - основной контент).
+		"""
+		self.indent_x = getattr(menu, "indent_x", 10)
+		self.bias = 0.0
+		self.target_bias = 0.0
+		self.scroller.velocity = 0.0
+		self.scroller.is_dragging = False
+		self.scroller.is_touching = False
 		
+		if section in self.elements:
+			self.max_bias = self.set_positions(section)
+			self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
+			content_elements = self.elements[section]
+		else:
+			self.max_bias = 0
+			content_elements = []
+
+		left_col = list(extra_buttons) if extra_buttons else []
+		self.nav_columns = [left_col, content_elements]
+
+		# Если контент пустой (например, вкладки Help или Keys), фокус идёт на левую колонку
+		if not content_elements and left_col:
+			self.nav_col = 0
+		elif not left_col:
+			self.nav_col = 1
+		else:
+			self.nav_col = default_col
+
+		self.focused_index = 0
+		self.sub_index = 0
+		self._sync_sub_index()
+		self.show_focus = False
+		self.focus_rect = None
+
+	def _get_current_list(self):
+		return self.nav_columns[self.nav_col]
+
+	def _get_current_element(self):
+		lst = self._get_current_list()
+		if not lst or self.focused_index >= len(lst):
+			return None
+		return lst[self.focused_index]
+
+	def _sync_sub_index(self):
+		el = self._get_current_element()
+		if el:
+			max_sub = el.get_sub_count() - 1
+			self.sub_index = max(0, min(self.sub_index, max_sub))
+			el.sub_index = self.sub_index
+
+	def _get_target_focus_rect(self, section):
+		el = self._get_current_element()
+		if not el:
+			return None
+		base_rect = el.get_focus_rect()
+		return base_rect.inflate(10, 10)
+
 	def create_elements(self):
 
 		self.elements = {
@@ -330,25 +396,6 @@ class UISystem:
 			]
 		}
 
-	def load_page(self, menu, section):
-		self.indent_x = getattr(menu, "indent_x", 10)
-		self.bias = 0.0
-		self.target_bias = 0.0
-		self.scroller.velocity = 0.0
-		self.scroller.is_dragging = False
-		self.scroller.is_touching = False
-		self.max_bias = self.set_positions(section)
-		self.max_bias = -max(0, (50 + self.max_bias + 80) - Height)
-		self._update_focus_flags(section)
-		self.show_focus = False
-
-	def _update_focus_flags(self, section):
-		self.show_focus = True
-		self.last_focus_time = time.time()
-		elements = self.elements[section]
-		for i, el in enumerate(elements):
-			el.is_focused = (i == self.focused_index)
-
 	def update_bias(self, y):
 		self.target_bias = max(min(self.target_bias + y * Settings["Game"]["Mouse wheel sensitivity"], 0), self.max_bias)
 
@@ -380,17 +427,18 @@ class UISystem:
 		return y
 	
 	def handle_events(self, events, mouse_x, mouse_y, release, section):
-		current_elements = self.elements[section]
-		if not current_elements:
-			return
-
-		is_typing = any(getattr(el, "is_active", False) and not isinstance(el, DropdownList) for el in current_elements)
+		current_elements = self.elements.get(section, [])
+		
+		# Проверка, не печатает ли пользователь сейчас
+		is_typing = any(
+			getattr(el, "is_active", False) and not isinstance(el, DropdownList) 
+			for el in current_elements
+		)
 
 		for element in current_elements:
 			if hasattr(element, "handle_keyboard"):
 				element.handle_keyboard(events)
 
-		# Свайп обновляет target_bias
 		self.target_bias, need_to_update = self.scroller.handle_events(events, self.target_bias, self.max_bias)
 		if need_to_update and not Settings["Interface"]["UI animations"]:
 			self.bias = self.target_bias
@@ -398,16 +446,60 @@ class UISystem:
 
 		for event in events:
 			if event.type == pygame.KEYDOWN and not is_typing:
-				if event.key in (pygame.K_DOWN, pygame.K_j):
-					self.focused_index = (self.focused_index + 1) % len(current_elements)
+				lst = self._get_current_list()
+				el = self._get_current_element()
+
+				# ВНИЗ (J / Down)
+				if event.key in (pygame.K_DOWN, pygame.K_j) and lst:
+					self.focused_index = (self.focused_index + 1) % len(lst)
+					self._sync_sub_index()
 					self._update_focus_flags(section)
-					self._ensure_visible(section)
-				elif event.key in (pygame.K_UP, pygame.K_k):
-					self.focused_index = (self.focused_index - 1) % len(current_elements)
+					if self.nav_col == 1:
+						self._ensure_visible(section)
+
+				# ВВЕРХ (K / Up)
+				elif event.key in (pygame.K_UP, pygame.K_k) and lst:
+					self.focused_index = (self.focused_index - 1) % len(lst)
+					self._sync_sub_index()
 					self._update_focus_flags(section)
-					self._ensure_visible(section)
-				elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-					current_elements[self.focused_index].activate()
+					if self.nav_col == 1:
+						self._ensure_visible(section)
+
+				# ВПРАВО (L / Right)
+				elif event.key in (pygame.K_RIGHT, pygame.K_l):
+					if self.nav_col == 0 and self.nav_columns[1]:
+						self.nav_col = 1
+						self.focused_index = min(self.focused_index, len(self.nav_columns[1]) - 1)
+						self.sub_index = 0
+						self._sync_sub_index()
+						self._update_focus_flags(section)
+						self._ensure_visible(section)
+					elif el and self.sub_index < el.get_sub_count() - 1:
+						self.sub_index += 1
+						self._sync_sub_index()
+						self._update_focus_flags(section)
+
+				# ВЛЕВО (H / Left)
+				elif event.key in (pygame.K_LEFT, pygame.K_h):
+					if el and self.sub_index > 0:
+						self.sub_index -= 1
+						self._sync_sub_index()
+						self._update_focus_flags(section)
+					elif self.nav_col == 1 and self.nav_columns[0]:
+						self.nav_col = 0
+						self.focused_index = min(self.focused_index, len(self.nav_columns[0]) - 1)
+						self.sub_index = 0
+						self._sync_sub_index()
+						self._update_focus_flags(section)
+
+				# АКТИВАЦИЯ (Enter / Space)
+				elif event.key in (pygame.K_RETURN, pygame.K_SPACE) and el:
+					if hasattr(el, "rects"):
+						el.activate(self.sub_index)
+					else:
+						el.activate()
+					break
+
 			if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
 				if self.scroller.can_click():
 					for element in current_elements:
@@ -422,27 +514,13 @@ class UISystem:
 			self.target_bias += 120 - el.y
 		self.target_bias = max(self.max_bias, min(0, self.target_bias))
 
-	def _get_target_focus_rect(self, section):
-
-		"""Возвращает целевой прямоугольник вокруг выбранного элемента."""
-
-		elements = self.elements[section]
-		if not elements or self.focused_index >= len(elements):
-			return None
-		el = elements[self.focused_index]
-		base_rect = el.get_focus_rect() if hasattr(el, "get_focus_rect") else el.rect
-		return base_rect.inflate(10, 10)
-
 	def _update_focus_flags(self, section):
-		was_shown = self.show_focus
 		self.show_focus = True
 		self.last_focus_time = time.time()
-		
-		target = self._get_target_focus_rect(section)
-		# Если рамка только появилась (до этого была скрыта), ставим её сразу без перелёта из угла
-		if target and (not was_shown or self.focus_rect is None):
-			self.focus_rect = [float(target.x), float(target.y), float(target.width), float(target.height)]
-	
+		elements = self.elements[section]
+		for i, el in enumerate(elements):
+			el.is_focused = (i == self.focused_index)
+
 	def draw_card(self, rect, border_radius=0):
 		
 		card = (rect, border_radius)
@@ -487,7 +565,12 @@ class UISystem:
 				continue
 			element.draw(show_focus=False)
 
-		if self.show_focus and self.elements[section]:
+		if show_settings_lines:
+			self.show_scrollbar()
+			result = self.show_settings_elements(menu, section)
+			if result: return result
+
+		if self.show_focus:
 			target = self._get_target_focus_rect(section)
 			if target:
 				if self.focus_rect is None or not anim_enabled:
@@ -505,12 +588,7 @@ class UISystem:
 					round(self.focus_rect[2]),
 					round(self.focus_rect[3])
 				)
-				pygame.draw.rect(win, menu_color_dark, draw_r, 3, border_radius=5)
-
-		if show_settings_lines:
-			self.show_scrollbar()
-			result = self.show_settings_elements(menu, section)
-			if result: return result
+				pygame.draw.rect(win, menu_color_light, draw_r, 3, border_radius=5)
 
 	def show_settings_elements(self, menu, section):
 		

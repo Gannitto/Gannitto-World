@@ -150,7 +150,7 @@ class InputSystem:
 				 arrow_up_callback=None,
 				 arrow_down_callback=None
 				 ):
-
+		
 		self.input_text = ""
 		self.inputting = True
 		self.input_name = input_name
@@ -176,6 +176,9 @@ class InputSystem:
 		self.tab_callback = tab_callback
 		self.arrow_up_callback = arrow_up_callback
 		self.arrow_down_callback = arrow_down_callback
+
+		self.holding_key = None
+		self.key_timer = 0
 
 		pygame.key.start_text_input()
 		if ANDROID:
@@ -214,6 +217,9 @@ class InputSystem:
 		self.tab_callback = None
 		self.arrow_up_callback = None
 		self.arrow_down_callback = None
+
+		self.holding_key = None
+		self.key_timer = 0
 
 		try:
 			pygame.key.stop_text_input()

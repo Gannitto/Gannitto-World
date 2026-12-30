@@ -40,6 +40,15 @@ class UIElement:
 		self.is_focused = False
 		self.last_time = pygame.time.get_ticks()
 		self.shake_timer = 0.0
+		self.sub_index = 0
+
+	def get_sub_count(self) -> int:
+		"""Сколько горизонтальных слотов внутри элемента."""
+		return 1
+
+	def get_focus_rect(self) -> pygame.Rect:
+		"""Возвращает прямоугольник текущего активного слота."""
+		return self.rect
 
 	def _get_dt(self) -> float:
 		now = pygame.time.get_ticks()
@@ -166,7 +175,7 @@ class InputField(UIElement):
 		win.blit(self.label_surface, (self.x, self.y + 10))
 
 		border_color = self.color
-		if self.is_active and Settings["Display"]["UI animations"]:
+		if self.is_active and Settings["Interface"]["UI animations"]:
 			pulse = (math.sin(time.time() * 6.0) + 1.0) * 0.5
 			border_color = _lerp_color(self.color, menu_color_dark, 0.3 + pulse * 0.7)
 		elif self.is_active:
@@ -200,7 +209,7 @@ class InputField(UIElement):
 			self.is_active = not self.is_active
 			if self.is_active:
 				self.input_text = str(self.get_value())
-				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Display"]["Big font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
+				input_system.start_input(self.label + " Input Field", self.x + self.label_width + 10, self.y + 10, text_size=Settings["Interface"]["Big font size"], only_numbers = not self.can_write_text, max_len=self.max_len, input_text=str(self.get_value()))
 			else:
 				input_system.stop_input()
 				self.input_text = input_system.last_text
@@ -378,6 +387,13 @@ class ColorInputField(UIElement):
 		pygame.Rect(self.x + self.label_width + self.width + 10, self.y, self.width, 71),
 		pygame.Rect(self.x + self.label_width + self.width * 2 + 20, self.y, self.width, 71)
 		)
+	def get_sub_count(self) -> int:
+		return 3
+
+	def get_focus_rect(self) -> pygame.Rect:
+		# Защита от выхода за границы, если переключились с другого элемента
+		idx = min(self.sub_index, 2)
+		return self.rects[idx]
 
 	def draw(self, show_focus=False):
 
@@ -433,7 +449,12 @@ class ColorInputField(UIElement):
 						except ValueError:
 							self.trigger_shake()
 							return True
+
 		return False
+
+	def activate(self, num=0):
+		cx, cy = self.rects[num].center
+		self.handle_click(cx, cy, release=True)
 
 	def handle_keyboard(self, events):
 

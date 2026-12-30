@@ -61,18 +61,23 @@ class SettingsMenu():
 	def Help(self):
 		
 		next_screen = None
-		ui_system.load_page(self, "Help")
+		ui_system.load_page(self, "Help", extra_buttons=list(self.buttons.values()))
 
 		while True:
 
 			self.game.mouse_x, self.game.mouse_y = pygame.mouse.get_pos()
+			release = False
+			events = pygame.event.get()
+			self.game.mobile_control.handle_events(events)
 			dt = clock.tick(self.game.max_fps) / 1000.0
 
-			for event in pygame.event.get():
+			for event in events:
 				if event.type == pygame.QUIT:
 					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
+				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+					release = True
 				if event.type == pygame.KEYUP:
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
@@ -85,7 +90,8 @@ class SettingsMenu():
 
 			result = ui_system.draw("Help", menu=self)
 			if result:
-				return result 
+				return result
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Display")
 
 			self.back_button.main()
 			self.show_reset_settings()
@@ -168,8 +174,7 @@ class SettingsMenu():
 	def Display(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Display")
-
+		ui_system.load_page(self, "Display", extra_buttons=list(self.buttons.values()))
 
 		if self.Settings["Debug"]["Profiling"]:
 			import cProfile
@@ -260,7 +265,7 @@ class SettingsMenu():
 	def Interface(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Interface")
+		ui_system.load_page(self, "Interface", extra_buttons=list(self.buttons.values()))
 
 
 		while True:
@@ -322,7 +327,7 @@ class SettingsMenu():
 	def Languages(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Languages")
+		ui_system.load_page(self, "Languages", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -385,7 +390,7 @@ class SettingsMenu():
 	def User(self):
 
 		next_screen = None
-		ui_system.load_page(self, "User")
+		ui_system.load_page(self, "User", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -449,7 +454,7 @@ class SettingsMenu():
 	def Debug(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Debug")
+		ui_system.load_page(self, "Debug", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -512,7 +517,7 @@ class SettingsMenu():
 	def Sound(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Sound")
+		ui_system.load_page(self, "Sound", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -580,7 +585,7 @@ class SettingsMenu():
 	def Statistics(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Statistics")
+		ui_system.load_page(self, "Statistics", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -618,6 +623,7 @@ class SettingsMenu():
 			result = ui_system.draw("Statistics", menu=self)
 			if result:
 				return result 
+			ui_system.handle_events(events, self.game.mouse_x, self.game.mouse_y, release, "Sound")
 			
 			self.back_button.main()
 			self.show_reset_settings()
@@ -642,7 +648,7 @@ class SettingsMenu():
 	def Keys(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Keys")
+		ui_system.load_page(self, "Keys", extra_buttons=list(self.buttons.values()))
 
 		changed_key = ""
 		looked_key = None
@@ -897,7 +903,7 @@ class SettingsMenu():
 	def Game(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Game")
+		ui_system.load_page(self, "Game", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
@@ -960,7 +966,7 @@ class SettingsMenu():
 	def Color(self):
 
 		next_screen = None
-		ui_system.load_page(self, "Color")
+		ui_system.load_page(self, "Color", extra_buttons=list(self.buttons.values()))
 
 		while True:
 			
