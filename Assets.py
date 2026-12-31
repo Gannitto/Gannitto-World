@@ -102,7 +102,7 @@ cave_texture = load(path + "Images/Objects/Cave.png", 128)
 drop_texture = load(path + "Images/Objects/Drop.png", 64)
 no_file_texture = load(path + "Images/No-file texture.png", 64, convert_alpha=False)
 
-Screensaver2 = load(path + "Images/Screensavers/Screensaver 2.png", convert_alpha=False)
+Screensaver2 = load(path + "Images/Screensavers/Bg.png", convert_alpha=False)
 
 farmland_image = load(path + "Images/Objects/Farmland.png", 128)
 wet_texture = load(path + "Images/Objects/Wet.png", 128)
