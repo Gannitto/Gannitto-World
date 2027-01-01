@@ -1,7 +1,7 @@
 import pygame
 import copy
 import Saver
-from Globals import default_settings, default_hot_keys, default_statistics, path
+from Globals import default_settings, default_hot_keys, default_statistics, path, saves_path
 
 def merge_defaults(loaded, defaults):
     """Добавляет отсутствующие ключи из defaults в loaded (включая вложенные словари)."""
@@ -36,9 +36,9 @@ def load_and_sync(filepath, default_data):
         return data
 
 # Загрузка и синхронизация всех трех файлов
-Settings = load_and_sync(path + "Saves/Settings/Settings.save", default_settings)
-hot_keys = load_and_sync(path + "Saves/Settings/Hot keys.save", default_hot_keys)
-statistics = load_and_sync(path + "Saves/Settings/Statistics.save", default_statistics)
+Settings = load_and_sync(saves_path + "Settings/Settings.save", default_settings)
+hot_keys = load_and_sync(saves_path + "Settings/Hot keys.save", default_hot_keys)
+statistics = load_and_sync(saves_path + "Settings/Statistics.save", default_statistics)
 
 text_color = Settings["Color"]["Text color"]
 menu_color_light = Settings["Color"]["Menu color light"]

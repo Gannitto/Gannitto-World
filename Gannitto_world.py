@@ -27,7 +27,7 @@ from TooltipSystem import TooltipSystem
 from ModLoader import ModLoader
 from Updater import Updater
 from Assets import cave_texture, biome_textures, Inventory_slot, sign_images, tile_types
-from Globals import path, clock, colors
+from Globals import path, saves_path, clock, colors
 from Config import Settings, hot_keys, text_color, slot_size, textInfo, bigTextInfo, win, Width, Height
 from UI import SettingsMenu, CharactersMenu, WorldsMenu, EditWorldMenu, MultiplayerSettingsMenu, MainMenu, RadialMenu, draw_panel
 from Classes import Player, World, Object, Particle, Slime, Spider, Ron, update_ceilings_collapse
@@ -74,7 +74,7 @@ def save(darken:bool=True, save_world_settings:bool=False):
 	save_world_settings - Сохранять ли настройки мира
 	"""
 
-	Saver.save_objects(path + "Saves/Settings/Statistics.save", game.statistics)
+	Saver.save_objects(saves_path + "Settings/Statistics.save", game.statistics)
 	
 	if game.world_name is not None:
 
@@ -87,24 +87,24 @@ def save(darken:bool=True, save_world_settings:bool=False):
 			# TODO сохранение данных о других игроках
 		else:
 			
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Mobs.save", world.mobs)
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Info.save", [player.x, player.y, Backrooms.InBackrooms, Backrooms.Level, world.current_cave, player.speed, player.HP, ron.x, ron.y, ron.home, ron.inventory, world.chunk_manager.generator.seed, time_system.current_time])
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Inventory.save", inventory.whole_inventory)
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Resources.save", inventory.resources)
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Effects.save", game.effects.effects)
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Mobs.save", world.mobs)
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Info.save", [player.x, player.y, Backrooms.InBackrooms, Backrooms.Level, world.current_cave, player.speed, player.HP, ron.x, ron.y, ron.home, ron.inventory, world.chunk_manager.generator.seed, time_system.current_time])
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Inventory.save", inventory.whole_inventory)
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Resources.save", inventory.resources)
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Effects.save", game.effects.effects)
 
 			new_particles = []
 			particle_count = 1
 			for particle in world.particles:
 				if particle.save_particle:
-					pygame.image.save(particle.image, path + "Saves/Worlds/" + game.world_name +"/Images/Particle " + str(particle_count) + ".png")
-					particle.image_path = path + "Saves/Worlds/" + game.world_name + "/Images/Particle " + str(particle_count) + ".png"
+					pygame.image.save(particle.image, saves_path + "Worlds/" + game.world_name +"/Images/Particle " + str(particle_count) + ".png")
+					particle.image_path = saves_path + "Worlds/" + game.world_name + "/Images/Particle " + str(particle_count) + ".png"
 					particle_count += 1
 					new_particles.append(particle)
-			Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Particles.save", new_particles)
+			Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Particles.save", new_particles)
 			world.chunk_manager.save_all_loaded_chunks()
 
-		if save_world_settings: Saver.save_objects(path + "Saves/Worlds/" + game.world_name + "/Settings.save", [game.difficulty, player.god_mode])
+		if save_world_settings: Saver.save_objects(saves_path + "Worlds/" + game.world_name + "/Settings.save", [game.difficulty, player.god_mode])
 				
 	if darken and Settings["Display"]["Dim screen when turned off"]:
 		win_darken(win)

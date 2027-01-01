@@ -6,7 +6,7 @@ import Saver
 from Translator import t
 from Assets import load
 from Functions import win_darken, win_lighten, win_fill, draw_key
-from Globals import path, clock
+from Globals import path, saves_path, clock
 from Config import hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
 from UI.UISystem import UISystem
@@ -44,7 +44,7 @@ class EditWorldMenu():
 		next_screen = None
 
 		try:
-			self.game.difficulty, self.game.player.god_mode = Saver.load_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save")
+			self.game.difficulty, self.game.player.god_mode = Saver.load_objects(saves_path + "Worlds/" + self.game.world_name + "/Settings.save")
 		except:
 			self.game.difficulty = "norm"
 			self.game.player.god_mode = False
@@ -76,10 +76,10 @@ class EditWorldMenu():
 				if event.type == pygame.QUIT:
 					if not create_world:
 						if self.game.world_name != self.Settings["Edit world"]["World name"]:
-							os.rename(path + "Saves/Worlds/" + self.game.world_name, path + "Worlds/" + self.Settings["Edit world"]["World name"])
+							os.rename(saves_path + "Worlds/" + self.game.world_name, path + "Worlds/" + self.Settings["Edit world"]["World name"])
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
-						Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
+						Saver.save_objects(saves_path + "Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
 					win_darken(win)
 					sys.exit()
 					
@@ -104,10 +104,10 @@ class EditWorldMenu():
 					
 					if event.key == hot_keys["Close"] and not create_world:
 						if self.game.world_name != self.Settings["Edit world"]["World name"]:
-							os.rename(path + "Saves/Worlds/" + self.game.world_name, path + "Worlds/" + self.Settings["Edit world"]["World name"])
+							os.rename(saves_path + "Worlds/" + self.game.world_name, path + "Worlds/" + self.Settings["Edit world"]["World name"])
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
-						Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
+						Saver.save_objects(saves_path + "Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
 						next_screen = self.game.worlds_menu.worlds_menu
 					
 					if event.key == hot_keys["Show keys"]:
@@ -123,10 +123,10 @@ class EditWorldMenu():
 				if pygame.mouse.get_pressed()[0]:
 					
 					if not create_world:
-						os.rename(path + "Saves/Worlds/" + self.game.world_name, path + "Saves/Worlds/" + self.Settings["Edit world"]["World name"])
+						os.rename(saves_path + "Worlds/" + self.game.world_name, saves_path + "Worlds/" + self.Settings["Edit world"]["World name"])
 						self.game.world_name = self.Settings["Edit world"]["World name"]
 						self.game.player.god_mode = self.Settings["Edit world"]["God mode"]
-						Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
+						Saver.save_objects(saves_path + "Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
 					next_screen = self.game.worlds_menu.worlds_menu
 
 			win.blit(bigTextInfo.render(t("Game difficulty:"), True, menu_color_medium), (50, 150))
@@ -192,7 +192,7 @@ class EditWorldMenu():
 						self.yes_button.main()
 						if self.yes_button.is_released:   # Удалить выбранный мир
 							import shutil
-							shutil.rmtree(path + "Saves/Worlds/" + self.game.world_name)
+							shutil.rmtree(saves_path + "Worlds/" + self.game.world_name)
 							del shutil
 							win_darken(win)
 							self.game.does_lighten = False
@@ -211,12 +211,12 @@ class EditWorldMenu():
 
 				if self.copy_world_button.is_released:
 					import shutil
-					dir_name = path + "Saves/Worlds/" + self.game.world_name + t(" - copy")
+					dir_name = saves_path + "Worlds/" + self.game.world_name + t(" - copy")
 					world_num = 1
 					while os.path.isdir(dir_name):
 						world_num += 1
-						dir_name = path + "Saves/Worlds/" + self.game.world_name + t(" - copy") + " (" + str(world_num) + ")"
-					shutil.copytree(path + "Saves/Worlds/" + self.game.world_name, dir_name)
+						dir_name = saves_path + "Worlds/" + self.game.world_name + t(" - copy") + " (" + str(world_num) + ")"
+					shutil.copytree(saves_path + "Worlds/" + self.game.world_name, dir_name)
 					del shutil
 					next_screen = self.game.game_loop if create_world else self.game.worlds_menu.worlds_menu
 							
@@ -226,7 +226,7 @@ class EditWorldMenu():
 			win_fill(alpha=100 - self.Settings["Display"]["Brightness"])   # Если в настройках установлена яркость ниже 100, то экран становится темнее
 			
 			if not create_world:
-				Saver.save_objects(path + "Saves/Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
+				Saver.save_objects(saves_path + "Worlds/" + self.game.world_name + "/Settings.save", [self.game.difficulty, self.game.player.god_mode])
 
 			if next_screen is not None:
 				win_darken(win)

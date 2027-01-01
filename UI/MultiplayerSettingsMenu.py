@@ -4,7 +4,7 @@ import os
 from Multiplayer import NetworkManager
 from Assets import load
 from Functions import win_darken, win_lighten, win_fill, draw_key, animate_click
-from Globals import path, clock
+from Globals import path, saves_path, clock
 from Config import Settings, hot_keys, menu_color_dark, menu_color_light, menu_color_medium, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button, Peer
 from UI.UISystem import UISystem
@@ -95,9 +95,9 @@ class MultiplayerSettingsMenu():
 					else:
 						self.game.net.start_local_host(Settings["Multiplayer"]["Port"])
 				else:
-					if not os.path.exists(path + "Saves/Cache/Multiplayer"):
-						os.mkdir(path + "Saves/Cache/Multiplayer")
-					self.game.world.chunk_manager.save_directory = path + "Saves/Cache/Multiplayer/"
+					if not os.path.exists(saves_path + "Cache/Multiplayer"):
+						os.mkdir(saves_path + "Cache/Multiplayer")
+					self.game.world.chunk_manager.save_directory = saves_path + "Cache/Multiplayer/"
 					if Settings["Multiplayer"]["Connection via the internet"]:
 						self.game.net.connect_to_host(Settings["Multiplayer"]["Host IP"], Settings["Multiplayer"]["Host port"])
 					else:

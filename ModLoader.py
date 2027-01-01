@@ -1,6 +1,6 @@
 import os
 import importlib.util
-from Globals import path
+from Globals import path, saves_path
 
 class ModAPI:
 	def __init__(self, game):
@@ -23,9 +23,9 @@ class ModAPI:
 class ModLoader:
 	def __init__(self, game):
 		self.api = ModAPI(game)
-		if not os.path.exists(path + "Saves/Mods/"):
-			os.mkdir(path + "Saves/Mods/")
-		self.mods_folder = path + "Saves/Mods/"
+		if not os.path.exists(saves_path + "Mods/"):
+			os.mkdir(saves_path + "Mods/")
+		self.mods_folder = saves_path + "Mods/"
 		self.load_mods()
 
 	def load_mods(self):

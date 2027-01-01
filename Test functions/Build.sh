@@ -1,7 +1,7 @@
 cd ~/Projects/
 cp -r Gannitto\ world/files Gannitto_world_build
 cd Gannitto_world_build
-rm -rf doc/ __pycache__/ README.md README.ru.md Saves/ Test\ functions/ .git/
+rm -rf doc/ __pycache__/ README.md README.ru.md Test\ functions/ .git/
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt pyinstaller setuptools
@@ -20,7 +20,6 @@ pyinstaller --clean --noconfirm --onedir --windowed \
   --collect-all vnoise \
   Gannitto_world.py
 cd dist/GannittoWorld
-mkdir _internal/Saves _internal/Saves/Cache _internal/Saves/Mods _internal/Saves/Settings _internal/Saves/Worlds
 cd ..
 mv GannittoWorld ~/Projects/GannittoWorld-Linux
 cd ~/Projects

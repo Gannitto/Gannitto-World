@@ -15,7 +15,7 @@ from PIL import Image
 from ClipboardManager import copy
 from Translator import t
 from Sound import play_sound
-from Globals import path, clock
+from Globals import path, saves_path, clock
 from Config import Settings, text_color, bigTextInfo, win, Width, Height
 from Assets import mouse_click_images
 from Cache import load
@@ -62,7 +62,7 @@ def shadow(
 	if not Settings["Display"]["Shadows"]:
 		return surface
 	
-	cache_path = path + "/Saves/Cache/"
+	cache_path = saves_path + "/Cache/"
 	if not os.path.exists(cache_path):
 		os.mkdir(cache_path)
 	

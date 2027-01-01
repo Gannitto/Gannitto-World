@@ -11,6 +11,35 @@ if getattr(sys, "frozen", False):
 else:
 	path = os.path.dirname(os.path.abspath(__file__)) + os.sep
 
+def get_saves_path() -> str:
+	app_name = "GannittoWorld"
+	
+	if "ANDROID_ARGUMENT" in os.environ:
+		return path + "Saves/"
+
+	if os.access(path, os.W_OK):
+		if not sys.platform.startswith("linux"):
+			return os.path.join(path, "Saves") + os.sep
+
+	if sys.platform.startswith("linux"):
+		xdg_data = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
+		base_dir = os.path.join(xdg_data, app_name)
+	elif sys.platform == "win32":
+		base_dir = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), app_name)
+	elif sys.platform == "darwin":
+		base_dir = os.path.expanduser(f"~/Library/Application Support/{app_name}")
+	else:
+		base_dir = os.path.join(path, "Saves")
+
+	return base_dir + os.sep
+
+saves_path = get_saves_path()
+
+os.makedirs(os.path.join(saves_path, "Settings"), exist_ok=True)
+os.makedirs(os.path.join(saves_path, "Worlds"), exist_ok=True)
+os.makedirs(os.path.join(saves_path, "Cache"), exist_ok=True)
+os.makedirs(os.path.join(saves_path, "Mods"), exist_ok=True)
+
 default_settings = {
 		
 		"Display": {

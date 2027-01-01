@@ -4,7 +4,7 @@ import os
 from Translator import t
 from Assets import load
 from Functions import win_darken, win_lighten, text, draw_key, animate_click, win_fill
-from Globals import clock, path
+from Globals import clock, path, saves_path
 from Config import Settings, hot_keys, menu_color_medium, menu_color_light, menu_color_dark, bigTextInfo, win, Width, Height, textInfo
 from Classes import Button
 from UI.UISystem import UISystem
@@ -30,7 +30,7 @@ class WorldsMenu():
 
 	def update_folders(self):
 		self.inside_folders = []	
-		for dirs, folder, files in os.walk(path + "Saves/Worlds/"):
+		for dirs, folder, files in os.walk(saves_path + "Worlds/"):
 			self.inside_folders = folder
 			break
 

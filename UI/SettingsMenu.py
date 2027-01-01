@@ -6,7 +6,7 @@ from Assets import load, arrow_down, arrow_left, arrow_right, arrow_up, Inventor
 from Functions import text, win_darken, win_lighten, languages, draw_key, animate_click, win_fill
 from UI.UISystem import UISystem
 from UI.AnimatedTileBackground import AnimatedTileBackground
-from Globals import path, default_settings, default_hot_keys, clock
+from Globals import path, saves_path, default_settings, default_hot_keys, clock
 from Config import menu_color_light, menu_color_medium, menu_color_dark, textInfo, bigTextInfo, win, Width, Height
 from Classes import Button
 
@@ -73,7 +73,7 @@ class SettingsMenu():
 
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -83,7 +83,7 @@ class SettingsMenu():
 						self.game.alt_pressed = not self.game.alt_pressed
 
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 
 			self.bg.draw(win)
@@ -216,7 +216,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -227,7 +227,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -246,7 +246,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -279,7 +279,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -290,7 +290,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -309,7 +309,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -340,7 +340,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -351,7 +351,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -370,7 +370,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -404,7 +404,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -415,7 +415,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -434,7 +434,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -468,7 +468,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -479,7 +479,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -498,7 +498,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -531,7 +531,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -542,7 +542,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 					if event.key == pygame.K_RETURN:
 
@@ -566,7 +566,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -599,7 +599,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -610,7 +610,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -629,7 +629,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -779,8 +779,8 @@ class SettingsMenu():
 			for event in events:
 
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Hot keys.save", self.hot_keys)
 					self.game.save()
 					sys.exit()
 				if event.type == pygame.MOUSEBUTTONUP and event.button == 1:
@@ -792,8 +792,8 @@ class SettingsMenu():
 						if looked_key is not None:
 							looked_key = None
 						else:
-							Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-							Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
+							Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
+							Saver.save_objects(saves_path + "Settings/Hot keys.save", self.hot_keys)
 							next_screen = self.game.main_menu.main_menu
 
 			self.back_button.main()
@@ -801,8 +801,8 @@ class SettingsMenu():
 				if looked_key is not None:
 					looked_key = None
 				else:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
-					Saver.save_objects(path + "Saves/Settings/Hot keys.save", self.hot_keys)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Hot keys.save", self.hot_keys)
 					next_screen = self.game.main_menu.main_menu
 				
 			self.bg.draw(win)
@@ -816,7 +816,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			littleTextInfo = pygame.font.Font(path + "GannittoWorld-Regular.ttf", 8)
@@ -917,7 +917,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -928,7 +928,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -947,7 +947,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
@@ -980,7 +980,7 @@ class SettingsMenu():
 			
 			for event in events:
 				if event.type == pygame.QUIT:
-					Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+					Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 					self.game.save()
 					sys.exit()
 				
@@ -991,7 +991,7 @@ class SettingsMenu():
 					if event.key == self.hot_keys["Show keys"]:
 						self.game.alt_pressed = not self.game.alt_pressed
 					if event.key == self.hot_keys["Close"]:
-						Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+						Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 						next_screen = self.game.main_menu.main_menu
 				elif event.type == pygame.MOUSEWHEEL:
 					ui_system.update_bias(event.y)
@@ -1010,7 +1010,7 @@ class SettingsMenu():
 			self.show_reset_settings()
 			
 			if self.back_button.is_released:
-				Saver.save_objects(path + "Saves/Settings/Settings.save", self.Settings)
+				Saver.save_objects(saves_path + "Settings/Settings.save", self.Settings)
 				next_screen = self.game.main_menu.main_menu
 
 			if self.game.alt_pressed:
